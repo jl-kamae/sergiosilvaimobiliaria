@@ -29,6 +29,20 @@
       "when": 1795693468891,
       "tag": "0003_restrict_selected_public_access",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795694038603,
+      "tag": "0004_invitation_only_team",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795694176862,
+      "tag": "0005_public_content_and_property_photos",
+      "breakpoints": true
     }
   ]
 }

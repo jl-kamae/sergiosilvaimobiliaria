@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { canAddTeamMember } from "@/lib/roles";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -8,15 +9,6 @@ import type { Database } from "@/integrations/supabase/types";
 type Ctx = { supabase: SupabaseClient<Database>; userId: string };
 
 const ROLE_VALUES = ["admin", "gestor", "agente", "marketing"] as const;
-
-/**
- * O primeiro registo de uma instalação vazia torna-se administrador.
- * A própria política da base de dados só permite esta inserção enquanto
- * não existir nenhum papel, por isso uma falha aqui é o comportamento normal.
- */
-async function bootstrapFirstAdmin({ supabase, userId }: Ctx) {
-  await supabase.from("user_roles").insert({ user_id: userId, role: "admin" });
-}
 
 async function readRoles({ supabase, userId }: Ctx) {
   const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
@@ -33,10 +25,6 @@ async function assertAdmin(ctx: Ctx) {
 export const getStaffIdentity = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const existing = await readRoles(context);
-    if (existing.length === 0) {
-      await bootstrapFirstAdmin(context);
-    }
     const roles = await readRoles(context);
 
     const { data: profile } = await context.supabase
@@ -140,6 +128,12 @@ export const setStaffRole = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
 
+    const { data: members } = await context.supabase.from("user_roles").select("user_id");
+    const memberIds = new Set((members ?? []).map((member) => member.user_id));
+    if (!canAddTeamMember([...memberIds], data.userId)) {
+      throw new Error("A equipa pode ter no máximo 3 pessoas.");
+    }
+
     const { error } = await context.supabase
       .from("user_roles")
       .insert({ user_id: data.userId, role: data.role });
@@ -189,3 +183,20 @@ export const removeStaffRole = createServerFn({ method: "POST" })
 
     return { ok: true };
   });
+
+export const createStaffAccount = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({name:z.string().min(1).max(200),email:z.string().email(),password:z.string().min(8).max(200),role:z.enum(ROLE_VALUES)})).handler(async({context,data})=>{
+ await assertAdmin(context);
+ const {data:roles}=await context.supabase.from('user_roles').select('user_id');if(new Set((roles??[]).map(r=>r.user_id)).size>=3)throw new Error('A equipa pode ter no máximo 3 pessoas.');
+ const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+ const {data:created,error}=await supabaseAdmin.auth.admin.createUser({email:data.email,password:data.password,email_confirm:true,user_metadata:{display_name:data.name}});
+ if(error||!created.user)throw new Error('Não foi possível adicionar a conta. Verifique se já existe.');
+ const {error:roleError}=await context.supabase.from('user_roles').insert({user_id:created.user.id,role:data.role});if(roleError){await supabaseAdmin.auth.admin.deleteUser(created.user.id);throw new Error('Não foi possível atribuir o acesso.');}
+ await context.supabase.from('audit_log').insert({user_id:context.userId,action:'equipa.adicionada',entity:'user_roles',entity_id:created.user.id});return {ok:true};
+});
+
+export const deleteStaffAccount=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({userId:z.string().uuid()})).handler(async({context,data})=>{
+ await assertAdmin(context);if(data.userId===context.userId)throw new Error('Não pode remover a sua própria conta.');
+ const {data:admins}=await context.supabase.from('user_roles').select('user_id').eq('role','admin');if(admins?.some(a=>a.user_id===data.userId)&&admins.length<=1)throw new Error('Tem de existir um administrador.');
+ const {supabaseAdmin}=await import('@/integrations/supabase/client.server');const {error}=await supabaseAdmin.auth.admin.deleteUser(data.userId);if(error)throw new Error('Não foi possível remover a conta.');
+ await context.supabase.from('audit_log').insert({user_id:context.userId,action:'equipa.removida',entity:'user_roles',entity_id:data.userId});return {ok:true};
+});

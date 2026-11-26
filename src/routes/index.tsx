@@ -28,8 +28,8 @@ const publicSnapshotOptions = queryOptions({
   queryKey: ["public", "home-showcase"],
   queryFn: async () => {
     const [properties, settings] = await Promise.all([
-      supabase.from("properties").select("id, title, reference, price, operation, rooms, bathrooms, area_util, council, description_pt, property_media(url, is_primary)").eq("status", "publicado").order("created_at", { ascending: false }),
-      supabase.from("site_settings").select("phone, email, address, socials").eq("id", 1).maybeSingle(),
+      supabase.from("properties").select("id, slug, title, reference, price, operation, rooms, bathrooms, area_util, council, description_pt, property_media(url, is_primary)").eq("status", "publicado").order("created_at", { ascending: false }),
+      supabase.from("site_settings").select("phone, email, address, socials, public_content").eq("id", 1).maybeSingle(),
     ]);
     if (properties.error) throw properties.error;
     if (settings.error) throw settings.error;
@@ -45,6 +45,7 @@ function PublicHomePage() {
   const email = settings?.email ?? "sergiojcsilva@hotmail.com";
   const phone = settings?.phone ?? "927 996 520";
   const address = settings?.address ?? "Av. Cidade de Safed, 6300-537 Guarda";
+  const content = (settings?.public_content ?? {}) as Record<string,string>;
   const socials = (settings?.socials ?? {}) as Record<string, string>;
 
   return (
@@ -71,8 +72,8 @@ function PublicHomePage() {
           <div className="public-enter mx-auto w-full max-w-6xl px-5 pb-16 sm:px-8">
             <p className="flex items-center gap-2 text-sm font-medium"><span className="h-px w-8 bg-gold" />Guarda · Portugal</p>
             <h1 className="mt-6 max-w-xl text-4xl leading-[1.12] sm:text-6xl">Sérgio Silva<br /><span className="text-gold">Imobiliária</span></h1>
-            <p className="mt-6 max-w-lg font-display text-2xl leading-snug sm:text-3xl">Não é apenas uma casa.<br />É onde a sua história acontece.</p>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-photo-foreground/90">Novos começos, lugares especiais e a tranquilidade de ter alguém ao seu lado.</p>
+            <p className="mt-6 max-w-lg font-display text-2xl leading-snug sm:text-3xl">{content["hero_title"] || "Não é apenas uma casa. É onde a sua história acontece."}</p>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-photo-foreground/90">{content["hero_text"] || "Novos começos, lugares especiais e a tranquilidade de ter alguém ao seu lado."}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="h-12 bg-gold text-accent-foreground hover:bg-gold-soft"><a href="#imoveis">Encontrar a minha casa<ArrowRight /></a></Button>
               <Button asChild variant="outline" size="lg" className="h-12 border-photo-foreground/60 bg-transparent text-photo-foreground hover:bg-photo-foreground hover:text-photo-overlay"><a href={`mailto:${email}`}>Falar connosco</a></Button>
@@ -88,12 +89,12 @@ function PublicHomePage() {
         </section>
         <PropertyShowcase properties={data?.properties ?? []} loading={isPending} failed={isError} email={email} />
         <section className="border-y border-border bg-secondary px-5 py-16 text-center sm:px-8 sm:py-20">
-          <div className="mx-auto max-w-3xl"><span className="font-display text-5xl leading-none text-gold-deep">“</span><p className="mt-3 font-display text-3xl leading-snug sm:text-4xl">Há lugares que visitamos.<br />E há lugares a que chamamos casa.</p><p className="mt-6 text-xs uppercase text-muted-foreground">Vamos encontrar o seu.</p></div>
+          <div className="mx-auto max-w-3xl"><span className="font-display text-5xl leading-none text-gold-deep">“</span><p className="mt-3 font-display text-3xl leading-snug sm:text-4xl">{content["quote"] || "Há lugares que visitamos. E há lugares a que chamamos casa."}</p><p className="mt-6 text-xs uppercase text-muted-foreground">Vamos encontrar o seu.</p></div>
         </section>
         <section id="sobre" className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24">
           <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2 md:gap-16">
             <img src={interior.url} alt="Interior luminoso e acolhedor de uma casa — fotografia ilustrativa" className="aspect-[5/4] w-full rounded-md object-cover" loading="lazy" />
-            <div><p className="text-xs font-medium uppercase text-gold-deep">Sérgio Silva Imobiliária</p><h2 className="mt-4 text-3xl leading-tight sm:text-4xl">Cada casa tem uma história.<br />A próxima pode ser a sua.</h2><p className="mt-6 text-sm leading-7 text-muted-foreground">Na Guarda, acompanhamos quem procura um novo lugar para viver e quem está pronto para dar o próximo passo. Com proximidade, atenção e respeito pelo que torna cada decisão única.</p><p className="mt-4 text-sm leading-7 text-muted-foreground">Porque comprar ou vender uma casa é mais do que mudar de morada. É começar um novo capítulo.</p><Button asChild variant="outline" size="lg" className="mt-7"><a href={`mailto:${email}`}>Vamos conversar<ArrowRight /></a></Button></div>
+            <div><p className="text-xs font-medium uppercase text-gold-deep">Sérgio Silva Imobiliária</p><h2 className="mt-4 text-3xl leading-tight sm:text-4xl">Cada casa tem uma história.<br />A próxima pode ser a sua.</h2><p className="mt-6 text-sm leading-7 text-muted-foreground">{content["about_text"] || "Na Guarda, acompanhamos quem procura um novo lugar para viver e quem está pronto para dar o próximo passo. Com proximidade, atenção e respeito pelo que torna cada decisão única."}</p><p className="mt-4 text-sm leading-7 text-muted-foreground">Porque comprar ou vender uma casa é mais do que mudar de morada. É começar um novo capítulo.</p><Button asChild variant="outline" size="lg" className="mt-7"><a href={`mailto:${email}`}>Vamos conversar<ArrowRight /></a></Button></div>
           </div>
         </section>
         <section id="contactos" className="scroll-mt-20 bg-primary px-5 py-14 text-primary-foreground sm:px-8 sm:py-20">

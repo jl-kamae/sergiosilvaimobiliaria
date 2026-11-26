@@ -38,3 +38,6 @@ use the editor.
   tests can assert who may do what without booting the app.
 - Keep the public property showcase in a dedicated presentation component using published rows and local asset pointers; distinguish illustrative photos from real listings so a visual redesign cannot misrepresent demonstration data.
 - Anonymous settings reads must use explicitly granted public columns; private assistant configuration stays staff-only, and future chat/analytics ingestion must not restore unrestricted anonymous inserts.
+- Staff-only CRUD uses authenticated server functions and RLS; derive property ownership from the verified caller, never form data, so public requests cannot create or reassign properties.
+- Team accounts are administrator-created with hosted public signup disabled; never bootstrap roles during reads, and enforce the membership cap transactionally in the database.
+- Property photo storage remains private; the public photo handler verifies a published property through anonymous RLS before privileged file download, so draft photographs cannot be fetched publicly.

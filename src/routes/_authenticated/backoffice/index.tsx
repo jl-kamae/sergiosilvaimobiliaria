@@ -46,7 +46,7 @@ function DashboardPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-4xl">Bom dia, {me.profile?.display_name?.split(" ")[0] ?? "team"}.</h1>
+        <h1 className="text-4xl">Bom dia, {me.profile?.display_name?.split(" ")[0] ?? "equipa"}.</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {me.roles.length > 0
             ? `Papel${me.roles.length > 1 ? "s" : ""} nesta conta: ${me.roles
@@ -71,26 +71,6 @@ function DashboardPage() {
         ))}
       </div>
 
-      <Card className="shadow-soft">
-        <CardHeader>
-          <CardTitle>Próxima fase</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3 text-sm text-muted-foreground">
-          <p>
-            Esta é a base da área da equipa: entrada protegida, papéis e contagens reais da
-            base de dados.
-          </p>
-          <ul className="list-disc space-y-1 pl-5">
-            <li>Fase 2 — catálogo de imóveis com fotografias, mapas e filtros no site.</li>
-            <li>Fase 3 — ficheiros do imóvel, donos, autorizações e contratos.</li>
-            <li>Fase 4 — contactos, agenda de visitas, CRM e propostas.</li>
-            <li>Fase 5 — editor de páginas, notícias e testemunhos.</li>
-            <li>Fase 6 — relatórios de marketing e acesso para parceiros.</li>
-            <li>Fase 7 — publicações para Facebook, Instagram, LinkedIn, TikTok e YouTube.</li>
-            <li>Fase 8 — relatórios finais, backups e formação.</li>
-          </ul>
-        </CardContent>
-      </Card>
 
       {me.roles.length === 0 ? (
         <Badge variant="secondary" className="text-xs">

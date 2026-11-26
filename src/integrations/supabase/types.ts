@@ -733,6 +733,7 @@ export type Database = {
           logo_url: string | null
           opening_hours: Json
           phone: string | null
+          public_content: Json
           socials: Json
           tagline: string | null
           updated_at: string
@@ -749,6 +750,7 @@ export type Database = {
           logo_url?: string | null
           opening_hours?: Json
           phone?: string | null
+          public_content?: Json
           socials?: Json
           tagline?: string | null
           updated_at?: string
@@ -765,6 +767,7 @@ export type Database = {
           logo_url?: string | null
           opening_hours?: Json
           phone?: string | null
+          public_content?: Json
           socials?: Json
           tagline?: string | null
           updated_at?: string

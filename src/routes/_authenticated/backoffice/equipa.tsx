@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -11,7 +14,7 @@ import {
   staffIdentityOptions,
   type AppRole,
 } from "@/lib/auth";
-import { removeStaffRole, setStaffRole } from "@/lib/staff.functions";
+import { deleteStaffAccount, createStaffAccount, removeStaffRole, setStaffRole } from "@/lib/staff.functions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -66,6 +69,8 @@ function TeamPage() {
 function TeamDirectory() {
   const { data: directory } = useSuspenseQuery(staffDirectoryOptions());
   const queryClient = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  async function addAccount(e: React.FormEvent<HTMLFormElement>) { e.preventDefault(); const form = e.currentTarget; const fd = new FormData(form); setBusy(true); try { await createStaffAccount({data:{name:String(fd.get("name")),email:String(fd.get("email")),password:String(fd.get("password")),role:"agente"}}); toast.success("Conta adicionada."); form.reset(); await queryClient.invalidateQueries(); } catch(e) { toast.error(e instanceof Error?e.message:"Não foi possível adicionar."); } finally {setBusy(false);} }
 
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: ["staff", "directory"] });
@@ -98,6 +103,7 @@ function TeamDirectory() {
         </p>
       </div>
 
+      <form onSubmit={addAccount} className="grid gap-4 rounded-md border border-border bg-card p-6 sm:grid-cols-3"><div className="space-y-2"><Label htmlFor="name">Nome</Label><Input name="name" id="name" required/></div><div className="space-y-2"><Label htmlFor="team-email">Email</Label><Input name="email" id="team-email" type="email" required/></div><div className="space-y-2"><Label htmlFor="initial-password">Palavra-passe inicial</Label><Input name="password" id="initial-password" type="password" minLength={8} required/></div><Button disabled={busy||directory.filter(p=>p.roles.length>0).length>=3}>Adicionar pessoa à equipa</Button><p className="text-sm text-muted-foreground sm:col-span-2">Máximo 3 pessoas. Contas adicionadas apenas pelo administrador.</p></form>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {APP_ROLES.map((role) => (
           <Card key={role} className="shadow-soft">
@@ -131,6 +137,7 @@ function TeamDirectory() {
                   </Badge>
                 ) : null}
 
+                <Button variant="outline" size="sm" onClick={async()=>{if(!window.confirm("Remover esta conta e o seu acesso à área reservada?"))return;try{await deleteStaffAccount({data:{userId:person.userId}});await invalidate();toast.success("Conta removida.");}catch(e){toast.error(e instanceof Error?e.message:"Não foi possível remover.");}}}>Remover conta</Button>
                 {APP_ROLES.map((role) => {
                   const active = hasRole(person.roles, role);
                   return (

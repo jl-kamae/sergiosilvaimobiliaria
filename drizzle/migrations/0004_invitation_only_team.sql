@@ -1,0 +1,3 @@
+DROP POLICY IF EXISTS roles_bootstrap_first_admin ON public.user_roles;
+CREATE OR REPLACE FUNCTION public.enforce_team_limit() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN PERFORM pg_advisory_xact_lock(847261); IF NOT EXISTS (SELECT 1 FROM public.user_roles WHERE user_id=NEW.user_id) AND (SELECT count(DISTINCT user_id) FROM public.user_roles)>=3 THEN RAISE EXCEPTION 'A equipa pode ter no máximo 3 pessoas.'; END IF; RETURN NEW; END; $$;
+CREATE TRIGGER user_roles_team_limit BEFORE INSERT ON public.user_roles FOR EACH ROW EXECUTE FUNCTION public.enforce_team_limit();

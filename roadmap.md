@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Confirmar joaocpl13@gmail.com como administrador principal (conta existente confirmada).
+- [x] Páginas dedicadas aos imóveis com informação completa e galeria de fotografias.
+- [x] Backoffice com navegação lateral, imóveis, contactos, agenda, conteúdos, definições e auditoria; gravações e envio/remoção de fotografias testados com conta temporária.
+- [x] Eliminar registo público e promoção automática; contas da equipa apenas adicionadas pelo administrador (máximo 3); visitante e conta sem papel bloqueados.
 - [x] Corrigir apenas os quatro alertas de segurança selecionados: escritas públicas em conversas/mensagens/eventos e exposição das definições privadas (10 testes aprovados e site verificado).
 - [x] Fase 1: base de dados, login, perfis e papéis da equipa (1-3 utilizadores)
 - [x] Renovar a página pública mantendo as cores, com fotografia de abertura, imóveis em destaque e frases inspiradoras (verificado no computador e telemóvel).

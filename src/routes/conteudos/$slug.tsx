@@ -1,0 +1,7 @@
+import {createFileRoute,Link} from '@tanstack/react-router';
+import {useQuery} from '@tanstack/react-query';
+import {supabase} from '@/integrations/supabase/client';
+import {BrandLockup} from '@/components/brand/brand-mark';
+import {Button} from '@/components/ui/button';
+export const Route=createFileRoute('/conteudos/$slug')({head:({params})=>({meta:[{title:`${params.slug} — Sérgio Silva Imobiliária`},{name:'description',content:`Informação da Sérgio Silva Imobiliária: ${params.slug}.`},{property:'og:title',content:`${params.slug} — Sérgio Silva Imobiliária`},{property:'og:description',content:'Informação publicada pela Sérgio Silva Imobiliária.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}),component:ContentPage});
+function ContentPage(){const {slug}=Route.useParams();const {data,isPending}=useQuery({queryKey:['public','content',slug],queryFn:async()=>{const r=await supabase.from('content_pages').select('title,content_md').eq('slug',slug).eq('published',true).maybeSingle();if(r.error)throw new Error('Indisponível');return r.data;}});return <div><header className="mx-auto flex max-w-5xl justify-between px-6 py-6"><BrandLockup className="flex items-center gap-3"/><Button variant="outline" asChild><Link to="/">Voltar ao site</Link></Button></header><main className="mx-auto max-w-3xl px-6 py-12"><h1 className="text-4xl">{isPending?'A carregar…':data?.title??'Conteúdo indisponível'}</h1><p className="mt-8 whitespace-pre-wrap text-sm leading-8 text-muted-foreground">{data?.content_md}</p></main></div>;}

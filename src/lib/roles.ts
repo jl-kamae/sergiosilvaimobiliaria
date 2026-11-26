@@ -23,3 +23,8 @@ export function hasRole(roles: readonly AppRole[] | undefined, role: AppRole): b
 export function isPropertyManager(roles: readonly AppRole[] | undefined): boolean {
   return hasRole(roles, "admin") || hasRole(roles, "gestor");
 }
+
+export function canAddTeamMember(memberIds: readonly string[], targetId: string): boolean {
+  const existing = new Set(memberIds);
+  return existing.has(targetId) || existing.size < 3;
+}
