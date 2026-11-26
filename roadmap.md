@@ -1,6 +1,7 @@
 # Roadmap
 
 - [x] Fase 1: base de dados, login, perfis e papéis da equipa (1-3 utilizadores)
+- [x] Renovar a página pública mantendo as cores, com fotografia de abertura, imóveis em destaque e frases inspiradoras (verificado no computador e telemóvel).
 - [ ] Fase 2: catálogo de imóveis no site (fotos, mapas, filtros)
 - [ ] Fase 3: ficheiros do imóvel, donos, autorizações e contratos
 - [ ] Fase 4: contactos, agenda de visitas, CRM e propostas

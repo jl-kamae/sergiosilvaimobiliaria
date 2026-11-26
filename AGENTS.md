@@ -36,3 +36,4 @@ use the editor.
   imported by a route component fails the build from that folder.
 - Keep role/permission predicates in `src/lib/roles.ts` with no server or network imports, so
   tests can assert who may do what without booting the app.
+- Keep the public property showcase in a dedicated presentation component using published rows and local asset pointers; distinguish illustrative photos from real listings so a visual redesign cannot misrepresent demonstration data.

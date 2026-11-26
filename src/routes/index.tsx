@@ -1,171 +1,106 @@
 import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { useQuery, queryOptions } from "@tanstack/react-query";
-
+import { ArrowDown, ArrowRight, HeartHandshake, KeyRound, Mail, MapPin, Menu, Phone, ShieldCheck, X } from "lucide-react";
+import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { BrandLockup, BrandMark } from "@/components/brand/brand-mark";
+import { BrandLockup } from "@/components/brand/brand-mark";
 import { Button } from "@/components/ui/button";
-import { COMPANY_NAME, TAGLINE } from "@/lib/brand";
+import { PropertyShowcase } from "@/components/public/property-showcase";
+import { COMPANY_NAME } from "@/lib/brand";
+import hero from "@/assets/casa-jardim.jpg.asset.json";
+import interior from "@/assets/interior-casa.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Sérgio Silva Imobiliária — Comprar ou vender casa, sem complicações" },
-      {
-        name: "description",
-        content:
-          "Sérgio Silva Imobiliária: casas, apartamentos e terrenos na Guarda. Procure imóveis, fale connosco e acompanhe as novidades.",
-      },
-      { property: "og:title", content: "Sérgio Silva Imobiliária" },
-      {
-        property: "og:description",
-        content:
-          "Casas, apartamentos e terrenos na Guarda. Procure imóveis e fale connosco.",
-      },
+      { title: "Sérgio Silva Imobiliária — A sua próxima casa, na Guarda" },
+      { name: "description", content: "Encontre o espaço para a sua próxima história com a Sérgio Silva Imobiliária. Compra, venda e arrendamento na Guarda, com acompanhamento próximo." },
+      { property: "og:title", content: "Sérgio Silva Imobiliária — A sua próxima casa" },
+      { property: "og:description", content: "Casas, novos começos e um acompanhamento próximo. Conheça os imóveis e fale com a Sérgio Silva Imobiliária, na Guarda." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: LandingPage,
+  component: PublicHomePage,
 });
 
 const publicSnapshotOptions = queryOptions({
-  queryKey: ["public", "snapshot"],
+  queryKey: ["public", "home-showcase"],
   queryFn: async () => {
     const [properties, settings] = await Promise.all([
-      supabase
-        .from("properties")
-        .select("id", { count: "exact", head: true })
-        .eq("status", "publicado"),
-      supabase
-        .from("site_settings")
-        .select("company_name, tagline, phone, email, address, socials")
-        .eq("id", 1)
-        .maybeSingle(),
+      supabase.from("properties").select("id, title, reference, price, operation, rooms, bathrooms, area_util, council, description_pt, property_media(url, is_primary)").eq("status", "publicado").order("created_at", { ascending: false }),
+      supabase.from("site_settings").select("phone, email, address, socials").eq("id", 1).maybeSingle(),
     ]);
-
-    return {
-      publishedCount: properties.count ?? 0,
-      settings: settings.data,
-    };
+    if (properties.error) throw properties.error;
+    if (settings.error) throw settings.error;
+    return { properties: properties.data ?? [], settings: settings.data };
   },
 });
 
-function LandingPage() {
+function PublicHomePage() {
   const hydrated = useHydrated();
-  const { data } = useQuery({ ...publicSnapshotOptions, enabled: hydrated });
-
+  const { data, isPending, isError } = useQuery({ ...publicSnapshotOptions, enabled: hydrated });
+  const [menuOpen, setMenuOpen] = useState(false);
   const settings = data?.settings;
+  const email = settings?.email ?? "sergiojcsilva@hotmail.com";
+  const phone = settings?.phone ?? "927 996 520";
+  const address = settings?.address ?? "Av. Cidade de Safed, 6300-537 Guarda";
   const socials = (settings?.socials ?? {}) as Record<string, string>;
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-        <BrandLockup className="flex items-center gap-3" />
-        <Link to="/backoffice">
-          <Button variant="outline" size="sm">
-            Área da equipa
-          </Button>
-        </Link>
-      </header>
-
-      <main className="mx-auto max-w-6xl px-6">
-        <section className="grid gap-12 py-16 lg:grid-cols-[1.15fr_1fr] lg:py-24">
-          <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-gold-deep">
-              Mediação imobiliária
-            </p>
-            <h1 className="mt-5 max-w-xl text-5xl leading-[1.05] sm:text-6xl">{TAGLINE}</h1>
-            <p className="mt-6 max-w-md text-base text-muted-foreground">
-              Acompanhamos a compra, a venda e o arrendamento de casas na Guarda, com
-              avaliação de mercado, fotografias profissionais e acompanhamento até à escritura.
-            </p>
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button size="lg" asChild>
-                <Link to="/backoffice">Ver imóveis</Link>
-              </Button>
-              <Button size="lg" variant="outline" asChild>
-                <a href={settings?.email ? `mailto:${settings.email}` : "#contactos"}>
-                  Falar connosco
-                </a>
-              </Button>
-            </div>
-
-            <dl className="mt-12 grid max-w-md grid-cols-2 gap-6 border-t border-border pt-6">
-              <div>
-                <dt className="text-xs uppercase tracking-widest text-muted-foreground">
-                  Imóveis publicados
-                </dt>
-                <dd className="mt-1 font-display text-3xl">{data?.publishedCount ?? "—"}</dd>
-              </div>
-              <div>
-                <dt className="text-xs uppercase tracking-widest text-muted-foreground">
-                  Zona de ação
-                </dt>
-                <dd className="mt-1 font-display text-3xl">Guarda</dd>
-              </div>
-            </dl>
+      <header className="relative z-20 border-b border-border bg-background">
+        <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+          <a href="#inicio" aria-label="Sérgio Silva Imobiliária — início"><BrandLockup className="flex items-center gap-3" /></a>
+          <nav aria-label="Navegação principal" className="hidden items-center gap-7 md:flex">
+            <Button variant="link" asChild className="px-0 text-sm"><a href="#imoveis">Imóveis</a></Button>
+            <Button variant="link" asChild className="px-0 text-sm"><a href="#sobre">Sobre nós</a></Button>
+            <Button variant="link" asChild className="px-0 text-sm"><a href="#contactos">Contactos</a></Button>
+          </nav>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="outline" className="hidden sm:inline-flex"><a href={`tel:+351${phone.replace(/\D/g, "").replace(/^351/, "")}`}><Phone />{phone}</a></Button>
+            <Button variant="ghost" size="icon" className="md:hidden" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</Button>
           </div>
-
-          <div className="relative hidden items-center justify-center lg:flex">
-            <div className="absolute inset-0 rounded-3xl bg-secondary" />
-            <div className="relative rounded-2xl bg-card p-10 shadow-lift">
-              <BrandMark className="h-64 w-auto" />
+        </div>
+        {menuOpen && <nav aria-label="Navegação móvel" className="absolute inset-x-0 top-20 flex flex-col border-b border-border bg-background p-5 shadow-soft">{[["Imóveis", "#imoveis"], ["Sobre nós", "#sobre"], ["Contactos", "#contactos"]].map(([label, href]) => <Button key={label} variant="ghost" asChild className="justify-start"><a href={href} onClick={() => setMenuOpen(false)}>{label}</a></Button>)}</nav>}
+      </header>
+      <main>
+        <section id="inicio" className="public-hero relative isolate flex items-center overflow-hidden bg-photo-overlay text-photo-foreground">
+          <img src={hero.url} alt="Moradia contemporânea com piscina e espaços luminosos — fotografia ilustrativa" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" fetchPriority="high" />
+          <div className="absolute inset-0 -z-10 bg-photo-overlay/45" />
+          <div className="public-enter mx-auto w-full max-w-6xl px-5 pb-16 sm:px-8">
+            <p className="flex items-center gap-2 text-sm font-medium"><span className="h-px w-8 bg-gold" />Guarda · Portugal</p>
+            <h1 className="mt-6 max-w-xl text-4xl leading-[1.12] sm:text-6xl">Sérgio Silva<br /><span className="text-gold">Imobiliária</span></h1>
+            <p className="mt-6 max-w-lg font-display text-2xl leading-snug sm:text-3xl">Não é apenas uma casa.<br />É onde a sua história acontece.</p>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-photo-foreground/90">Novos começos, lugares especiais e a tranquilidade de ter alguém ao seu lado.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button asChild size="lg" className="h-12 bg-gold text-accent-foreground hover:bg-gold-soft"><a href="#imoveis">Encontrar a minha casa<ArrowRight /></a></Button>
+              <Button asChild variant="outline" size="lg" className="h-12 border-photo-foreground/60 bg-transparent text-photo-foreground hover:bg-photo-foreground hover:text-photo-overlay"><a href={`mailto:${email}`}>Falar connosco</a></Button>
             </div>
+          </div>
+          <a href="#imoveis" aria-label="Descobrir os imóveis" className="absolute bottom-6 left-1/2 -translate-x-1/2"><ArrowDown className="size-5" /></a>
+          <span className="absolute bottom-5 right-5 text-[10px] text-photo-foreground/80">Fotografia ilustrativa</span>
+        </section>
+        <section className="border-b border-border bg-paper px-5 py-6 sm:px-8">
+          <div className="mx-auto grid max-w-6xl gap-5 sm:grid-cols-3">
+            {[{ icon: HeartHandshake, title: "Pessoas antes de imóveis", text: "Ouvimos o que é importante para si." }, { icon: KeyRound, title: "O seu próximo capítulo", text: "Comprar, vender ou arrendar com confiança." }, { icon: ShieldCheck, title: "Sempre ao seu lado", text: "Da primeira conversa à entrega das chaves." }].map(({ icon: Icon, title, text }) => <div key={title} className="flex items-center gap-4"><Icon className="size-7 shrink-0 text-gold-deep" strokeWidth={1.4} /><div><p className="text-sm font-medium">{title}</p><p className="mt-1 text-xs text-muted-foreground">{text}</p></div></div>)}
           </div>
         </section>
-
-        <section id="contactos" className="border-t border-border py-16">
-          <div className="grid gap-8 sm:grid-cols-3">
-            <div>
-              <h2 className="text-2xl">Contactos</h2>
-              <p className="mt-3 text-sm text-muted-foreground">
-                {settings?.address ?? "Guarda, Portugal"}
-              </p>
-            </div>
-            <div>
-              <h3 className="text-sm font-medium">Telefone</h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {settings?.phone ?? "A indicar pela equipa"}
-              </p>
-              <h3 className="mt-4 text-sm font-medium">Email</h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {settings?.email ?? "A indicar pela equipa"}
-              </p>
-            </div>
-            <div>
-              <h3 className="text-sm font-medium">Redes sociais</h3>
-              <ul className="mt-1 space-y-1 text-sm text-muted-foreground">
-                {Object.entries(socials)
-                  .filter(([, url]) => typeof url === "string" && url.length > 0)
-                  .map(([network, url]) => (
-                    <li key={network}>
-                      <a
-                        className="underline-offset-4 hover:underline"
-                        href={String(url)}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {network}
-                      </a>
-                    </li>
-                  ))}
-              </ul>
-            </div>
+        <PropertyShowcase properties={data?.properties ?? []} loading={isPending} failed={isError} email={email} />
+        <section className="border-y border-border bg-secondary px-5 py-16 text-center sm:px-8 sm:py-20">
+          <div className="mx-auto max-w-3xl"><span className="font-display text-5xl leading-none text-gold-deep">“</span><p className="mt-3 font-display text-3xl leading-snug sm:text-4xl">Há lugares que visitamos.<br />E há lugares a que chamamos casa.</p><p className="mt-6 text-xs uppercase text-muted-foreground">Vamos encontrar o seu.</p></div>
+        </section>
+        <section id="sobre" className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2 md:gap-16">
+            <img src={interior.url} alt="Interior luminoso e acolhedor de uma casa — fotografia ilustrativa" className="aspect-[5/4] w-full rounded-md object-cover" loading="lazy" />
+            <div><p className="text-xs font-medium uppercase text-gold-deep">Sérgio Silva Imobiliária</p><h2 className="mt-4 text-3xl leading-tight sm:text-4xl">Cada casa tem uma história.<br />A próxima pode ser a sua.</h2><p className="mt-6 text-sm leading-7 text-muted-foreground">Na Guarda, acompanhamos quem procura um novo lugar para viver e quem está pronto para dar o próximo passo. Com proximidade, atenção e respeito pelo que torna cada decisão única.</p><p className="mt-4 text-sm leading-7 text-muted-foreground">Porque comprar ou vender uma casa é mais do que mudar de morada. É começar um novo capítulo.</p><Button asChild variant="outline" size="lg" className="mt-7"><a href={`mailto:${email}`}>Vamos conversar<ArrowRight /></a></Button></div>
           </div>
+        </section>
+        <section id="contactos" className="scroll-mt-20 bg-primary px-5 py-14 text-primary-foreground sm:px-8 sm:py-20">
+          <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-2"><div><p className="text-xs uppercase text-gold">Estamos aqui para si</p><h2 className="mt-4 text-3xl leading-tight sm:text-4xl">O seu próximo começo<br />está a uma conversa de distância.</h2><p className="mt-5 max-w-md text-sm leading-relaxed text-primary-foreground/75">Tem uma casa para vender? Procura o seu novo lar? Conte-nos o que tem em mente.</p></div><div className="space-y-6 md:pt-5"><a className="flex items-center gap-4 text-xl" href={`tel:+351${phone.replace(/\D/g, "").replace(/^351/, "")}`}><Phone className="size-5 text-gold" />{phone}</a><a className="flex items-center gap-4 break-all text-sm" href={`mailto:${email}`}><Mail className="size-5 shrink-0 text-gold" />{email}</a><p className="flex items-center gap-4 text-sm leading-relaxed"><MapPin className="size-5 shrink-0 text-gold" />{address}</p><div className="flex flex-wrap gap-5 pt-3 text-sm">{Object.entries(socials).filter(([, url]) => typeof url === "string" && url.length > 0).map(([network, url]) => <a key={network} className="capitalize underline-offset-4 hover:underline" href={url} target="_blank" rel="noreferrer">{network}</a>)}</div></div></div>
         </section>
       </main>
-
-      <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {new Date().getFullYear()} {COMPANY_NAME}. Todos os direitos reservados.
-          </p>
-          <Link to="/backoffice" className="underline-offset-4 hover:underline">
-            Área reservada à equipa
-          </Link>
-        </div>
-      </footer>
+      <footer className="px-5 py-8 sm:px-8"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6"><BrandLockup className="flex items-center gap-3" /><p className="text-xs text-muted-foreground">© {new Date().getFullYear()} {COMPANY_NAME}</p><Button asChild variant="link" size="sm" className="text-muted-foreground"><Link to="/backoffice">Área da equipa<ArrowRight /></Link></Button></div></footer>
     </div>
   );
 }
