@@ -4,7 +4,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { ROLE_LABELS, staffIdentityOptions, type AppRole } from "@/lib/auth";
-import { BrandMark } from "@/components/brand/brand-mark";
+import { BrandLockup } from "@/components/brand/brand-mark";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/backoffice")({
@@ -52,7 +52,7 @@ function BackofficeShell() {
       <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-6 px-6 py-3">
           <Link to="/backoffice" className="flex items-center gap-3">
-            <BrandMark className="h-9 w-auto" />
+            <BrandLockup className="flex items-center gap-3" />
           </Link>
 
           <nav className="flex items-center gap-1">

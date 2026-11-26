@@ -2,7 +2,7 @@ import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { useQuery, queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
-import { BrandMark } from "@/components/brand/brand-mark";
+import { BrandLockup, BrandMark } from "@/components/brand/brand-mark";
 import { Button } from "@/components/ui/button";
 import { COMPANY_NAME, TAGLINE } from "@/lib/brand";
 
@@ -60,7 +60,7 @@ function LandingPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-        <BrandMark className="h-12 w-auto" />
+        <BrandLockup className="flex items-center gap-3" />
         <Link to="/backoffice">
           <Button variant="outline" size="sm">
             Área da equipa
@@ -109,7 +109,9 @@ function LandingPage() {
 
           <div className="relative hidden items-center justify-center lg:flex">
             <div className="absolute inset-0 rounded-3xl bg-secondary" />
-            <BrandMark className="relative h-64 w-auto" />
+            <div className="relative rounded-2xl bg-card p-10 shadow-lift">
+              <BrandMark className="h-64 w-auto" />
+            </div>
           </div>
         </section>
 

@@ -11,7 +11,7 @@ import {
   staffIdentityOptions,
   type AppRole,
 } from "@/lib/auth";
-import { removeStaffRole, setStaffRole } from "@/server/staff.functions";
+import { removeStaffRole, setStaffRole } from "@/lib/staff.functions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

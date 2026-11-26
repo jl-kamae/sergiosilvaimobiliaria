@@ -1,13 +1,25 @@
 # Roadmap
-- [ ] Fase 1: base de dados, login, perfis da equipa (1-3 utilizadores)
-- [ ] Fase 2: backoffice de imóveis e conteúdos
-- [ ] Fase 3: área pública (aguarda nome e logótipo)
-- [ ] Fase 4: analytics próprias
-- [ ] Fase 5: assistente de IA
-- [ ] Fase 6: CRM e agenda de visitas
-- [ ] Fase 7: redes sociais (Facebook, Instagram, LinkedIn, TikTok, YouTube)
-- [ ] Fase 8: testes, SEO e documentação
+
+- [x] Fase 1: base de dados, login, perfis e papéis da equipa (1-3 utilizadores)
+- [ ] Fase 2: catálogo de imóveis no site (fotos, mapas, filtros)
+- [ ] Fase 3: ficheiros do imóvel, donos, autorizações e contratos
+- [ ] Fase 4: contactos, agenda de visitas, CRM e propostas
+- [ ] Fase 5: editor de páginas, notícias e testemunhos
+- [ ] Fase 6: relatórios de marketing e acesso para parceiros
+- [ ] Fase 7: publicações para Facebook, Instagram, LinkedIn, TikTok e YouTube
+- [ ] Fase 8: testes finais, SEO, backups e formação
 
 ## Notas de marca
+
 - Nome: Sérgio Silva Imobiliária
-- Logótipo: utilizador indicou a página do Facebook https://www.facebook.com/sergiojcsilva como origem da imagem; tentar recolher a foto de perfil e, se não for possível, pedir o ficheiro.
+- Logótipo: recebido do cliente (monograma "SS" dourado + assinatura). Guardado como recurso
+  `src/assets/logo-sergio-silva-imobiliaria.asset.json` e como símbolo isolado em
+  `public/monogram.png`; o ícone do site é `public/favicon.png`.
+- Cores: ouro/champanhe do logótipo sobre branco quente e tinta carvão.
+- Redes sociais: Facebook, Instagram, LinkedIn, TikTok, YouTube.
+
+## Por confirmar com o cliente
+
+- Morada, telefone, email e horário reais (a base de dados tem valores de exemplo).
+- Zona de ação real (o site mostra "Viseu" como exemplo).
+- Imóveis, fotografias e textos verdadeiros para substituir os dados de demonstração.

@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Put `createServerFn` modules outside `src/server/` (use `src/lib/*.functions.ts`). The
+  import-protection plugin denies `**/server/**` in the client environment, so a server fn
+  imported by a route component fails the build from that folder.
+- Keep role/permission predicates in `src/lib/roles.ts` with no server or network imports, so
+  tests can assert who may do what without booting the app.
