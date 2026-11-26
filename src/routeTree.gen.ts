@@ -10,33 +10,103 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedBackofficeRouteRouteImport } from './routes/_authenticated/backoffice/route'
+import { Route as AuthenticatedBackofficeIndexRouteImport } from './routes/_authenticated/backoffice/index'
+import { Route as AuthenticatedBackofficeEquipaRouteImport } from './routes/_authenticated/backoffice/equipa'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedBackofficeRouteRoute =
+  AuthenticatedBackofficeRouteRouteImport.update({
+    id: '/backoffice',
+    path: '/backoffice',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedBackofficeIndexRoute =
+  AuthenticatedBackofficeIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedBackofficeRouteRoute,
+  } as any)
+const AuthenticatedBackofficeEquipaRoute =
+  AuthenticatedBackofficeEquipaRouteImport.update({
+    id: '/equipa',
+    path: '/equipa',
+    getParentRoute: () => AuthenticatedBackofficeRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/backoffice': typeof AuthenticatedBackofficeRouteRouteWithChildren
+  '/backoffice/equipa': typeof AuthenticatedBackofficeEquipaRoute
+  '/backoffice/': typeof AuthenticatedBackofficeIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/backoffice/equipa': typeof AuthenticatedBackofficeEquipaRoute
+  '/backoffice': typeof AuthenticatedBackofficeIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/backoffice': typeof AuthenticatedBackofficeRouteRouteWithChildren
+  '/_authenticated/backoffice/equipa': typeof AuthenticatedBackofficeEquipaRoute
+  '/_authenticated/backoffice/': typeof AuthenticatedBackofficeIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/backoffice'
+    | '/backoffice/equipa'
+    | '/backoffice/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/auth' | '/reset-password' | '/backoffice/equipa' | '/backoffice'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/reset-password'
+    | '/_authenticated/backoffice'
+    | '/_authenticated/backoffice/equipa'
+    | '/_authenticated/backoffice/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +118,84 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/backoffice': {
+      id: '/_authenticated/backoffice'
+      path: '/backoffice'
+      fullPath: '/backoffice'
+      preLoaderRoute: typeof AuthenticatedBackofficeRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/backoffice/': {
+      id: '/_authenticated/backoffice/'
+      path: '/'
+      fullPath: '/backoffice/'
+      preLoaderRoute: typeof AuthenticatedBackofficeIndexRouteImport
+      parentRoute: typeof AuthenticatedBackofficeRouteRoute
+    }
+    '/_authenticated/backoffice/equipa': {
+      id: '/_authenticated/backoffice/equipa'
+      path: '/equipa'
+      fullPath: '/backoffice/equipa'
+      preLoaderRoute: typeof AuthenticatedBackofficeEquipaRouteImport
+      parentRoute: typeof AuthenticatedBackofficeRouteRoute
+    }
   }
 }
 
+interface AuthenticatedBackofficeRouteRouteChildren {
+  AuthenticatedBackofficeEquipaRoute: typeof AuthenticatedBackofficeEquipaRoute
+  AuthenticatedBackofficeIndexRoute: typeof AuthenticatedBackofficeIndexRoute
+}
+
+const AuthenticatedBackofficeRouteRouteChildren: AuthenticatedBackofficeRouteRouteChildren =
+  {
+    AuthenticatedBackofficeEquipaRoute: AuthenticatedBackofficeEquipaRoute,
+    AuthenticatedBackofficeIndexRoute: AuthenticatedBackofficeIndexRoute,
+  }
+
+const AuthenticatedBackofficeRouteRouteWithChildren =
+  AuthenticatedBackofficeRouteRoute._addFileChildren(
+    AuthenticatedBackofficeRouteRouteChildren,
+  )
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedBackofficeRouteRoute: typeof AuthenticatedBackofficeRouteRouteWithChildren
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedBackofficeRouteRoute:
+    AuthenticatedBackofficeRouteRouteWithChildren,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

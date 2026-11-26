@@ -32,7 +32,7 @@ async function assertAdmin(ctx: Ctx) {
 
 export const getStaffIdentity = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context, claims }) => {
+  .handler(async ({ context }) => {
     const existing = await readRoles(context);
     if (existing.length === 0) {
       await bootstrapFirstAdmin(context);
@@ -45,7 +45,8 @@ export const getStaffIdentity = createServerFn({ method: "GET" })
       .eq("id", context.userId)
       .maybeSingle();
 
-    const email = typeof claims["email"] === "string" ? (claims["email"] as string) : null;
+    const claim = context.claims["email"];
+    const email = typeof claim === "string" ? claim : null;
 
     return {
       userId: context.userId,

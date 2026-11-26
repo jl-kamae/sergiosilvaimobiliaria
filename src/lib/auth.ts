@@ -1,6 +1,10 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import { getStaffIdentity } from "@/server/staff.functions";
+import {
+  getDashboardStats,
+  getStaffIdentity,
+  listStaffDirectory,
+} from "@/server/staff.functions";
 
 export type AppRole = "admin" | "gestor" | "agente" | "marketing";
 
@@ -28,10 +32,26 @@ export function staffIdentityOptions() {
   });
 }
 
-export function hasRole(roles: AppRole[] | undefined, role: AppRole): boolean {
+export function dashboardStatsOptions() {
+  return queryOptions({
+    queryKey: ["staff", "dashboard-stats"],
+    queryFn: () => getDashboardStats(),
+    staleTime: 30_000,
+  });
+}
+
+export function staffDirectoryOptions() {
+  return queryOptions({
+    queryKey: ["staff", "directory"],
+    queryFn: () => listStaffDirectory(),
+    staleTime: 30_000,
+  });
+}
+
+export function hasRole(roles: readonly AppRole[] | undefined, role: AppRole): boolean {
   return Array.isArray(roles) && roles.includes(role);
 }
 
-export function isPropertyManager(roles: AppRole[] | undefined): boolean {
+export function isPropertyManager(roles: readonly AppRole[] | undefined): boolean {
   return hasRole(roles, "admin") || hasRole(roles, "gestor");
 }
