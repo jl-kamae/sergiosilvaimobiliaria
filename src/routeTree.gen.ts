@@ -24,6 +24,7 @@ import { Route as AuthenticatedBackofficeDefinicoesRouteImport } from './routes/
 import { Route as AuthenticatedBackofficeEquipaRouteImport } from './routes/_authenticated/backoffice/equipa'
 import { Route as AuthenticatedBackofficeImoveisRouteImport } from './routes/_authenticated/backoffice/imoveis'
 import { Route as ApiPublicPhotosIdRouteImport } from './routes/api/public/photos/$id'
+import { Route as ApiPublicSiteImageSlotRouteImport } from './routes/api/public/site-image/$slot'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -107,6 +108,11 @@ const ApiPublicPhotosIdRoute = ApiPublicPhotosIdRouteImport.update({
   path: '/api/public/photos/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSiteImageSlotRoute = ApiPublicSiteImageSlotRouteImport.update({
+  id: '/api/public/site-image/$slot',
+  path: '/api/public/site-image/$slot',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/backoffice/imoveis': typeof AuthenticatedBackofficeImoveisRoute
   '/backoffice/': typeof AuthenticatedBackofficeIndexRoute
   '/api/public/photos/$id': typeof ApiPublicPhotosIdRoute
+  '/api/public/site-image/$slot': typeof ApiPublicSiteImageSlotRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -138,6 +145,7 @@ export interface FileRoutesByTo {
   '/backoffice/imoveis': typeof AuthenticatedBackofficeImoveisRoute
   '/backoffice': typeof AuthenticatedBackofficeIndexRoute
   '/api/public/photos/$id': typeof ApiPublicPhotosIdRoute
+  '/api/public/site-image/$slot': typeof ApiPublicSiteImageSlotRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -156,6 +164,7 @@ export interface FileRoutesById {
   '/_authenticated/backoffice/imoveis': typeof AuthenticatedBackofficeImoveisRoute
   '/_authenticated/backoffice/': typeof AuthenticatedBackofficeIndexRoute
   '/api/public/photos/$id': typeof ApiPublicPhotosIdRoute
+  '/api/public/site-image/$slot': typeof ApiPublicSiteImageSlotRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -174,6 +183,7 @@ export interface FileRouteTypes {
     | '/backoffice/imoveis'
     | '/backoffice/'
     | '/api/public/photos/$id'
+    | '/api/public/site-image/$slot'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -189,6 +199,7 @@ export interface FileRouteTypes {
     | '/backoffice/imoveis'
     | '/backoffice'
     | '/api/public/photos/$id'
+    | '/api/public/site-image/$slot'
   id:
     | '__root__'
     | '/'
@@ -206,6 +217,7 @@ export interface FileRouteTypes {
     | '/_authenticated/backoffice/imoveis'
     | '/_authenticated/backoffice/'
     | '/api/public/photos/$id'
+    | '/api/public/site-image/$slot'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -216,6 +228,7 @@ export interface RootRouteChildren {
   ConteudosSlugRoute: typeof ConteudosSlugRoute
   ImoveisSlugRoute: typeof ImoveisSlugRoute
   ApiPublicPhotosIdRoute: typeof ApiPublicPhotosIdRoute
+  ApiPublicSiteImageSlotRoute: typeof ApiPublicSiteImageSlotRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -325,6 +338,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPhotosIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/site-image/$slot': {
+      id: '/api/public/site-image/$slot'
+      path: '/api/public/site-image/$slot'
+      fullPath: '/api/public/site-image/$slot'
+      preLoaderRoute: typeof ApiPublicSiteImageSlotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -377,6 +397,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConteudosSlugRoute: ConteudosSlugRoute,
   ImoveisSlugRoute: ImoveisSlugRoute,
   ApiPublicPhotosIdRoute: ApiPublicPhotosIdRoute,
+  ApiPublicSiteImageSlotRoute: ApiPublicSiteImageSlotRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -69,7 +69,7 @@ function PublicHomePage() {
       </header>
       <main>
         <section id="inicio" className="public-hero relative isolate flex items-center overflow-hidden bg-photo-overlay text-photo-foreground">
-          <img src={hero.url} alt="Moradia contemporânea com piscina e espaços luminosos — fotografia ilustrativa" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" fetchPriority="high" />
+          <img src={content["hero_image"] ? `/api/public/site-image/hero?v=${encodeURIComponent(content["hero_image"])}` : hero.url} alt="Moradia contemporânea com piscina e espaços luminosos — fotografia ilustrativa" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" fetchPriority="high" />
           <div className="absolute inset-0 -z-10 bg-photo-overlay/45" />
           <div className="public-enter mx-auto w-full max-w-6xl px-5 pb-16 sm:px-8">
             <p className="flex items-center gap-2 text-sm font-medium"><span className="h-px w-8 bg-gold" />{content["hero_kicker"] || "Guarda · Portugal"}</p>
@@ -82,7 +82,7 @@ function PublicHomePage() {
             </div>
           </div>
           <a href="#imoveis" aria-label="Descobrir os imóveis" className="absolute bottom-6 left-1/2 -translate-x-1/2"><ArrowDown className="size-5" /></a>
-          <span className="absolute bottom-5 right-5 text-[10px] text-photo-foreground/80">Fotografia ilustrativa</span>
+          {!content["hero_image"] && <span className="absolute bottom-5 right-5 text-[10px] text-photo-foreground/80">Fotografia ilustrativa</span>}
         </section>
         {!hidden("hide_values") && <section className="border-b border-border bg-paper px-5 py-6 sm:px-8">
           <div className="mx-auto grid max-w-6xl gap-5 sm:grid-cols-3">
@@ -95,7 +95,7 @@ function PublicHomePage() {
         </section>}
         {!hidden("hide_about") && <section id="sobre" className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24">
           <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2 md:gap-16">
-            <img src={interior.url} alt="Interior luminoso e acolhedor de uma casa — fotografia ilustrativa" className="aspect-[5/4] w-full rounded-md object-cover" loading="lazy" />
+            <img src={content["about_image"] ? `/api/public/site-image/about?v=${encodeURIComponent(content["about_image"])}` : interior.url} alt="Interior luminoso e acolhedor de uma casa — fotografia ilustrativa" className="aspect-[5/4] w-full rounded-md object-cover" loading="lazy" />
             <div><p className="text-xs font-medium uppercase text-gold-deep">Sérgio Silva Imobiliária</p><h2 className="mt-4 text-3xl leading-tight sm:text-4xl">{content["about_title"] || <>Cada casa tem uma história.<br />A próxima pode ser a sua.</>}</h2><p className="mt-6 text-sm leading-7 text-muted-foreground">{content["about_text"] || "Na Guarda, acompanhamos quem procura um novo lugar para viver e quem está pronto para dar o próximo passo. Com proximidade, atenção e respeito pelo que torna cada decisão única."}</p><p className="mt-4 text-sm leading-7 text-muted-foreground">{content["about_text_2"] || "Porque comprar ou vender uma casa é mais do que mudar de morada. É começar um novo capítulo."}</p><Button asChild variant="outline" size="lg" className="mt-7"><a href={`mailto:${email}`}>Vamos conversar<ArrowRight /></a></Button></div>
           </div>
         </section>}
