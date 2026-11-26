@@ -28,7 +28,7 @@ const publicSnapshotOptions = queryOptions({
   queryKey: ["public", "home-showcase"],
   queryFn: async () => {
     const [properties, settings] = await Promise.all([
-      supabase.from("properties").select("id, slug, title, reference, price, operation, rooms, bathrooms, area_util, council, description_pt, property_media(url, is_primary)").eq("status", "publicado").order("created_at", { ascending: false }),
+      supabase.from("properties").select("id, slug, title, reference, price, operation, rooms, bathrooms, area_util, council, description_pt, property_media(url, is_primary)").eq("status", "publicado").order("updated_at", { ascending: false }),
       supabase.from("site_settings").select("phone, email, address, socials, public_content").eq("id", 1).maybeSingle(),
     ]);
     if (properties.error) throw properties.error;
@@ -45,7 +45,9 @@ function PublicHomePage() {
   const email = settings?.email ?? "sergiojcsilva@hotmail.com";
   const phone = settings?.phone ?? "927 996 520";
   const address = settings?.address ?? "Av. Cidade de Safed, 6300-537 Guarda";
-  const content = (settings?.public_content ?? {}) as Record<string,string>;
+  const raw = (settings?.public_content ?? {}) as Record<string, unknown>;
+  const content = Object.fromEntries(Object.entries(raw).filter(([, v]) => typeof v === "string")) as Record<string, string>;
+  const hidden = (k: string) => raw[k] === true;
   const socials = (settings?.socials ?? {}) as Record<string, string>;
 
   return (
@@ -70,35 +72,35 @@ function PublicHomePage() {
           <img src={hero.url} alt="Moradia contemporânea com piscina e espaços luminosos — fotografia ilustrativa" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" fetchPriority="high" />
           <div className="absolute inset-0 -z-10 bg-photo-overlay/45" />
           <div className="public-enter mx-auto w-full max-w-6xl px-5 pb-16 sm:px-8">
-            <p className="flex items-center gap-2 text-sm font-medium"><span className="h-px w-8 bg-gold" />Guarda · Portugal</p>
+            <p className="flex items-center gap-2 text-sm font-medium"><span className="h-px w-8 bg-gold" />{content["hero_kicker"] || "Guarda · Portugal"}</p>
             <h1 className="mt-6 max-w-xl text-4xl leading-[1.12] sm:text-6xl">Sérgio Silva<br /><span className="text-gold">Imobiliária</span></h1>
             <p className="mt-6 max-w-lg font-display text-2xl leading-snug sm:text-3xl">{content["hero_title"] || "Não é apenas uma casa. É onde a sua história acontece."}</p>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-photo-foreground/90">{content["hero_text"] || "Novos começos, lugares especiais e a tranquilidade de ter alguém ao seu lado."}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg" className="h-12 bg-gold text-accent-foreground hover:bg-gold-soft"><a href="#imoveis">Encontrar a minha casa<ArrowRight /></a></Button>
+              <Button asChild size="lg" className="h-12 bg-gold text-accent-foreground hover:bg-gold-soft"><a href="#imoveis">{content["hero_button"] || "Encontrar a minha casa"}<ArrowRight /></a></Button>
               <Button asChild variant="outline" size="lg" className="h-12 border-photo-foreground/60 bg-transparent text-photo-foreground hover:bg-photo-foreground hover:text-photo-overlay"><a href={`mailto:${email}`}>Falar connosco</a></Button>
             </div>
           </div>
           <a href="#imoveis" aria-label="Descobrir os imóveis" className="absolute bottom-6 left-1/2 -translate-x-1/2"><ArrowDown className="size-5" /></a>
           <span className="absolute bottom-5 right-5 text-[10px] text-photo-foreground/80">Fotografia ilustrativa</span>
         </section>
-        <section className="border-b border-border bg-paper px-5 py-6 sm:px-8">
+        {!hidden("hide_values") && <section className="border-b border-border bg-paper px-5 py-6 sm:px-8">
           <div className="mx-auto grid max-w-6xl gap-5 sm:grid-cols-3">
-            {[{ icon: HeartHandshake, title: "Pessoas antes de imóveis", text: "Ouvimos o que é importante para si." }, { icon: KeyRound, title: "O seu próximo capítulo", text: "Comprar, vender ou arrendar com confiança." }, { icon: ShieldCheck, title: "Sempre ao seu lado", text: "Da primeira conversa à entrega das chaves." }].map(({ icon: Icon, title, text }) => <div key={title} className="flex items-center gap-4"><Icon className="size-7 shrink-0 text-gold-deep" strokeWidth={1.4} /><div><p className="text-sm font-medium">{title}</p><p className="mt-1 text-xs text-muted-foreground">{text}</p></div></div>)}
+            {[{ icon: HeartHandshake, title: content["value1_title"] || "Pessoas antes de imóveis", text: content["value1_text"] || "Ouvimos o que é importante para si." }, { icon: KeyRound, title: content["value2_title"] || "O seu próximo capítulo", text: content["value2_text"] || "Comprar, vender ou arrendar com confiança." }, { icon: ShieldCheck, title: content["value3_title"] || "Sempre ao seu lado", text: content["value3_text"] || "Da primeira conversa à entrega das chaves." }].map(({ icon: Icon, title, text }) => <div key={title} className="flex items-center gap-4"><Icon className="size-7 shrink-0 text-gold-deep" strokeWidth={1.4} /><div><p className="text-sm font-medium">{title}</p><p className="mt-1 text-xs text-muted-foreground">{text}</p></div></div>)}
           </div>
-        </section>
-        <PropertyShowcase properties={data?.properties ?? []} loading={isPending} failed={isError} email={email} />
-        <section className="border-y border-border bg-secondary px-5 py-16 text-center sm:px-8 sm:py-20">
-          <div className="mx-auto max-w-3xl"><span className="font-display text-5xl leading-none text-gold-deep">“</span><p className="mt-3 font-display text-3xl leading-snug sm:text-4xl">{content["quote"] || "Há lugares que visitamos. E há lugares a que chamamos casa."}</p><p className="mt-6 text-xs uppercase text-muted-foreground">Vamos encontrar o seu.</p></div>
-        </section>
-        <section id="sobre" className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24">
+        </section>}
+        <PropertyShowcase properties={data?.properties ?? []} loading={isPending} failed={isError} email={email} content={content} />
+        {!hidden("hide_quote") && <section className="border-y border-border bg-secondary px-5 py-16 text-center sm:px-8 sm:py-20">
+          <div className="mx-auto max-w-3xl"><span className="font-display text-5xl leading-none text-gold-deep">“</span><p className="mt-3 font-display text-3xl leading-snug sm:text-4xl">{content["quote"] || "Há lugares que visitamos. E há lugares a que chamamos casa."}</p><p className="mt-6 text-xs uppercase text-muted-foreground">{content["quote_caption"] || "Vamos encontrar o seu."}</p></div>
+        </section>}
+        {!hidden("hide_about") && <section id="sobre" className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24">
           <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2 md:gap-16">
             <img src={interior.url} alt="Interior luminoso e acolhedor de uma casa — fotografia ilustrativa" className="aspect-[5/4] w-full rounded-md object-cover" loading="lazy" />
-            <div><p className="text-xs font-medium uppercase text-gold-deep">Sérgio Silva Imobiliária</p><h2 className="mt-4 text-3xl leading-tight sm:text-4xl">Cada casa tem uma história.<br />A próxima pode ser a sua.</h2><p className="mt-6 text-sm leading-7 text-muted-foreground">{content["about_text"] || "Na Guarda, acompanhamos quem procura um novo lugar para viver e quem está pronto para dar o próximo passo. Com proximidade, atenção e respeito pelo que torna cada decisão única."}</p><p className="mt-4 text-sm leading-7 text-muted-foreground">Porque comprar ou vender uma casa é mais do que mudar de morada. É começar um novo capítulo.</p><Button asChild variant="outline" size="lg" className="mt-7"><a href={`mailto:${email}`}>Vamos conversar<ArrowRight /></a></Button></div>
+            <div><p className="text-xs font-medium uppercase text-gold-deep">Sérgio Silva Imobiliária</p><h2 className="mt-4 text-3xl leading-tight sm:text-4xl">{content["about_title"] || <>Cada casa tem uma história.<br />A próxima pode ser a sua.</>}</h2><p className="mt-6 text-sm leading-7 text-muted-foreground">{content["about_text"] || "Na Guarda, acompanhamos quem procura um novo lugar para viver e quem está pronto para dar o próximo passo. Com proximidade, atenção e respeito pelo que torna cada decisão única."}</p><p className="mt-4 text-sm leading-7 text-muted-foreground">{content["about_text_2"] || "Porque comprar ou vender uma casa é mais do que mudar de morada. É começar um novo capítulo."}</p><Button asChild variant="outline" size="lg" className="mt-7"><a href={`mailto:${email}`}>Vamos conversar<ArrowRight /></a></Button></div>
           </div>
-        </section>
+        </section>}
         <section id="contactos" className="scroll-mt-20 bg-primary px-5 py-14 text-primary-foreground sm:px-8 sm:py-20">
-          <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-2"><div><p className="text-xs uppercase text-gold">Estamos aqui para si</p><h2 className="mt-4 text-3xl leading-tight sm:text-4xl">O seu próximo começo<br />está a uma conversa de distância.</h2><p className="mt-5 max-w-md text-sm leading-relaxed text-primary-foreground/75">Tem uma casa para vender? Procura o seu novo lar? Conte-nos o que tem em mente.</p></div><div className="space-y-6 md:pt-5"><a className="flex items-center gap-4 text-xl" href={`tel:+351${phone.replace(/\D/g, "").replace(/^351/, "")}`}><Phone className="size-5 text-gold" />{phone}</a><a className="flex items-center gap-4 break-all text-sm" href={`mailto:${email}`}><Mail className="size-5 shrink-0 text-gold" />{email}</a><p className="flex items-center gap-4 text-sm leading-relaxed"><MapPin className="size-5 shrink-0 text-gold" />{address}</p><div className="flex flex-wrap gap-5 pt-3 text-sm">{Object.entries(socials).filter(([, url]) => typeof url === "string" && url.length > 0).map(([network, url]) => <a key={network} className="capitalize underline-offset-4 hover:underline" href={url} target="_blank" rel="noreferrer">{network}</a>)}</div></div></div>
+          <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-2"><div><p className="text-xs uppercase text-gold">{content["contact_kicker"] || "Estamos aqui para si"}</p><h2 className="mt-4 text-3xl leading-tight sm:text-4xl">{content["contact_title"] || <>O seu próximo começo<br />está a uma conversa de distância.</>}</h2><p className="mt-5 max-w-md text-sm leading-relaxed text-primary-foreground/75">{content["contact_text"] || "Tem uma casa para vender? Procura o seu novo lar? Conte-nos o que tem em mente."}</p></div><div className="space-y-6 md:pt-5"><a className="flex items-center gap-4 text-xl" href={`tel:+351${phone.replace(/\D/g, "").replace(/^351/, "")}`}><Phone className="size-5 text-gold" />{phone}</a><a className="flex items-center gap-4 break-all text-sm" href={`mailto:${email}`}><Mail className="size-5 shrink-0 text-gold" />{email}</a><p className="flex items-center gap-4 text-sm leading-relaxed"><MapPin className="size-5 shrink-0 text-gold" />{address}</p><div className="flex flex-wrap gap-5 pt-3 text-sm">{Object.entries(socials).filter(([, url]) => typeof url === "string" && url.length > 0).map(([network, url]) => <a key={network} className="capitalize underline-offset-4 hover:underline" href={url} target="_blank" rel="noreferrer">{network}</a>)}</div></div></div>
         </section>
       </main>
       <footer className="px-5 py-8 sm:px-8"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6"><BrandLockup className="flex items-center gap-3" /><p className="text-xs text-muted-foreground">© {new Date().getFullYear()} {COMPANY_NAME}</p><Button asChild variant="link" size="sm" className="text-muted-foreground"><Link to="/backoffice">Área da equipa<ArrowRight /></Link></Button></div></footer>

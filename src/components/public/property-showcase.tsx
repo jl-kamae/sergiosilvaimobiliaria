@@ -27,11 +27,13 @@ const price = (property: ShowcaseProperty) =>
   `${new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(property.price)}${property.operation === "arrendamento" ? " / mês" : ""}`;
 
 function photoFor(property: ShowcaseProperty, index: number) {
-  const photo = property.property_media.find((media) => media.is_primary)?.url;
-  return photo && !photo.includes("picsum.photos") ? photo : photos[index % photos.length] ?? exterior.url;
+  const real = property.property_media.filter((media) => !media.url.includes("picsum.photos"));
+  const photo = (real.find((media) => media.is_primary) ?? real[0])?.url;
+  return photo ?? photos[index % photos.length] ?? exterior.url;
 }
 
-export function PropertyShowcase({ properties, loading, failed }: {
+export function PropertyShowcase({ properties, loading, failed, content = {} }: {
+  content?: Record<string, string>;
   properties: ShowcaseProperty[];
   loading: boolean;
   failed: boolean;
@@ -45,12 +47,12 @@ export function PropertyShowcase({ properties, loading, failed }: {
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
-            <p className="text-xs font-medium uppercase text-gold-deep">Uma nova história começa aqui</p>
-            <h2 className="mt-3 text-3xl sm:text-4xl">Casas que merecem a sua visita.</h2>
+            <p className="text-xs font-medium uppercase text-gold-deep">{content["showcase_kicker"] || "Uma nova história começa aqui"}</p>
+            <h2 className="mt-3 text-3xl sm:text-4xl">{content["showcase_title"] || "Casas que merecem a sua visita."}</h2>
           </div>
-          <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">O espaço certo para viver, crescer e criar memórias.</p>
+          <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">{content["showcase_text"] || "O espaço certo para viver, crescer e criar memórias."}</p>
         </div>
-        <p className="mt-5 text-xs text-muted-foreground">Imóveis de demonstração · Fotografias ilustrativas</p>
+        {properties.some((p) => p.property_media.length === 0 || p.property_media.every((m) => m.url.includes("picsum.photos"))) && <p className="mt-5 text-xs text-muted-foreground">Alguns imóveis mostram fotografias ilustrativas</p>}
         {loading && <div className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3" aria-label="A carregar imóveis">{[0, 1, 2].map((item) => <div key={item} className="aspect-[4/3] animate-pulse rounded-md bg-muted" />)}</div>}
         {failed && <p className="py-12 text-muted-foreground">Não foi possível carregar os imóveis. Tente novamente dentro de instantes.</p>}
         {!loading && !failed && properties.length === 0 && <p className="py-12 text-muted-foreground">Estamos a preparar novas oportunidades. Fale connosco para encontrar a sua casa.</p>}
@@ -58,7 +60,7 @@ export function PropertyShowcase({ properties, loading, failed }: {
           {visible.map((property, index) => (
             <article key={property.id} className="group min-w-0">
               <Link to="/imoveis/$slug" params={{slug:property.slug}} aria-label={`Ver fotografias de ${property.title}`} className="relative block aspect-[4/3] overflow-hidden rounded-md bg-secondary">
-                <img src={photoFor(property, index)} alt={`Fotografia ilustrativa — ${property.title}`} className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" loading="lazy" />
+                <img src={photoFor(property, index)} alt={property.title} className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" loading="lazy" />
                 <span className="absolute left-4 top-4 rounded-sm bg-background/95 px-3 py-1.5 text-xs font-medium">{property.operation === "venda" ? "Venda" : "Arrendamento"}</span>
               </Link>
               <div className="pt-4">

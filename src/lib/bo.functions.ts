@@ -1,7 +1,7 @@
 import {createServerFn} from '@tanstack/react-start';
 import {z} from 'zod';
 import {requireSupabaseAuth} from '@/integrations/supabase/auth-middleware';
-import {resources,propertySchema,leadSchema,visitSchema,pageSchema,settingsSchema} from './bo-models';
+import {resources,propertySchema,leadSchema,visitSchema,pageSchema,settingsSchema,splitSettings} from './bo-models';
 const resourceSchema=z.object({resource:z.enum(resources)});
 export const getBoData=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).inputValidator(resourceSchema).handler(async({context,data})=>{
  const {data:staff}=await context.supabase.rpc('is_staff');if(!staff)throw new Error('Acesso reservado à equipa.');
@@ -22,7 +22,7 @@ export const saveBoRecord=createServerFn({method:'POST'}).middleware([requireSup
  case 'contactos':{const value=leadSchema.parse(data.values);const query=data.id?context.supabase.from('leads').update(value).eq('id',data.id):context.supabase.from('leads').insert({...value,assigned_user_id:context.userId});const r=await query.select('id').single();if(r.error)throw new Error('Não foi possível guardar o contacto.');id=r.data.id;break;}
  case 'agenda':{const value=visitSchema.parse(data.values);const query=data.id?context.supabase.from('visits').update(value).eq('id',data.id):context.supabase.from('visits').insert(value);const r=await query.select('id').single();if(r.error)throw new Error('Não foi possível guardar a visita.');id=r.data.id;break;}
  case 'conteudos':{const value=pageSchema.parse(data.values);const query=data.id?context.supabase.from('content_pages').update(value).eq('id',data.id):context.supabase.from('content_pages').insert(value);const r=await query.select('id').single();if(r.error)throw new Error('Não foi possível guardar o conteúdo.');id=r.data.id;break;}
- case 'definicoes':{const {data:admin}=await context.supabase.rpc('is_admin');if(!admin)throw new Error('Só o administrador pode alterar as definições.');const {facebook,instagram,linkedin,tiktok,youtube,hero_title,hero_text,quote,about_text,...value}=settingsSchema.parse(data.values);const r=await context.supabase.from('site_settings').update({...value,socials:{facebook:facebook??'',instagram:instagram??'',linkedin:linkedin??'',tiktok:tiktok??'',youtube:youtube??''},public_content:{hero_title:hero_title??'',hero_text:hero_text??'',quote:quote??'',about_text:about_text??''}}).eq('id',1);if(r.error)throw new Error('Não foi possível guardar definições.');id='1';break;}}
+ case 'definicoes':{const {data:admin}=await context.supabase.rpc('is_admin');if(!admin)throw new Error('Só o administrador pode alterar as definições.');const {columns,socials,content}=splitSettings(settingsSchema.parse(data.values));const r=await context.supabase.from('site_settings').update({...(columns as {company_name:string;email:string}),socials,public_content:content}).eq('id',1);if(r.error)throw new Error('Não foi possível guardar definições.');id='1';break;}}
  await context.supabase.from('audit_log').insert({user_id:context.userId,action:`${data.resource}.${data.id?'atualizado':'criado'}`,entity:data.resource,entity_id:id});return {id};
 });
 export const addPropertyPhoto=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({propertyId:z.string().uuid(),path:z.string().max(500),caption:z.string().max(250),primary:z.boolean(),order:z.number().int().nonnegative()})).handler(async({context,data})=>{
