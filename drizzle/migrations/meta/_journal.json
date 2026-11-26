@@ -1,5 +1,27 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795692064567,
+      "tag": "0000_auth_profiles_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795692091108,
+      "tag": "0001_properties_and_content",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795692112766,
+      "tag": "0002_crm_analytics_ai_social_audit",
+      "breakpoints": true
+    }
+  ]
 }

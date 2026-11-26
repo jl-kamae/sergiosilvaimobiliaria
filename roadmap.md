@@ -7,3 +7,7 @@
 - [ ] Fase 6: CRM e agenda de visitas
 - [ ] Fase 7: redes sociais (Facebook, Instagram, LinkedIn, TikTok, YouTube)
 - [ ] Fase 8: testes, SEO e documentação
+
+## Notas de marca
+- Nome: Sérgio Silva Imobiliária
+- Logótipo: utilizador indicou a página do Facebook https://www.facebook.com/sergiojcsilva como origem da imagem; tentar recolher a foto de perfil e, se não for possível, pedir o ficheiro.
