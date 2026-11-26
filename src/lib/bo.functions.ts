@@ -1,7 +1,7 @@
 import {createServerFn} from '@tanstack/react-start';
 import {z} from 'zod';
 import {requireSupabaseAuth} from '@/integrations/supabase/auth-middleware';
-import {resources,propertySchema,leadSchema,visitSchema,pageSchema,settingsSchema,splitSettings} from './bo-models';
+import {resources,propertySchema,leadSchema,visitSchema,pageSchema,settingsSchema,splitSettings,slugify,nextReference} from './bo-models';
 const resourceSchema=z.object({resource:z.enum(resources)});
 export const getBoData=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).inputValidator(resourceSchema).handler(async({context,data})=>{
  const {data:staff}=await context.supabase.rpc('is_staff');if(!staff)throw new Error('Acesso reservado à equipa.');
@@ -18,10 +18,13 @@ export const getBoData=createServerFn({method:'GET'}).middleware([requireSupabas
 export const saveBoRecord=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({resource:z.enum(resources),id:z.union([z.string().uuid(),z.literal('1')]).optional(),values:z.record(z.string(),z.unknown())})).handler(async({context,data})=>{
  const {data:staff}=await context.supabase.rpc('is_staff');if(!staff)throw new Error('Acesso reservado.');let id=data.id??'';
  switch(data.resource){
- case 'imoveis':{const value=propertySchema.parse(data.values);const query=data.id?context.supabase.from('properties').update(value).eq('id',data.id):context.supabase.from('properties').insert({...value,owner_user_id:context.userId});const r=await query.select('id').single();if(r.error)throw new Error('Não foi possível guardar. Verifique a referência e o endereço.');id=r.data.id;break;}
+ case 'imoveis':{const value=propertySchema.parse(data.values);const coords=await approxCoords([value.zone,value.council,value.district].filter(Boolean).join(', '));const geo=coords?{approx_latitude:coords.lat,approx_longitude:coords.lng}:{};let r;
+  if(data.id)r=await context.supabase.from('properties').update({...value,...geo}).eq('id',data.id).select('id').single();
+  else{const {data:refs}=await context.supabase.from('properties').select('reference');const reference=nextReference((refs??[]).map(x=>x.reference));r=await context.supabase.from('properties').insert({...value,...geo,reference,slug:`${slugify(value.title)}-${reference.toLowerCase()}`,owner_user_id:context.userId}).select('id').single();}
+  if(r.error)throw new Error('Não foi possível guardar o imóvel. Tente novamente.');id=r.data.id;break;}
  case 'contactos':{const value=leadSchema.parse(data.values);const query=data.id?context.supabase.from('leads').update(value).eq('id',data.id):context.supabase.from('leads').insert({...value,assigned_user_id:context.userId});const r=await query.select('id').single();if(r.error)throw new Error('Não foi possível guardar o contacto.');id=r.data.id;break;}
  case 'agenda':{const value=visitSchema.parse(data.values);const query=data.id?context.supabase.from('visits').update(value).eq('id',data.id):context.supabase.from('visits').insert(value);const r=await query.select('id').single();if(r.error)throw new Error('Não foi possível guardar a visita.');id=r.data.id;break;}
- case 'conteudos':{const value=pageSchema.parse(data.values);const query=data.id?context.supabase.from('content_pages').update(value).eq('id',data.id):context.supabase.from('content_pages').insert(value);const r=await query.select('id').single();if(r.error)throw new Error('Não foi possível guardar o conteúdo.');id=r.data.id;break;}
+ case 'conteudos':{const value=pageSchema.parse(data.values);let r;if(data.id)r=await context.supabase.from('content_pages').update(value).eq('id',data.id).select('id').single();else{const base=slugify(value.title);const {data:taken}=await context.supabase.from('content_pages').select('slug').like('slug',`${base}%`);const used=new Set((taken??[]).map(x=>x.slug));let slug=base;for(let i=2;used.has(slug);i++)slug=`${base}-${i}`;r=await context.supabase.from('content_pages').insert({...value,slug}).select('id').single();}if(r.error)throw new Error('Não foi possível guardar o conteúdo.');id=r.data.id;break;}
  case 'definicoes':{const {data:admin}=await context.supabase.rpc('is_admin');if(!admin)throw new Error('Só o administrador pode alterar as definições.');const {columns,socials,content}=splitSettings(settingsSchema.parse(data.values));const {data:cur}=await context.supabase.from('site_settings').select('public_content').eq('id',1).single();const prev=(cur?.public_content??{}) as Record<string,unknown>;for(const k of ['hero_image','about_image'])if(typeof prev[k]==='string')content[k]=String(prev[k]);const r=await context.supabase.from('site_settings').update({...(columns as {company_name:string;email:string}),socials,public_content:content}).eq('id',1);if(r.error)throw new Error('Não foi possível guardar definições.');id='1';break;}}
  await context.supabase.from('audit_log').insert({user_id:context.userId,action:`${data.resource}.${data.id?'atualizado':'criado'}`,entity:data.resource,entity_id:id});return {id};
 });
@@ -34,3 +37,6 @@ export const removePropertyPhoto=createServerFn({method:'POST'}).middleware([req
  if(media.url.startsWith('/api/public/photos/')&&media.caption){const {supabaseAdmin}=await import('@/integrations/supabase/client.server');const {error}=await supabaseAdmin.storage.from('property-photos').remove([media.caption]);if(error)throw new Error('Não foi possível remover o ficheiro.');}
  const {error}=await context.supabase.from('property_media').delete().eq('id',data.id);if(error)throw new Error('Não foi possível remover fotografia.');return {ok:true};
 });
+
+/** Approximate map position for a place (zone/council), rounded so the exact address is never exposed. */
+async function approxCoords(place:string):Promise<{lat:number;lng:number}|null>{if(!place)return null;try{const res=await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pt&q=${encodeURIComponent(place)}`,{headers:{'User-Agent':'SergioSilvaImobiliaria/1.0 (sergiojcsilva@hotmail.com)'}});if(!res.ok)return null;const j=await res.json() as {lat:string;lon:string}[];const f=j[0];if(!f)return null;return {lat:Math.round(Number(f.lat)*1000)/1000,lng:Math.round(Number(f.lon)*1000)/1000};}catch{return null;}}

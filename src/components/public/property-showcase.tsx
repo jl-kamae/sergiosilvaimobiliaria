@@ -1,4 +1,8 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
+import { ClientOnly } from "@tanstack/react-router";
+import { List, Map as MapIcon, SlidersHorizontal } from "lucide-react";
+import { filterProperties, emptyFilters, type PropertyFilters } from "@/lib/property-filters";
+const PropertyMap = lazy(() => import("./property-map"));
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Bath, BedDouble, MapPin, Maximize } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -20,7 +24,11 @@ export type ShowcaseProperty = {
   council: string | null;
   description_pt: string | null;
   property_media: { url: string; is_primary: boolean }[];
+  property_type: string;
+  approx_latitude: number | null;
+  approx_longitude: number | null;
 };
+const sel = "h-11 w-full rounded-md border border-input bg-background px-3 text-sm";
 
 const photos = [exterior.url, livingRoom.url, house.url, interior.url];
 const price = (property: ShowcaseProperty) =>
@@ -32,14 +40,21 @@ function photoFor(property: ShowcaseProperty, index: number) {
   return photo ?? photos[index % photos.length] ?? exterior.url;
 }
 
-export function PropertyShowcase({ properties, loading, failed, content = {} }: {
+export function PropertyShowcase({ properties: all, loading, failed, content = {}, filters = emptyFilters, onFilters }: {
   content?: Record<string, string>;
+  filters?: PropertyFilters;
+  onFilters?: (f: Partial<PropertyFilters>) => void;
   properties: ShowcaseProperty[];
   loading: boolean;
   failed: boolean;
   email: string;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const properties = filterProperties(all, filters);
+  const councils = [...new Set(all.map((p) => p.council).filter((c): c is string => !!c))].sort();
+  const types = [...new Set(all.map((p) => p.property_type))].sort();
+  const active = filters.operacao || filters.tipo || filters.concelho || filters.tipologia || filters.precoMax;
+  const set = (f: Partial<PropertyFilters>) => onFilters?.(f);
   const visible = expanded ? properties : properties.slice(0, 6);
 
   return (
@@ -53,10 +68,26 @@ export function PropertyShowcase({ properties, loading, failed, content = {} }: 
           <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">{content["showcase_text"] || "O espaço certo para viver, crescer e criar memórias."}</p>
         </div>
         {properties.some((p) => p.property_media.length === 0 || p.property_media.every((m) => m.url.includes("picsum.photos"))) && <p className="mt-5 text-xs text-muted-foreground">Alguns imóveis mostram fotografias ilustrativas</p>}
+
+        <div className="mt-7 rounded-md border border-border bg-card p-4" role="search" aria-label="Filtrar imóveis">
+          <p className="mb-3 flex items-center gap-2 text-sm font-medium"><SlidersHorizontal className="size-4 text-gold-deep" />Encontre o imóvel certo</p>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <select aria-label="Comprar ou arrendar" className={sel} value={filters.operacao} onChange={(e) => set({ operacao: e.target.value })}><option value="">Comprar ou arrendar</option><option value="venda">Comprar</option><option value="arrendamento">Arrendar</option></select>
+            <select aria-label="Tipo de imóvel" className={sel} value={filters.tipo} onChange={(e) => set({ tipo: e.target.value })}><option value="">Todos os tipos</option>{types.map((t) => <option key={t} value={t} className="capitalize">{t.charAt(0).toUpperCase() + t.slice(1)}</option>)}</select>
+            <select aria-label="Concelho" className={sel} value={filters.concelho} onChange={(e) => set({ concelho: e.target.value })}><option value="">Todos os concelhos</option>{councils.map((c) => <option key={c} value={c}>{c}</option>)}</select>
+            <select aria-label="Tipologia" className={sel} value={filters.tipologia} onChange={(e) => set({ tipologia: e.target.value })}><option value="">Qualquer tipologia</option>{["T0", "T1", "T2", "T3", "T4+"].map((t) => <option key={t} value={t}>{t}</option>)}</select>
+            <select aria-label="Preço máximo" className={sel} value={String(filters.precoMax)} onChange={(e) => set({ precoMax: Number(e.target.value) })}><option value="0">Qualquer preço</option>{[1000, 150000, 250000, 400000, 600000, 1000000].map((v) => <option key={v} value={v}>Até {v.toLocaleString("pt-PT")} €{v === 1000 ? " / mês" : ""}</option>)}</select>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">{properties.length} {properties.length === 1 ? "imóvel encontrado" : "imóveis encontrados"}{active ? <> · <button type="button" className="underline underline-offset-4" onClick={() => set({ ...emptyFilters, vista: filters.vista })}>Limpar filtros</button></> : null}</p>
+            <div className="inline-flex rounded-md border border-border p-1"><Button size="sm" variant={filters.vista === "mapa" ? "ghost" : "default"} onClick={() => set({ vista: "lista" })}><List />Lista</Button><Button size="sm" variant={filters.vista === "mapa" ? "default" : "ghost"} onClick={() => set({ vista: "mapa" })}><MapIcon />Mapa</Button></div>
+          </div>
+        </div>
+        {filters.vista === "mapa" && <div className="mt-7"><ClientOnly fallback={<div className="h-[520px] animate-pulse rounded-md bg-muted" />}><Suspense fallback={<div className="h-[520px] animate-pulse rounded-md bg-muted" />}><PropertyMap properties={properties} /></Suspense></ClientOnly><p className="mt-2 text-xs text-muted-foreground">As localizações no mapa são aproximadas.</p></div>}
         {loading && <div className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3" aria-label="A carregar imóveis">{[0, 1, 2].map((item) => <div key={item} className="aspect-[4/3] animate-pulse rounded-md bg-muted" />)}</div>}
         {failed && <p className="py-12 text-muted-foreground">Não foi possível carregar os imóveis. Tente novamente dentro de instantes.</p>}
-        {!loading && !failed && properties.length === 0 && <p className="py-12 text-muted-foreground">Estamos a preparar novas oportunidades. Fale connosco para encontrar a sua casa.</p>}
-        <div className="mt-7 grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        {!loading && !failed && properties.length === 0 && <p className="py-12 text-muted-foreground">{all.length ? "Nenhum imóvel corresponde a estes filtros. Experimente alargar a pesquisa." : "Estamos a preparar novas oportunidades. Fale connosco para encontrar a sua casa."}</p>}
+        {filters.vista !== "mapa" && <><div className="mt-7 grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((property, index) => (
             <article key={property.id} className="group min-w-0">
               <Link to="/imoveis/$slug" params={{slug:property.slug}} aria-label={`Ver fotografias de ${property.title}`} className="relative block aspect-[4/3] overflow-hidden rounded-md bg-secondary">
@@ -79,7 +110,7 @@ export function PropertyShowcase({ properties, loading, failed, content = {} }: 
             </article>
           ))}
         </div>
-        {properties.length > 6 && <div className="mt-12 text-center"><Button variant="outline" size="lg" onClick={() => setExpanded(!expanded)}>{expanded ? "Mostrar menos" : "Ver todos os imóveis"}<ArrowRight /></Button></div>}
+        {properties.length > 6 && <div className="mt-12 text-center"><Button variant="outline" size="lg" onClick={() => setExpanded(!expanded)}>{expanded ? "Mostrar menos" : "Ver todos os imóveis"}<ArrowRight /></Button></div>}</>}
       </div>
 
     </section>

@@ -1,4 +1,7 @@
-import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
+import { createFileRoute, Link, useHydrated, useNavigate } from "@tanstack/react-router";
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { z } from "zod";
+import type { PropertyFilters } from "@/lib/property-filters";
 import { useQuery, queryOptions } from "@tanstack/react-query";
 import { ArrowDown, ArrowRight, HeartHandshake, KeyRound, Mail, MapPin, Menu, Phone, ShieldCheck, X } from "lucide-react";
 import { useState } from "react";
@@ -10,7 +13,10 @@ import { COMPANY_NAME } from "@/lib/brand";
 import hero from "@/assets/casa-jardim.jpg.asset.json";
 import interior from "@/assets/interior-casa.jpg.asset.json";
 
+const searchSchema = z.object({ operacao: fallback(z.string(), "").default(""), tipo: fallback(z.string(), "").default(""), concelho: fallback(z.string(), "").default(""), tipologia: fallback(z.string(), "").default(""), precoMax: fallback(z.number(), 0).default(0), vista: fallback(z.string(), "lista").default("lista") });
+
 export const Route = createFileRoute("/")({
+  validateSearch: zodValidator(searchSchema),
   head: () => ({
     meta: [
       { title: "Sérgio Silva Imobiliária — A sua próxima casa, na Guarda" },
@@ -28,7 +34,7 @@ const publicSnapshotOptions = queryOptions({
   queryKey: ["public", "home-showcase"],
   queryFn: async () => {
     const [properties, settings] = await Promise.all([
-      supabase.from("properties").select("id, slug, title, reference, price, operation, rooms, bathrooms, area_util, council, description_pt, property_media(url, is_primary)").eq("status", "publicado").order("updated_at", { ascending: false }),
+      supabase.from("properties").select("id, slug, title, reference, price, operation, rooms, bathrooms, area_util, council, description_pt, property_type, approx_latitude, approx_longitude, property_media(url, is_primary)").eq("status", "publicado").order("updated_at", { ascending: false }),
       supabase.from("site_settings").select("phone, email, address, socials, public_content").eq("id", 1).maybeSingle(),
     ]);
     if (properties.error) throw properties.error;
@@ -41,6 +47,9 @@ function PublicHomePage() {
   const hydrated = useHydrated();
   const { data, isPending, isError } = useQuery({ ...publicSnapshotOptions, enabled: hydrated });
   const [menuOpen, setMenuOpen] = useState(false);
+  const filters = Route.useSearch();
+  const navigate = useNavigate({ from: "/" });
+  const onFilters = (f: Partial<PropertyFilters>) => void navigate({ search: (prev) => ({ ...prev, ...f }), replace: true, resetScroll: false });
   const settings = data?.settings;
   const email = settings?.email ?? "sergiojcsilva@hotmail.com";
   const phone = settings?.phone ?? "927 996 520";
@@ -89,7 +98,7 @@ function PublicHomePage() {
             {[{ icon: HeartHandshake, title: content["value1_title"] || "Pessoas antes de imóveis", text: content["value1_text"] || "Ouvimos o que é importante para si." }, { icon: KeyRound, title: content["value2_title"] || "O seu próximo capítulo", text: content["value2_text"] || "Comprar, vender ou arrendar com confiança." }, { icon: ShieldCheck, title: content["value3_title"] || "Sempre ao seu lado", text: content["value3_text"] || "Da primeira conversa à entrega das chaves." }].map(({ icon: Icon, title, text }) => <div key={title} className="flex items-center gap-4"><Icon className="size-7 shrink-0 text-gold-deep" strokeWidth={1.4} /><div><p className="text-sm font-medium">{title}</p><p className="mt-1 text-xs text-muted-foreground">{text}</p></div></div>)}
           </div>
         </section>}
-        <PropertyShowcase properties={data?.properties ?? []} loading={isPending} failed={isError} email={email} content={content} />
+        <PropertyShowcase properties={data?.properties ?? []} loading={isPending} failed={isError} email={email} content={content} filters={filters as PropertyFilters} onFilters={onFilters} />
         {!hidden("hide_quote") && <section className="border-y border-border bg-secondary px-5 py-16 text-center sm:px-8 sm:py-20">
           <div className="mx-auto max-w-3xl"><span className="font-display text-5xl leading-none text-gold-deep">“</span><p className="mt-3 font-display text-3xl leading-snug sm:text-4xl">{content["quote"] || "Há lugares que visitamos. E há lugares a que chamamos casa."}</p><p className="mt-6 text-xs uppercase text-muted-foreground">{content["quote_caption"] || "Vamos encontrar o seu."}</p></div>
         </section>}
