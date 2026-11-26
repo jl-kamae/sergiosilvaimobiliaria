@@ -13,13 +13,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Sérgio Silva Imobiliária: casas, apartamentos e terrenos no distrito de Viseu. Procure imóveis, fale connosco e acompanhe as novidades.",
+          "Sérgio Silva Imobiliária: casas, apartamentos e terrenos na Guarda. Procure imóveis, fale connosco e acompanhe as novidades.",
       },
       { property: "og:title", content: "Sérgio Silva Imobiliária" },
       {
         property: "og:description",
         content:
-          "Casas, apartamentos e terrenos no distrito de Viseu. Procure imóveis e fale connosco.",
+          "Casas, apartamentos e terrenos na Guarda. Procure imóveis e fale connosco.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -76,7 +76,7 @@ function LandingPage() {
             </p>
             <h1 className="mt-5 max-w-xl text-5xl leading-[1.05] sm:text-6xl">{TAGLINE}</h1>
             <p className="mt-6 max-w-md text-base text-muted-foreground">
-              Acompanhamos a compra, a venda e o arrendamento de casas no distrito de Viseu, com
+              Acompanhamos a compra, a venda e o arrendamento de casas na Guarda, com
               avaliação de mercado, fotografias profissionais e acompanhamento até à escritura.
             </p>
 
@@ -102,7 +102,7 @@ function LandingPage() {
                 <dt className="text-xs uppercase tracking-widest text-muted-foreground">
                   Zona de ação
                 </dt>
-                <dd className="mt-1 font-display text-3xl">Viseu</dd>
+                <dd className="mt-1 font-display text-3xl">Guarda</dd>
               </div>
             </dl>
           </div>
@@ -120,7 +120,7 @@ function LandingPage() {
             <div>
               <h2 className="text-2xl">Contactos</h2>
               <p className="mt-3 text-sm text-muted-foreground">
-                {settings?.address ?? "Distrito de Viseu, Portugal"}
+                {settings?.address ?? "Guarda, Portugal"}
               </p>
             </div>
             <div>
