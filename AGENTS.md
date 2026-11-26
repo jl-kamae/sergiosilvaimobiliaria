@@ -37,3 +37,4 @@ use the editor.
 - Keep role/permission predicates in `src/lib/roles.ts` with no server or network imports, so
   tests can assert who may do what without booting the app.
 - Keep the public property showcase in a dedicated presentation component using published rows and local asset pointers; distinguish illustrative photos from real listings so a visual redesign cannot misrepresent demonstration data.
+- Anonymous settings reads must use explicitly granted public columns; private assistant configuration stays staff-only, and future chat/analytics ingestion must not restore unrestricted anonymous inserts.

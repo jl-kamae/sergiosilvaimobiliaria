@@ -1,5 +1,6 @@
 # Roadmap
 
+- [x] Corrigir apenas os quatro alertas de segurança selecionados: escritas públicas em conversas/mensagens/eventos e exposição das definições privadas (10 testes aprovados e site verificado).
 - [x] Fase 1: base de dados, login, perfis e papéis da equipa (1-3 utilizadores)
 - [x] Renovar a página pública mantendo as cores, com fotografia de abertura, imóveis em destaque e frases inspiradoras (verificado no computador e telemóvel).
 - [ ] Fase 2: catálogo de imóveis no site (fotos, mapas, filtros)
