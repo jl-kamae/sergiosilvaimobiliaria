@@ -1,26 +1,19 @@
 import { useEffect, useState, useTransition } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Bell, KeyRound, Save, Shield, UserRound } from "lucide-react";
+import { KeyRound, Save, Shield, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { initialsFromName } from "@/lib/activity-labels";
 import { ROLE_LABELS, type AppRole } from "@/lib/roles";
-import { preferenceCopy, type StaffPreferences } from "@/lib/staff-preferences";
-import {
-  getMyAccount,
-  updateMyPassword,
-  updateMyPreferences,
-  updateMyProfile,
-} from "@/lib/profile.functions";
+import { getMyAccount, updateMyPassword, updateMyProfile } from "@/lib/profile.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export function BoAccount({ roles }: { roles: AppRole[] }) {
+export function BoProfile({ roles }: { roles: AppRole[] }) {
   const cache = useQueryClient();
   const load = useServerFn(getMyAccount);
   const saveProfile = useServerFn(updateMyProfile);
-  const savePrefs = useServerFn(updateMyPreferences);
   const savePassword = useServerFn(updateMyPassword);
 
   const account = useQuery({
@@ -31,11 +24,9 @@ export function BoAccount({ roles }: { roles: AppRole[] }) {
   const [name, setName] = useState("");
   const [title, setTitle] = useState("");
   const [phone, setPhone] = useState("");
-  const [prefs, setPrefs] = useState<StaffPreferences | null>(null);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [pendingProfile, startProfile] = useTransition();
-  const [pendingPrefs, startPrefs] = useTransition();
   const [pendingPassword, startPassword] = useTransition();
 
   useEffect(() => {
@@ -43,7 +34,6 @@ export function BoAccount({ roles }: { roles: AppRole[] }) {
     setName(account.data.profile?.display_name ?? "");
     setTitle(account.data.profile?.job_title ?? "");
     setPhone(account.data.profile?.phone ?? "");
-    setPrefs(account.data.preferences);
   }, [account.data]);
 
   const display = name.trim() || account.data?.profile?.display_name || "Equipa";
@@ -69,22 +59,6 @@ export function BoAccount({ roles }: { roles: AppRole[] }) {
     });
   }
 
-  function togglePref(key: keyof StaffPreferences) {
-    if (!prefs) return;
-    const next = { ...prefs, [key]: !prefs[key] };
-    setPrefs(next);
-    startPrefs(async () => {
-      try {
-        await savePrefs({ data: next });
-        toast.success("Preferência guardada.");
-        void cache.invalidateQueries({ queryKey: ["staff", "account"] });
-      } catch (error) {
-        setPrefs(prefs);
-        toast.error(error instanceof Error ? error.message : "Não foi possível guardar.");
-      }
-    });
-  }
-
   function onSavePassword(e: React.FormEvent) {
     e.preventDefault();
     startPassword(async () => {
@@ -99,7 +73,7 @@ export function BoAccount({ roles }: { roles: AppRole[] }) {
     });
   }
 
-  if (account.isPending || !prefs) {
+  if (account.isPending) {
     return <p className="text-sm text-muted-foreground">A carregar o seu perfil…</p>;
   }
 
@@ -118,7 +92,7 @@ export function BoAccount({ roles }: { roles: AppRole[] }) {
             {initials}
           </div>
           <div>
-            <p className="text-xs uppercase tracking-[0.18em] text-gold-deep">A sua conta</p>
+            <p className="text-xs uppercase tracking-[0.18em] text-gold-deep">O meu perfil</p>
             <h1 className="mt-2 font-display text-4xl leading-tight">{display}</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               {account.data?.email ?? "Sem email"}
@@ -129,10 +103,10 @@ export function BoAccount({ roles }: { roles: AppRole[] }) {
       </section>
 
       <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-        <section id="perfil" className="scroll-mt-28 rounded-md border border-border bg-card p-5 shadow-soft sm:p-6">
+        <section className="rounded-md border border-border bg-card p-5 shadow-soft sm:p-6">
           <div className="flex items-center gap-2">
             <UserRound className="size-4 text-gold-deep" />
-            <h2 className="font-display text-2xl">Perfil</h2>
+            <h2 className="font-display text-2xl">Dados pessoais</h2>
           </div>
           <p className="mt-2 text-sm text-muted-foreground">
             Como aparece para a equipa nas atividades, contactos e atribuições.
@@ -225,51 +199,6 @@ export function BoAccount({ roles }: { roles: AppRole[] }) {
           </form>
         </section>
       </div>
-
-      <section id="preferencias" className="scroll-mt-28 rounded-md border border-border bg-card p-5 shadow-soft sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <Bell className="size-4 text-gold-deep" />
-              <h2 className="font-display text-2xl">Preferências</h2>
-            </div>
-            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-              Escolha como quer ser avisado e como prefere trabalhar na área da equipa.
-            </p>
-          </div>
-          {pendingPrefs && <p className="text-xs text-muted-foreground">A guardar…</p>}
-        </div>
-        <ul className="mt-6 divide-y divide-border rounded-md border border-border">
-          {preferenceCopy.map((item) => {
-            const on = prefs[item.key];
-            return (
-              <li key={item.key} className="flex flex-wrap items-center justify-between gap-3 px-4 py-4">
-                <div className="min-w-0 max-w-xl">
-                  <p className="text-sm font-medium">{item.title}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.description}</p>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={on}
-                  disabled={pendingPrefs}
-                  onClick={() => togglePref(item.key)}
-                  className={`relative h-8 w-14 shrink-0 rounded-full border transition-colors ${
-                    on ? "border-gold bg-gold" : "border-border bg-secondary"
-                  }`}
-                >
-                  <span
-                    className={`absolute top-0.5 size-6 rounded-full bg-card shadow-soft transition-transform ${
-                      on ? "translate-x-6" : "translate-x-0.5"
-                    }`}
-                  />
-                  <span className="sr-only">{on ? "Ativo" : "Inativo"}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
     </div>
   );
 }

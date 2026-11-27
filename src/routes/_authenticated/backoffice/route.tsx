@@ -22,6 +22,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { staffIdentityOptions } from "@/lib/auth";
 import { initialsFromName } from "@/lib/activity-labels";
+import { APP_VERSION } from "@/lib/changelog";
 import { BrandLockup } from "@/components/brand/brand-mark";
 import { Button } from "@/components/ui/button";
 import {
@@ -90,10 +91,13 @@ function Shell() {
     );
   }
 
-  const current =
-    pathname.startsWith("/backoffice/perfil")
-      ? { label: "Perfil" }
-      : nav.find((n) => n.to === pathname || (n.to !== "/backoffice" && pathname.startsWith(n.to)));
+  const current = pathname.startsWith("/backoffice/perfil")
+    ? { label: "Perfil" }
+    : pathname.startsWith("/backoffice/preferencias")
+      ? { label: "Preferências" }
+      : pathname.startsWith("/backoffice/versao")
+        ? { label: "Versão" }
+        : nav.find((n) => n.to === pathname || (n.to !== "/backoffice" && pathname.startsWith(n.to)));
   const displayName = me.profile?.display_name?.trim() || "Equipa";
   const initials = initialsFromName(displayName);
 
@@ -125,10 +129,23 @@ function Shell() {
           ))}
         </nav>
         <div className="border-t border-border p-3">
-          <Button variant="ghost" className="w-full justify-start px-3" onClick={signout} title="Sair">
-            <LogOut />
-            {!collapsed && <span className="max-md:hidden">Sair</span>}
-          </Button>
+          <Link
+            to="/backoffice/versao"
+            title={`Versão ${APP_VERSION} — ver changelog`}
+            className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-card ${
+              pathname.startsWith("/backoffice/versao") ? "bg-card shadow-soft" : ""
+            }`}
+          >
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-gold-soft font-display text-[10px] text-gold-deep">
+              v
+            </span>
+            {!collapsed && (
+              <span className="min-w-0 max-md:hidden">
+                <span className="block text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Versão</span>
+                <span className="block truncate text-sm font-medium">v{APP_VERSION}</span>
+              </span>
+            )}
+          </Link>
         </div>
       </aside>
       <div className="min-w-0 flex-1">
@@ -166,7 +183,7 @@ function Shell() {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link to="/backoffice/perfil" hash="preferencias">
+                  <Link to="/backoffice/preferencias">
                     <Bell />
                     Preferências
                   </Link>

@@ -1,16 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { staffIdentityOptions } from "@/lib/auth";
-import { BoAccount } from "@/components/bo-account";
+import { BoProfile } from "@/components/bo-profile";
 
 export const Route = createFileRoute("/_authenticated/backoffice/perfil")({
   head: () => ({
     meta: [
-      { title: "Perfil e preferências — Sérgio Silva Imobiliária" },
-      { name: "description", content: "Gerir o seu perfil e preferências na área da equipa." },
+      { title: "Perfil — Sérgio Silva Imobiliária" },
+      { name: "description", content: "Gerir o seu perfil na área da equipa." },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "Perfil e preferências — Sérgio Silva Imobiliária" },
-      { property: "og:description", content: "Gerir o seu perfil e preferências na área da equipa." },
+      { property: "og:title", content: "Perfil — Sérgio Silva Imobiliária" },
+      { property: "og:description", content: "Gerir o seu perfil na área da equipa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -23,5 +23,5 @@ export const Route = createFileRoute("/_authenticated/backoffice/perfil")({
 
 function ProfilePage() {
   const { data: me } = useSuspenseQuery(staffIdentityOptions());
-  return <BoAccount roles={me.roles} />;
+  return <BoProfile roles={me.roles} />;
 }

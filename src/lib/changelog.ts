@@ -1,0 +1,120 @@
+/** Versão e histórico do produto (semver). Atualizar sempre que se fecha feat/fix/breaking. */
+
+export const APP_VERSION = "1.5.0";
+
+export type ChangeKind = "major" | "minor" | "patch";
+export type ChangeItemType = "feat" | "fix" | "improve";
+
+export type ChangelogRelease = {
+  version: string;
+  date: string;
+  kind: ChangeKind;
+  title: string;
+  summary: string;
+  items: { type: ChangeItemType; text: string }[];
+};
+
+export const kindLabels: Record<ChangeKind, { label: string; hint: string }> = {
+  major: {
+    label: "MAJOR",
+    hint: "Mudanças grandes ou incompatíveis com versões anteriores.",
+  },
+  minor: {
+    label: "MINOR",
+    hint: "Novas funcionalidades que mantêm a compatibilidade.",
+  },
+  patch: {
+    label: "PATCH",
+    hint: "Correções de erros e falhas, mantendo a compatibilidade.",
+  },
+};
+
+export const itemTypeLabels: Record<ChangeItemType, string> = {
+  feat: "Novidade",
+  fix: "Correção",
+  improve: "Melhoria",
+};
+
+/** Releases mais recentes primeiro. */
+export const changelog: ChangelogRelease[] = [
+  {
+    version: "1.5.0",
+    date: "2026-11-27",
+    kind: "minor",
+    title: "Conta pessoal e histórico de versões",
+    summary: "Perfil e preferências separados, e changelog visível na área da equipa.",
+    items: [
+      { type: "feat", text: "Página dedicada de perfil com dados pessoais e palavra-passe." },
+      { type: "feat", text: "Página dedicada de preferências com interruptores independentes." },
+      { type: "feat", text: "Versão do produto na barra lateral e página de changelog." },
+      { type: "fix", text: "Corrigida a formatação dos interruptores ativos." },
+    ],
+  },
+  {
+    version: "1.4.0",
+    date: "2026-11-27",
+    kind: "minor",
+    title: "Site dinâmico e conformidade",
+    summary: "Controlo fino das secções públicas, anti-spam e alinhamentos na pesquisa.",
+    items: [
+      { type: "feat", text: "Painel para ligar/desligar secções do site público." },
+      { type: "feat", text: "Honeypot e textos RGPD nos formulários públicos." },
+      { type: "improve", text: "Validação reforçada entre fotos públicas e documentos privados." },
+      { type: "fix", text: "Caixas de área alinhadas com os filtros da pesquisa." },
+      { type: "fix", text: "Erros de tipos no site e no menu móvel." },
+    ],
+  },
+  {
+    version: "1.3.0",
+    date: "2026-11-27",
+    kind: "minor",
+    title: "CRM, relatórios e site de conversão",
+    summary: "Backoffice operacional completo e reforço do site público.",
+    items: [
+      { type: "feat", text: "CRM com notas, tarefas e atribuição de consultores." },
+      { type: "feat", text: "Testemunhos, imóveis vendidos, relatórios e feed XML para portais." },
+      { type: "feat", text: "RGPD, cookies, favoritos, lightbox, visitas e SEO no site." },
+      { type: "improve", text: "Dashboard, funil e cards de imóveis redesenhados." },
+    ],
+  },
+  {
+    version: "1.2.0",
+    date: "2026-11-26",
+    kind: "minor",
+    title: "Angariação e ferramentas de venda",
+    summary: "Avaliação gratuita, CMI, documentos e presença nacional.",
+    items: [
+      { type: "feat", text: "Página Vender com avaliação gratuita e alerta de comprador." },
+      { type: "feat", text: "CMI, documentos privados, propostas e assistente de texto." },
+      { type: "improve", text: "Zona de atuação alargada a todo o país." },
+      { type: "feat", text: "Simulador, partilha social e folheto PDF na ficha." },
+    ],
+  },
+  {
+    version: "1.1.0",
+    date: "2026-11-25",
+    kind: "minor",
+    title: "Base do site e da área da equipa",
+    summary: "Catálogo público, agenda, textos editáveis e identidade visual.",
+    items: [
+      { type: "feat", text: "Catálogo com filtros, mapa e referências automáticas." },
+      { type: "feat", text: "Agenda completa e edição dos textos do site público." },
+      { type: "feat", text: "Troca das fotografias de abertura e Sobre nós." },
+    ],
+  },
+  {
+    version: "1.0.0",
+    date: "2026-11-20",
+    kind: "major",
+    title: "Lançamento da plataforma",
+    summary: "Primeira versão estável do site e do backoffice Sérgio Silva Imobiliária.",
+    items: [
+      { type: "feat", text: "Site público com imóveis, contactos e identidade da marca." },
+      { type: "feat", text: "Área da equipa com autenticação e gestão de imóveis." },
+    ],
+  },
+];
+
+export function latestVersion() {
+  return changelog[0]?.version ?? APP_VERSION;
+}

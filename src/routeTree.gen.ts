@@ -33,8 +33,10 @@ import { Route as AuthenticatedBackofficeDefinicoesRouteImport } from './routes/
 import { Route as AuthenticatedBackofficeEquipaRouteImport } from './routes/_authenticated/backoffice/equipa'
 import { Route as AuthenticatedBackofficeImoveisRouteImport } from './routes/_authenticated/backoffice/imoveis'
 import { Route as AuthenticatedBackofficePerfilRouteImport } from './routes/_authenticated/backoffice/perfil'
+import { Route as AuthenticatedBackofficePreferenciasRouteImport } from './routes/_authenticated/backoffice/preferencias'
 import { Route as AuthenticatedBackofficeRelatoriosRouteImport } from './routes/_authenticated/backoffice/relatorios'
 import { Route as AuthenticatedBackofficeTestemunhosRouteImport } from './routes/_authenticated/backoffice/testemunhos'
+import { Route as AuthenticatedBackofficeVersaoRouteImport } from './routes/_authenticated/backoffice/versao'
 import { Route as ApiPublicPhotosIdRouteImport } from './routes/api/public/photos/$id'
 import { Route as ApiPublicPortalsXmlRouteImport } from './routes/api/public/portals.xml'
 import { Route as ApiPublicSiteImageSlotRouteImport } from './routes/api/public/site-image/$slot'
@@ -169,6 +171,12 @@ const AuthenticatedBackofficePerfilRoute =
     path: '/perfil',
     getParentRoute: () => AuthenticatedBackofficeRouteRoute,
   } as any)
+const AuthenticatedBackofficePreferenciasRoute =
+  AuthenticatedBackofficePreferenciasRouteImport.update({
+    id: '/preferencias',
+    path: '/preferencias',
+    getParentRoute: () => AuthenticatedBackofficeRouteRoute,
+  } as any)
 const AuthenticatedBackofficeRelatoriosRoute =
   AuthenticatedBackofficeRelatoriosRouteImport.update({
     id: '/relatorios',
@@ -179,6 +187,12 @@ const AuthenticatedBackofficeTestemunhosRoute =
   AuthenticatedBackofficeTestemunhosRouteImport.update({
     id: '/testemunhos',
     path: '/testemunhos',
+    getParentRoute: () => AuthenticatedBackofficeRouteRoute,
+  } as any)
+const AuthenticatedBackofficeVersaoRoute =
+  AuthenticatedBackofficeVersaoRouteImport.update({
+    id: '/versao',
+    path: '/versao',
     getParentRoute: () => AuthenticatedBackofficeRouteRoute,
   } as any)
 const ApiPublicPhotosIdRoute = ApiPublicPhotosIdRouteImport.update({
@@ -225,8 +239,10 @@ export interface FileRoutesByFullPath {
   '/backoffice/equipa': typeof AuthenticatedBackofficeEquipaRoute
   '/backoffice/imoveis': typeof AuthenticatedBackofficeImoveisRoute
   '/backoffice/perfil': typeof AuthenticatedBackofficePerfilRoute
+  '/backoffice/preferencias': typeof AuthenticatedBackofficePreferenciasRoute
   '/backoffice/relatorios': typeof AuthenticatedBackofficeRelatoriosRoute
   '/backoffice/testemunhos': typeof AuthenticatedBackofficeTestemunhosRoute
+  '/backoffice/versao': typeof AuthenticatedBackofficeVersaoRoute
   '/backoffice/': typeof AuthenticatedBackofficeIndexRoute
   '/api/public/photos/$id': typeof ApiPublicPhotosIdRoute
   '/api/public/portals/xml': typeof ApiPublicPortalsXmlRoute
@@ -255,8 +271,10 @@ export interface FileRoutesByTo {
   '/backoffice/equipa': typeof AuthenticatedBackofficeEquipaRoute
   '/backoffice/imoveis': typeof AuthenticatedBackofficeImoveisRoute
   '/backoffice/perfil': typeof AuthenticatedBackofficePerfilRoute
+  '/backoffice/preferencias': typeof AuthenticatedBackofficePreferenciasRoute
   '/backoffice/relatorios': typeof AuthenticatedBackofficeRelatoriosRoute
   '/backoffice/testemunhos': typeof AuthenticatedBackofficeTestemunhosRoute
+  '/backoffice/versao': typeof AuthenticatedBackofficeVersaoRoute
   '/backoffice': typeof AuthenticatedBackofficeIndexRoute
   '/api/public/photos/$id': typeof ApiPublicPhotosIdRoute
   '/api/public/portals/xml': typeof ApiPublicPortalsXmlRoute
@@ -288,8 +306,10 @@ export interface FileRoutesById {
   '/_authenticated/backoffice/equipa': typeof AuthenticatedBackofficeEquipaRoute
   '/_authenticated/backoffice/imoveis': typeof AuthenticatedBackofficeImoveisRoute
   '/_authenticated/backoffice/perfil': typeof AuthenticatedBackofficePerfilRoute
+  '/_authenticated/backoffice/preferencias': typeof AuthenticatedBackofficePreferenciasRoute
   '/_authenticated/backoffice/relatorios': typeof AuthenticatedBackofficeRelatoriosRoute
   '/_authenticated/backoffice/testemunhos': typeof AuthenticatedBackofficeTestemunhosRoute
+  '/_authenticated/backoffice/versao': typeof AuthenticatedBackofficeVersaoRoute
   '/_authenticated/backoffice/': typeof AuthenticatedBackofficeIndexRoute
   '/api/public/photos/$id': typeof ApiPublicPhotosIdRoute
   '/api/public/portals/xml': typeof ApiPublicPortalsXmlRoute
@@ -321,8 +341,10 @@ export interface FileRouteTypes {
     | '/backoffice/equipa'
     | '/backoffice/imoveis'
     | '/backoffice/perfil'
+    | '/backoffice/preferencias'
     | '/backoffice/relatorios'
     | '/backoffice/testemunhos'
+    | '/backoffice/versao'
     | '/backoffice/'
     | '/api/public/photos/$id'
     | '/api/public/portals/xml'
@@ -351,8 +373,10 @@ export interface FileRouteTypes {
     | '/backoffice/equipa'
     | '/backoffice/imoveis'
     | '/backoffice/perfil'
+    | '/backoffice/preferencias'
     | '/backoffice/relatorios'
     | '/backoffice/testemunhos'
+    | '/backoffice/versao'
     | '/backoffice'
     | '/api/public/photos/$id'
     | '/api/public/portals/xml'
@@ -383,8 +407,10 @@ export interface FileRouteTypes {
     | '/_authenticated/backoffice/equipa'
     | '/_authenticated/backoffice/imoveis'
     | '/_authenticated/backoffice/perfil'
+    | '/_authenticated/backoffice/preferencias'
     | '/_authenticated/backoffice/relatorios'
     | '/_authenticated/backoffice/testemunhos'
+    | '/_authenticated/backoffice/versao'
     | '/_authenticated/backoffice/'
     | '/api/public/photos/$id'
     | '/api/public/portals/xml'
@@ -583,6 +609,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBackofficePerfilRouteImport
       parentRoute: typeof AuthenticatedBackofficeRouteRoute
     }
+    '/_authenticated/backoffice/preferencias': {
+      id: '/_authenticated/backoffice/preferencias'
+      path: '/preferencias'
+      fullPath: '/backoffice/preferencias'
+      preLoaderRoute: typeof AuthenticatedBackofficePreferenciasRouteImport
+      parentRoute: typeof AuthenticatedBackofficeRouteRoute
+    }
     '/_authenticated/backoffice/relatorios': {
       id: '/_authenticated/backoffice/relatorios'
       path: '/relatorios'
@@ -595,6 +628,13 @@ declare module '@tanstack/react-router' {
       path: '/testemunhos'
       fullPath: '/backoffice/testemunhos'
       preLoaderRoute: typeof AuthenticatedBackofficeTestemunhosRouteImport
+      parentRoute: typeof AuthenticatedBackofficeRouteRoute
+    }
+    '/_authenticated/backoffice/versao': {
+      id: '/_authenticated/backoffice/versao'
+      path: '/versao'
+      fullPath: '/backoffice/versao'
+      preLoaderRoute: typeof AuthenticatedBackofficeVersaoRouteImport
       parentRoute: typeof AuthenticatedBackofficeRouteRoute
     }
     '/api/public/photos/$id': {
@@ -637,8 +677,10 @@ interface AuthenticatedBackofficeRouteRouteChildren {
   AuthenticatedBackofficeEquipaRoute: typeof AuthenticatedBackofficeEquipaRoute
   AuthenticatedBackofficeImoveisRoute: typeof AuthenticatedBackofficeImoveisRoute
   AuthenticatedBackofficePerfilRoute: typeof AuthenticatedBackofficePerfilRoute
+  AuthenticatedBackofficePreferenciasRoute: typeof AuthenticatedBackofficePreferenciasRoute
   AuthenticatedBackofficeRelatoriosRoute: typeof AuthenticatedBackofficeRelatoriosRoute
   AuthenticatedBackofficeTestemunhosRoute: typeof AuthenticatedBackofficeTestemunhosRoute
+  AuthenticatedBackofficeVersaoRoute: typeof AuthenticatedBackofficeVersaoRoute
   AuthenticatedBackofficeIndexRoute: typeof AuthenticatedBackofficeIndexRoute
 }
 
@@ -656,10 +698,13 @@ const AuthenticatedBackofficeRouteRouteChildren: AuthenticatedBackofficeRouteRou
     AuthenticatedBackofficeEquipaRoute: AuthenticatedBackofficeEquipaRoute,
     AuthenticatedBackofficeImoveisRoute: AuthenticatedBackofficeImoveisRoute,
     AuthenticatedBackofficePerfilRoute: AuthenticatedBackofficePerfilRoute,
+    AuthenticatedBackofficePreferenciasRoute:
+      AuthenticatedBackofficePreferenciasRoute,
     AuthenticatedBackofficeRelatoriosRoute:
       AuthenticatedBackofficeRelatoriosRoute,
     AuthenticatedBackofficeTestemunhosRoute:
       AuthenticatedBackofficeTestemunhosRoute,
+    AuthenticatedBackofficeVersaoRoute: AuthenticatedBackofficeVersaoRoute,
     AuthenticatedBackofficeIndexRoute: AuthenticatedBackofficeIndexRoute,
   }
 
