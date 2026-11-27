@@ -7,12 +7,14 @@ import {
   formatValuationSummary,
   type ValuationInput,
 } from "@/lib/valuation";
+import { honeypotSchema, isHoneypotTriggered } from "@/lib/form-security";
 
 const valuationLeadSchema = z.object({
   name: z.string().trim().min(2).max(200),
   email: z.union([z.string().trim().email().max(200), z.literal("")]).default(""),
   phone: z.string().trim().max(40).default(""),
   consent: z.literal(true),
+  company_website: honeypotSchema,
   notes: z.string().trim().max(2000).optional().default(""),
   propertyType: z.enum(["apartamento", "moradia", "terreno", "loja", "escritorio"]),
   typology: z.enum(["T0", "T1", "T2", "T3", "T4", "T5+", "N/A"]),
@@ -66,9 +68,6 @@ function anonClient() {
 export const submitValuationLead = createServerFn({ method: "POST" })
   .inputValidator(valuationLeadSchema)
   .handler(async ({ data }) => {
-    if (!data.email && !data.phone) {
-      throw new Error("Indique um email ou telefone para podermos contactá-lo.");
-    }
     const input: ValuationInput = {
       propertyType: data.propertyType,
       typology: data.typology,
@@ -77,6 +76,12 @@ export const submitValuationLead = createServerFn({ method: "POST" })
       condition: data.condition,
     };
     const estimate = estimatePropertyValue(input);
+    if (isHoneypotTriggered(data.company_website)) {
+      return { ok: true as const, estimate };
+    }
+    if (!data.email && !data.phone) {
+      throw new Error("Indique um email ou telefone para podermos contactá-lo.");
+    }
     const summary = formatValuationSummary(input, estimate);
     const message = data.notes ? `${summary}\n\nNotas do proprietário:\n${data.notes}` : summary;
     const client = anonClient();
@@ -123,6 +128,7 @@ const buyerAlertSchema = z.object({
   email: z.union([z.string().trim().email().max(200), z.literal("")]).default(""),
   phone: z.string().trim().max(40).default(""),
   consent: z.literal(true),
+  company_website: honeypotSchema,
   council: z.string().trim().min(1).max(80),
   typology: z.string().trim().min(1).max(40),
   budgetMax: z.number().positive().max(50_000_000).optional(),
@@ -133,6 +139,7 @@ const buyerAlertSchema = z.object({
 export const submitBuyerAlert = createServerFn({ method: "POST" })
   .inputValidator(buyerAlertSchema)
   .handler(async ({ data }) => {
+    if (isHoneypotTriggered(data.company_website)) return { ok: true as const };
     if (!data.email && !data.phone) {
       throw new Error("Indique um email ou telefone para podermos contactá-lo.");
     }
@@ -193,6 +200,7 @@ const visitRequestSchema = z.object({
   email: z.union([z.string().trim().email().max(200), z.literal("")]).default(""),
   phone: z.string().trim().max(40).default(""),
   consent: z.literal(true),
+  company_website: honeypotSchema,
   preferredAt: z.string().datetime(),
   notes: z.string().trim().max(2000).optional().default(""),
 });
@@ -201,6 +209,7 @@ const visitRequestSchema = z.object({
 export const submitVisitRequest = createServerFn({ method: "POST" })
   .inputValidator(visitRequestSchema)
   .handler(async ({ data }) => {
+    if (isHoneypotTriggered(data.company_website)) return { ok: true as const };
     if (!data.email && !data.phone) {
       throw new Error("Indique um email ou telefone para confirmarmos a visita.");
     }

@@ -1,5 +1,4 @@
 import { useState, useTransition } from "react";
-import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { CalendarDays } from "lucide-react";
@@ -8,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { HoneypotField } from "@/components/public/honeypot-field";
+import { GdprConsent } from "@/components/public/gdpr-consent";
 
 export function VisitRequestForm({
   propertyId,
@@ -26,6 +27,7 @@ export function VisitRequestForm({
   const [preferredAt, setPreferredAt] = useState("");
   const [notes, setNotes] = useState("");
   const [consent, setConsent] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -48,6 +50,7 @@ export function VisitRequestForm({
             email,
             phone,
             consent: true as const,
+            company_website: honeypot,
             preferredAt: new Date(preferredAt).toISOString(),
             notes,
           },
@@ -59,6 +62,7 @@ export function VisitRequestForm({
         setPreferredAt("");
         setNotes("");
         setConsent(false);
+        setHoneypot("");
       } catch (error) {
         toast.error(error instanceof Error ? error.message : "Não foi possível enviar o pedido.");
       }
@@ -74,7 +78,7 @@ export function VisitRequestForm({
       <p className="mt-2 text-sm text-muted-foreground">
         Indique a data e hora que prefere. Confirmamos disponibilidade consigo.
       </p>
-      <form onSubmit={onSubmit} className="mt-5 grid gap-4 sm:grid-cols-2">
+      <form onSubmit={onSubmit} className="relative mt-5 grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="visit-name">Nome</Label>
           <Input id="visit-name" required value={name} onChange={(e) => setName(e.target.value)} />
@@ -101,21 +105,8 @@ export function VisitRequestForm({
           <Label htmlFor="visit-notes">Notas (opcional)</Label>
           <Textarea id="visit-notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>
-        <label className="flex items-start gap-3 text-sm leading-relaxed text-muted-foreground sm:col-span-2">
-          <input
-            type="checkbox"
-            className="mt-1 size-4 accent-[var(--gold-deep)]"
-            checked={consent}
-            onChange={(e) => setConsent(e.target.checked)}
-          />
-          <span>
-            Autorizo o tratamento dos meus dados para marcar e confirmar esta visita, nos termos da{" "}
-            <Link to="/privacidade" className="underline underline-offset-4 hover:text-foreground">
-              Política de Privacidade
-            </Link>
-            .
-          </span>
-        </label>
+        <HoneypotField value={honeypot} onChange={setHoneypot} />
+        <GdprConsent purpose="visita" checked={consent} onChange={setConsent} />
         <div className="sm:col-span-2">
           <Button
             type="submit"

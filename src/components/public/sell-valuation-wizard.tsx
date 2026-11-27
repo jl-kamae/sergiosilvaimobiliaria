@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { submitValuationLead } from "@/lib/leads.functions";
+import { HoneypotField } from "@/components/public/honeypot-field";
+import { GdprConsent } from "@/components/public/gdpr-consent";
 import {
   councils,
   estimatePropertyValue,
@@ -62,6 +64,7 @@ export function SellValuationWizard() {
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
   const [consent, setConsent] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
   const [done, setDone] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -95,6 +98,7 @@ export function SellValuationWizard() {
             email: email.trim(),
             phone: phone.trim(),
             consent: true as const,
+            company_website: honeypot,
             notes: notes.trim(),
             propertyType: values.propertyType,
             typology: values.typology,
@@ -263,7 +267,7 @@ export function SellValuationWizard() {
               Deixe os seus contactos. Respondemos com uma proposta de avaliação personalizada.
             </p>
           </div>
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="relative grid gap-5 sm:grid-cols-2">
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="name">Nome</Label>
               <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
@@ -286,22 +290,8 @@ export function SellValuationWizard() {
                 placeholder="Morada aproximada, urgência da venda, ou o que quiser partilhar…"
               />
             </div>
-            <label className="flex items-start gap-3 text-sm leading-relaxed text-muted-foreground sm:col-span-2">
-              <input
-                type="checkbox"
-                className="mt-1 size-4 accent-[var(--gold-deep)]"
-                checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
-              />
-              <span>
-                Autorizo a Sérgio Silva Imobiliária a contactar-me sobre este pedido de avaliação e a tratar os
-                meus dados para esse fim, nos termos da{" "}
-                <a href="/privacidade" className="underline underline-offset-4 hover:text-foreground">
-                  Política de Privacidade
-                </a>
-                .
-              </span>
-            </label>
+            <HoneypotField value={honeypot} onChange={setHoneypot} />
+            <GdprConsent purpose="avaliacao" checked={consent} onChange={setConsent} />
           </div>
         </div>
       )}

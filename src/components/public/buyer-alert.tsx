@@ -7,6 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { submitBuyerAlert } from "@/lib/leads.functions";
 import { councils } from "@/lib/valuation";
+import { HoneypotField } from "@/components/public/honeypot-field";
+import { GdprConsent } from "@/components/public/gdpr-consent";
 
 export function BuyerAlert() {
   const [name, setName] = useState("");
@@ -17,6 +19,7 @@ export function BuyerAlert() {
   const [budget, setBudget] = useState("");
   const [details, setDetails] = useState("");
   const [consent, setConsent] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
   const [done, setDone] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -38,6 +41,7 @@ export function BuyerAlert() {
             email: email.trim(),
             phone: phone.trim(),
             consent: true as const,
+            company_website: honeypot,
             council,
             typology,
             budgetMax: budget ? Number(budget) : undefined,
@@ -80,7 +84,7 @@ export function BuyerAlert() {
             país, contactamo-lo quando houver uma oportunidade correspondente.
           </p>
         </div>
-        <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+        <form onSubmit={submit} className="relative grid gap-4 sm:grid-cols-2">
           <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="buyer-name">Nome</Label>
             <Input id="buyer-name" value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
@@ -144,22 +148,8 @@ export function BuyerAlert() {
               placeholder="Ex.: moradia com jardim, perto de escolas, para investir…"
             />
           </div>
-          <label className="flex items-start gap-3 text-sm leading-relaxed text-muted-foreground sm:col-span-2">
-            <input
-              type="checkbox"
-              className="mt-1 size-4 accent-[var(--gold-deep)]"
-              checked={consent}
-              onChange={(e) => setConsent(e.target.checked)}
-            />
-            <span>
-              Autorizo a Sérgio Silva Imobiliária a contactar-me sobre imóveis alinhados com este pedido e a tratar os
-              meus dados para esse fim, nos termos da{" "}
-              <a href="/privacidade" className="underline underline-offset-4 hover:text-foreground">
-                Política de Privacidade
-              </a>
-              .
-            </span>
-          </label>
+          <HoneypotField value={honeypot} onChange={setHoneypot} />
+          <GdprConsent purpose="alerta_comprador" checked={consent} onChange={setConsent} />
           <div className="sm:col-span-2">
             <Button
               type="submit"
