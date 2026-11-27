@@ -103,3 +103,56 @@ export const submitValuationLead = createServerFn({ method: "POST" })
     if (result.error) throw new Error("Não foi possível enviar o pedido. Tente novamente.");
     return { ok: true as const, estimate };
   });
+
+const buyerAlertSchema = z.object({
+  name: z.string().trim().min(2).max(200),
+  email: z.union([z.string().trim().email().max(200), z.literal("")]).default(""),
+  phone: z.string().trim().max(40).default(""),
+  consent: z.literal(true),
+  council: z.string().trim().min(1).max(80),
+  typology: z.string().trim().min(1).max(40),
+  budgetMax: z.number().positive().max(50_000_000).optional(),
+  details: z.string().trim().max(2000).optional().default(""),
+});
+
+/** Alerta de comprador: guarda o perfil de procura para a equipa contactar quando houver match. */
+export const submitBuyerAlert = createServerFn({ method: "POST" })
+  .inputValidator(buyerAlertSchema)
+  .handler(async ({ data }) => {
+    if (!data.email && !data.phone) {
+      throw new Error("Indique um email ou telefone para podermos contactá-lo.");
+    }
+    const budget =
+      typeof data.budgetMax === "number"
+        ? new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(
+            data.budgetMax,
+          )
+        : "Não indicado";
+    const message = [
+      "Alerta «Não encontrou o que procura?»",
+      `Zona: ${data.council}`,
+      `Tipologia: ${data.typology}`,
+      `Orçamento máximo: ${budget}`,
+      data.details ? `Detalhes: ${data.details}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n");
+    const client = anonClient();
+    const result = await client.from("leads").insert({
+      name: data.name,
+      email: data.email || null,
+      phone: data.phone || null,
+      consent: true,
+      source: "formulario",
+      status: "novo",
+      message,
+      utm: {
+        form: "alerta_comprador",
+        council: data.council,
+        typology: data.typology,
+        budget_max: data.budgetMax ?? null,
+      },
+    });
+    if (result.error) throw new Error("Não foi possível criar o alerta. Tente novamente.");
+    return { ok: true as const };
+  });

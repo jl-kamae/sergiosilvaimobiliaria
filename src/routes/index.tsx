@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { BrandLockup } from "@/components/brand/brand-mark";
 import { Button } from "@/components/ui/button";
 import { PropertyShowcase } from "@/components/public/property-showcase";
+import { BuyerAlert } from "@/components/public/buyer-alert";
 import { COMPANY_NAME } from "@/lib/brand";
 import hero from "@/assets/casa-jardim.jpg.asset.json";
 import interior from "@/assets/interior-casa.jpg.asset.json";
@@ -100,6 +101,7 @@ function PublicHomePage() {
           </div>
         </section>}
         <PropertyShowcase properties={data?.properties ?? []} loading={isPending} failed={isError} email={email} content={content} filters={filters as PropertyFilters} onFilters={onFilters} />
+        <BuyerAlert />
         {!hidden("hide_quote") && <section className="border-y border-border bg-secondary px-5 py-16 text-center sm:px-8 sm:py-20">
           <div className="mx-auto max-w-3xl"><span className="font-display text-5xl leading-none text-gold-deep">“</span><p className="mt-3 font-display text-3xl leading-snug sm:text-4xl">{content["quote"] || "Há lugares que visitamos. E há lugares a que chamamos casa."}</p><p className="mt-6 text-xs uppercase text-muted-foreground">{content["quote_caption"] || "Vamos encontrar o seu."}</p></div>
         </section>}

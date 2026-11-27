@@ -86,7 +86,18 @@ export function PropertyShowcase({ properties: all, loading, failed, content = {
         {filters.vista === "mapa" && <div className="mt-7"><ClientOnly fallback={<div className="h-[520px] animate-pulse rounded-md bg-muted" />}><Suspense fallback={<div className="h-[520px] animate-pulse rounded-md bg-muted" />}><PropertyMap properties={properties} /></Suspense></ClientOnly><p className="mt-2 text-xs text-muted-foreground">As localizações no mapa são aproximadas.</p></div>}
         {loading && <div className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3" aria-label="A carregar imóveis">{[0, 1, 2].map((item) => <div key={item} className="aspect-[4/3] animate-pulse rounded-md bg-muted" />)}</div>}
         {failed && <p className="py-12 text-muted-foreground">Não foi possível carregar os imóveis. Tente novamente dentro de instantes.</p>}
-        {!loading && !failed && properties.length === 0 && <p className="py-12 text-muted-foreground">{all.length ? "Nenhum imóvel corresponde a estes filtros. Experimente alargar a pesquisa." : "Estamos a preparar novas oportunidades. Fale connosco para encontrar a sua casa."}</p>}
+        {!loading && !failed && properties.length === 0 && (
+          <div className="py-12">
+            <p className="text-muted-foreground">
+              {all.length
+                ? "Nenhum imóvel corresponde a estes filtros. Experimente alargar a pesquisa."
+                : "Estamos a preparar novas oportunidades. Fale connosco para encontrar a sua casa."}
+            </p>
+            <Button asChild variant="outline" className="mt-5">
+              <a href="#alerta-imovel">Criar alerta do que procura<ArrowRight /></a>
+            </Button>
+          </div>
+        )}
         {filters.vista !== "mapa" && <><div className="mt-7 grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((property, index) => (
             <article key={property.id} className="group min-w-0">

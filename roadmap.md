@@ -10,6 +10,7 @@
 - [ ] Fase 2: catálogo de imóveis no site (fotos, mapas, filtros)
 - [ ] Fase 3: ficheiros do imóvel, donos, autorizações e contratos
 - [x] Página pública «Venda o seu imóvel» com simulador de avaliação gratuita e secção «Porquê vender connosco».
+- [x] Ficha de imóvel: simulador de crédito, partilha WhatsApp/redes, PDF comercial e alerta de procura.
 - [ ] Fase 4: contactos, agenda de visitas, CRM e propostas
 - [ ] Fase 5: editor de páginas, notícias e testemunhos
 - [ ] Fase 6: relatórios de marketing e acesso para parceiros
