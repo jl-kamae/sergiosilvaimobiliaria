@@ -69,7 +69,7 @@ export async function notifyStaff(alert: StaffAlert, toEmail?: string | null): P
     kind: alert.kind,
     subject: alert.subject,
     body: alert.body,
-    leadName: alert.leadName,
+    ...(alert.leadName !== undefined ? { leadName: alert.leadName } : {}),
   });
   return sendResendEmail({
     to,
@@ -94,8 +94,8 @@ export async function notifyClientConfirmation(input: {
     kind: input.kind,
     name: input.name,
     summaryLines: input.summaryLines,
-    preferredAtLabel: input.preferredAtLabel,
-    propertyLabel: input.propertyLabel,
+    ...(input.preferredAtLabel !== undefined ? { preferredAtLabel: input.preferredAtLabel } : {}),
+    ...(input.propertyLabel !== undefined ? { propertyLabel: input.propertyLabel } : {}),
   });
   return sendResendEmail({
     to,

@@ -138,7 +138,7 @@ export const submitValuationLead = createServerFn({ method: "POST" })
             `Área útil: ${data.areaUtil} m²`,
             `Estimativa indicativa: ${estimate.low.toLocaleString("pt-PT")} € – ${estimate.high.toLocaleString("pt-PT")} €`,
           ],
-          replyTo: settings.data?.email,
+          replyTo: settings.data?.email ?? null,
         });
       }
     } catch {
@@ -229,7 +229,7 @@ export const submitBuyerAlert = createServerFn({ method: "POST" })
             `Tipologia: ${data.typology}`,
             `Orçamento máximo: ${budget}`,
           ],
-          replyTo: settings.data?.email,
+          replyTo: settings.data?.email ?? null,
         });
       }
     } catch {
@@ -332,7 +332,7 @@ export const submitVisitRequest = createServerFn({ method: "POST" })
           propertyLabel: `${data.propertyReference} · ${data.propertyTitle}`,
           preferredAtLabel: preferredLabel,
           summaryLines: data.notes ? [`Notas: ${data.notes}`] : [],
-          replyTo: settings.data?.email,
+          replyTo: settings.data?.email ?? null,
         });
       }
     } catch {
