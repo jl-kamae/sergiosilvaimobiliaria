@@ -97,7 +97,7 @@ function PropertyPage() {
     propertyType: p.property_type,
     council: p.council,
     district: p.district,
-    image: photos[0]?.url,
+    image: photos[0]?.url ?? null,
     reference: p.reference,
   });
 

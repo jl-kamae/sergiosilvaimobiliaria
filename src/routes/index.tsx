@@ -34,7 +34,8 @@ const searchSchema = z.object({
   soFavoritos: fallback(z.boolean(), false).default(false),
 });
 
-function searchToFilters(search: z.infer<typeof searchSchema>): PropertyFilters {
+type HomeSearch = { operacao: string; tipo: string; concelho: string; tipologia: string; precoMax: number; vista: string; areaMin: number; areaMax: number; wcMin: number; energia: string; amenities: string; soFavoritos: boolean };
+function searchToFilters(search: HomeSearch): PropertyFilters {
   const amenities = search.amenities
     .split(",")
     .map((x) => x.trim())
@@ -96,12 +97,12 @@ function PublicHomePage() {
   const { data, isPending, isError } = useQuery({ ...publicSnapshotOptions, enabled: hydrated });
   const [menuOpen, setMenuOpen] = useState(false);
   const search = Route.useSearch();
-  const filters = searchToFilters(search);
+  const filters = searchToFilters(search as HomeSearch);
   const navigate = useNavigate({ from: "/" });
   const onFilters = (f: Partial<PropertyFilters>) =>
     void navigate({
       search: (prev) => {
-        const next = { ...searchToFilters(prev), ...f };
+        const next = { ...searchToFilters(prev as HomeSearch), ...f };
         return {
           operacao: next.operacao,
           tipo: next.tipo,
@@ -129,7 +130,7 @@ function PublicHomePage() {
   const hidden = (k: string) => raw[k] === true;
   const socials = (settings?.socials ?? {}) as Record<string, string>;
   const agentLd = realEstateAgentJsonLd({
-    name: settings?.company_name ?? undefined,
+    name: settings?.company_name ?? "Sérgio Silva Imobiliária",
     phone,
     email,
     address,

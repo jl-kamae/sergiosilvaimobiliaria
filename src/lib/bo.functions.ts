@@ -56,7 +56,7 @@ export const saveBoRecord=createServerFn({method:'POST'}).middleware([requireSup
    tour_url:typeof mediaIncoming?.['tour_url']==='string'?String(mediaIncoming['tour_url']):prevMedia.tour_url,
   });
   const coords=await approxCoords([value.zone,value.council,value.district].filter(Boolean).join(', '));const geo=coords?{approx_latitude:coords.lat,approx_longitude:coords.lng}:{};
-  let payload:Record<string,unknown>={...value,...geo,...(features?{features}:{}),agent_id:value.agent_id||null};let r;
+  let payload:import("@/integrations/supabase/types").TablesUpdate<"properties">={...value,...geo,...(features?{features}:{}),agent_id:value.agent_id||null};let r;
   if(data.id){
    const existing=await context.supabase.from('properties').select('price,previous_price').eq('id',data.id).maybeSingle();
    const oldPrice=existing.data?Number(existing.data.price):null;
@@ -66,7 +66,7 @@ export const saveBoRecord=createServerFn({method:'POST'}).middleware([requireSup
    }
    r=await context.supabase.from('properties').update(payload).eq('id',data.id).select('id').single();
   }
-  else{const {data:refs}=await context.supabase.from('properties').select('reference');const reference=nextReference((refs??[]).map(x=>x.reference));r=await context.supabase.from('properties').insert({...payload,reference,slug:`${slugify(value.title)}-${reference.toLowerCase()}`,owner_user_id:context.userId}).select('id').single();}
+  else{const {data:refs}=await context.supabase.from('properties').select('reference');const reference=nextReference((refs??[]).map(x=>x.reference));r=await context.supabase.from('properties').insert({...(payload as import("@/integrations/supabase/types").TablesInsert<"properties">),reference,slug:`${slugify(value.title)}-${reference.toLowerCase()}`,owner_user_id:context.userId}).select('id').single();}
   if(r.error)throw new Error('Não foi possível guardar o imóvel. Tente novamente.');id=r.data.id;break;}
  case 'contactos':{
   const value=leadSchema.parse(data.values);
@@ -75,7 +75,7 @@ export const saveBoRecord=createServerFn({method:'POST'}).middleware([requireSup
   const r=await query.select('id').single();if(r.error)throw new Error('Não foi possível guardar o contacto.');id=r.data.id;break;}
  case 'agenda':{const value=visitSchema.parse(data.values);const query=data.id?context.supabase.from('visits').update(value).eq('id',data.id):context.supabase.from('visits').insert(value);const r=await query.select('id').single();if(r.error)throw new Error('Não foi possível guardar a visita.');id=r.data.id;break;}
  case 'conteudos':{const value=pageSchema.parse(data.values);let r;if(data.id)r=await context.supabase.from('content_pages').update(value).eq('id',data.id).select('id').single();else{const base=slugify(value.title);const {data:taken}=await context.supabase.from('content_pages').select('slug').like('slug',`${base}%`);const used=new Set((taken??[]).map(x=>x.slug));let slug=base;for(let i=2;used.has(slug);i++)slug=`${base}-${i}`;r=await context.supabase.from('content_pages').insert({...value,slug}).select('id').single();}if(r.error)throw new Error('Não foi possível guardar o conteúdo.');id=r.data.id;break;}
- case 'definicoes':{const {data:admin}=await context.supabase.rpc('is_admin');if(!admin)throw new Error('Só o administrador pode alterar as definições.');const {columns,socials,content}=splitSettings(settingsSchema.parse(data.values));const {contentFlagFields}=await import('./bo-models');for(const flag of contentFlagFields){if(!(flag.key in data.values))delete content[flag.key];}const {data:cur}=await context.supabase.from('site_settings').select('public_content').eq('id',1).single();const prev=(cur?.public_content??{}) as Record<string,unknown>;const merged:Record<string,unknown>={...prev,...content};for(const k of ['hero_image','about_image'])if(typeof prev[k]==='string')merged[k]=String(prev[k]);const r=await context.supabase.from('site_settings').update({...(columns as {company_name:string;email:string}),socials,public_content:merged}).eq('id',1);if(r.error)throw new Error('Não foi possível guardar definições.');id='1';break;}}
+ case 'definicoes':{const {data:admin}=await context.supabase.rpc('is_admin');if(!admin)throw new Error('Só o administrador pode alterar as definições.');const {columns,socials,content}=splitSettings(settingsSchema.parse(data.values));const {contentFlagFields}=await import('./bo-models');for(const flag of contentFlagFields){if(!(flag.key in data.values))delete content[flag.key];}const {data:cur}=await context.supabase.from('site_settings').select('public_content').eq('id',1).single();const prev=(cur?.public_content??{}) as Record<string,unknown>;const merged:Record<string,unknown>={...prev,...content};for(const k of ['hero_image','about_image'])if(typeof prev[k]==='string')merged[k]=String(prev[k]);const r=await context.supabase.from('site_settings').update({...(columns as {company_name:string;email:string}),socials,public_content:merged as import("@/integrations/supabase/types").Json}).eq('id',1);if(r.error)throw new Error('Não foi possível guardar definições.');id='1';break;}}
  await context.supabase.from('audit_log').insert({user_id:context.userId,action:`${data.resource}.${data.id?'atualizado':'criado'}`,entity:data.resource,entity_id:id});return {id};
 });
 

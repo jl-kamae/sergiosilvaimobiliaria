@@ -36,7 +36,7 @@ describe("notifyStaff", () => {
     );
     expect(result.emailed).toBe(true);
     expect(fetchMock).toHaveBeenCalledOnce();
-    const body = JSON.parse(String((fetchMock.mock.calls[0]?.[1] as RequestInit).body));
+    const body = JSON.parse(String(((fetchMock.mock.calls[0] as unknown[] | undefined)?.[1] as RequestInit).body));
     expect(body.to).toEqual(["sergiojcsilva@hotmail.com"]);
   });
 });

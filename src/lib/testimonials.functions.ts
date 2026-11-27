@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-async function assertStaff(supabase: { rpc: (name: string) => PromiseLike<{ data: boolean | null }> }) {
+async function assertStaff(supabase: import("@supabase/supabase-js").SupabaseClient<import("@/integrations/supabase/types").Database>) {
   const { data } = await supabase.rpc("is_staff");
   if (!data) throw new Error("Acesso reservado à equipa.");
 }
