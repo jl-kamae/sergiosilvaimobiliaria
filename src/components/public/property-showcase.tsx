@@ -186,29 +186,27 @@ export function PropertyShowcase({
             </select>
           </div>
 
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <label className="text-xs text-muted-foreground">
-              Área útil mín. (m²)
-              <input
-                type="number"
-                min={0}
-                className={`${sel} mt-1`}
-                value={filters.areaMin || ""}
-                placeholder="Ex.: 80"
-                onChange={(e) => set({ areaMin: Number(e.target.value) || 0 })}
-              />
-            </label>
-            <label className="text-xs text-muted-foreground">
-              Área útil máx. (m²)
-              <input
-                type="number"
-                min={0}
-                className={`${sel} mt-1`}
-                value={filters.areaMax || ""}
-                placeholder="Ex.: 200"
-                onChange={(e) => set({ areaMax: Number(e.target.value) || 0 })}
-              />
-            </label>
+          <div className="mt-3 grid items-center gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <input
+              type="number"
+              min={0}
+              inputMode="numeric"
+              aria-label="Área útil mínima em metros quadrados"
+              className={sel}
+              value={filters.areaMin || ""}
+              placeholder="Área útil mín. (m²)"
+              onChange={(e) => set({ areaMin: Number(e.target.value) || 0 })}
+            />
+            <input
+              type="number"
+              min={0}
+              inputMode="numeric"
+              aria-label="Área útil máxima em metros quadrados"
+              className={sel}
+              value={filters.areaMax || ""}
+              placeholder="Área útil máx. (m²)"
+              onChange={(e) => set({ areaMax: Number(e.target.value) || 0 })}
+            />
             <select aria-label="Casas de banho" className={sel} value={String(filters.wcMin)} onChange={(e) => set({ wcMin: Number(e.target.value) })}>
               <option value="0">Qualquer nº de WC</option>
               {[1, 2, 3, 4].map((n) => (
