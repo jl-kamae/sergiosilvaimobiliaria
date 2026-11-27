@@ -15,11 +15,23 @@ import {
   Activity,
   MessageSquareQuote,
   ChartColumn,
+  UserRound,
+  Bell,
+  ChevronDown,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { staffIdentityOptions } from "@/lib/auth";
+import { initialsFromName } from "@/lib/activity-labels";
 import { BrandLockup } from "@/components/brand/brand-mark";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export const Route = createFileRoute("/_authenticated/backoffice")({
   head: () => ({
@@ -78,7 +90,12 @@ function Shell() {
     );
   }
 
-  const current = nav.find((n) => n.to === pathname || (n.to !== "/backoffice" && pathname.startsWith(n.to)));
+  const current =
+    pathname.startsWith("/backoffice/perfil")
+      ? { label: "Perfil" }
+      : nav.find((n) => n.to === pathname || (n.to !== "/backoffice" && pathname.startsWith(n.to)));
+  const displayName = me.profile?.display_name?.trim() || "Equipa";
+  const initials = initialsFromName(displayName);
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -122,8 +139,45 @@ function Shell() {
             </Button>
             <span className="text-sm text-muted-foreground">{current?.label ?? "Visão geral"}</span>
           </div>
-          <div className="flex items-center gap-4">
-            <span className="hidden text-sm sm:block">{me.profile?.display_name ?? "Equipa"}</span>
+          <div className="flex items-center gap-3">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-2.5 py-1.5 text-sm shadow-soft transition-colors hover:bg-secondary"
+                >
+                  <span className="flex size-8 items-center justify-center rounded-full bg-gold-soft font-medium text-gold-deep">
+                    {initials}
+                  </span>
+                  <span className="hidden max-w-[10rem] truncate sm:inline">{displayName}</span>
+                  <ChevronDown className="size-3.5 text-muted-foreground" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel className="font-normal">
+                  <p className="text-sm font-medium">{displayName}</p>
+                  <p className="mt-0.5 truncate text-xs text-muted-foreground">{me.email ?? "Conta da equipa"}</p>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/backoffice/perfil">
+                    <UserRound />
+                    O meu perfil
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/backoffice/perfil" hash="preferencias">
+                    <Bell />
+                    Preferências
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={signout}>
+                  <LogOut />
+                  Sair
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Button variant="outline" asChild>
               <Link to="/" target="_blank">
                 Ver site

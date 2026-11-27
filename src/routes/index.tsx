@@ -154,7 +154,22 @@ function PublicHomePage() {
             <Button variant="ghost" size="icon" className="md:hidden" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</Button>
           </div>
         </div>
-        {menuOpen && <nav aria-label="Navegação móvel" className="absolute inset-x-0 top-20 flex flex-col border-b border-border bg-background p-5 shadow-soft">{([["Imóveis", "#imoveis"], ["Vender", "/vender"], ...(!hidden("hide_about") ? [["Sobre nós", "#sobre"]] : []), ["Contactos", "#contactos"]] as string[][]).map(([label, href]) => <Button key={label} variant="ghost" asChild className="justify-start"><a href={href} onClick={() => setMenuOpen(false)}>{label}</a></Button>)}</nav>}
+        {menuOpen && (
+          <nav aria-label="Navegação móvel" className="absolute inset-x-0 top-20 flex flex-col border-b border-border bg-background p-5 shadow-soft">
+            {[
+              { label: "Imóveis", href: "#imoveis" },
+              { label: "Vender", href: "/vender" },
+              ...(!hidden("hide_about") ? [{ label: "Sobre nós", href: "#sobre" }] : []),
+              { label: "Contactos", href: "#contactos" },
+            ].map((item) => (
+              <Button key={item.label} variant="ghost" asChild className="justify-start">
+                <a href={item.href} onClick={() => setMenuOpen(false)}>
+                  {item.label}
+                </a>
+              </Button>
+            ))}
+          </nav>
+        )}
       </header>
       <main>
         <section id="inicio" className="public-hero relative isolate flex items-center overflow-hidden bg-photo-overlay text-photo-foreground">

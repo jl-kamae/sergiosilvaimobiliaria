@@ -14,6 +14,10 @@ const actionLabels: Record<string, string> = {
   "site.fotografia_about": "Alterou a fotografia de Sobre nós",
   "equipa.adicionada": "Adicionou um membro à equipa",
   "equipa.removida": "Removeu um membro da equipa",
+  "perfil.atualizado": "Atualizou o próprio perfil",
+  "perfil.preferencias": "Atualizou as preferências pessoais",
+  "perfil.password": "Atualizou a palavra-passe",
+  "definicoes.seccoes": "Alterou a visibilidade das secções do site",
   "imoveis.documento_caderneta_predial": "Arquivou a Caderneta Predial",
   "imoveis.documento_certidao_registo": "Arquivou a Certidão do Registo",
   "imoveis.documento_licenca_utilizacao": "Arquivou a Licença de Utilização",
@@ -27,6 +31,7 @@ const entityLabels: Record<string, string> = {
   conteudos: "Conteúdos",
   definicoes: "Definições",
   user_roles: "Equipa",
+  perfil: "Perfil",
 };
 
 export function labelForAction(action: string) {
