@@ -7,7 +7,7 @@ export const getBoData=createServerFn({method:'GET'}).middleware([requireSupabas
  const {data:staff}=await context.supabase.rpc('is_staff');if(!staff)throw new Error('Acesso reservado à equipa.');
  let rows:Record<string,unknown>[]=[];
  switch(data.resource){
- case 'imoveis':{const r=await context.supabase.from('properties').select('*,property_media(id,url,caption)').order('created_at',{ascending:false});if(r.error)throw new Error('Não foi possível carregar os imóveis.');rows=r.data;break;}
+ case 'imoveis':{const r=await context.supabase.from('properties').select('*,property_media(id,url,caption,kind,is_primary,sort_order)').order('created_at',{ascending:false});if(r.error)throw new Error('Não foi possível carregar os imóveis.');rows=r.data;break;}
  case 'contactos':{const r=await context.supabase.from('leads').select('*').order('created_at',{ascending:false});if(r.error)throw new Error('Não foi possível carregar contactos.');rows=r.data;break;}
  case 'agenda':{const r=await context.supabase.from('visits').select('*,properties(title),leads(name)').order('scheduled_at');if(r.error)throw new Error('Não foi possível carregar visitas.');rows=r.data;break;}
  case 'conteudos':{const r=await context.supabase.from('content_pages').select('*').order('title');if(r.error)throw new Error('Não foi possível carregar conteúdos.');rows=r.data;break;}
@@ -18,9 +18,32 @@ export const getBoData=createServerFn({method:'GET'}).middleware([requireSupabas
 export const saveBoRecord=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({resource:z.enum(resources),id:z.union([z.string().uuid(),z.literal('1')]).optional(),values:z.record(z.string(),z.unknown())})).handler(async({context,data})=>{
  const {data:staff}=await context.supabase.rpc('is_staff');if(!staff)throw new Error('Acesso reservado.');let id=data.id??'';
  switch(data.resource){
- case 'imoveis':{const value=propertySchema.parse(data.values);const coords=await approxCoords([value.zone,value.council,value.district].filter(Boolean).join(', '));const geo=coords?{approx_latitude:coords.lat,approx_longitude:coords.lng}:{};let r;
-  if(data.id)r=await context.supabase.from('properties').update({...value,...geo}).eq('id',data.id).select('id').single();
-  else{const {data:refs}=await context.supabase.from('properties').select('reference');const reference=nextReference((refs??[]).map(x=>x.reference));r=await context.supabase.from('properties').insert({...value,...geo,reference,slug:`${slugify(value.title)}-${reference.toLowerCase()}`,owner_user_id:context.userId}).select('id').single();}
+ case 'imoveis':{
+  const {extractOps,mergeFeatures,emptyOps}=await import('./property-ops');
+  const opsRaw=data.values['ops'];
+  const value=propertySchema.parse(data.values);
+  let features=Array.isArray(data.values['features'])?data.values['features']:undefined;
+  if(opsRaw&&typeof opsRaw==='object'){
+   const current=data.id?(await context.supabase.from('properties').select('features').eq('id',data.id).maybeSingle()).data?.features:[];
+   const prev=extractOps(current);
+   const incoming=opsRaw as Record<string,unknown>;
+   features=mergeFeatures(features??(Array.isArray(current)?current.filter(x=>typeof x==='string'):[]),{
+    ...emptyOps(),
+    ...prev,
+    owner_name:typeof incoming['owner_name']==='string'?incoming['owner_name']:prev.owner_name,
+    owner_email:typeof incoming['owner_email']==='string'?incoming['owner_email']:prev.owner_email,
+    owner_phone:typeof incoming['owner_phone']==='string'?incoming['owner_phone']:prev.owner_phone,
+    owner_nif:typeof incoming['owner_nif']==='string'?incoming['owner_nif']:prev.owner_nif,
+    contract_type:incoming['contract_type']==='exclusividade'||incoming['contract_type']==='sem_exclusividade'||incoming['contract_type']===''?incoming['contract_type'] as 'exclusividade'|'sem_exclusividade'|'':prev.contract_type,
+    commission_percent:typeof incoming['commission_percent']==='number'?incoming['commission_percent']:incoming['commission_percent']===null?null:prev.commission_percent,
+    contract_expires_at:typeof incoming['contract_expires_at']==='string'?incoming['contract_expires_at']:incoming['contract_expires_at']===null?null:prev.contract_expires_at,
+    proposals:Array.isArray(incoming['proposals'])?incoming['proposals'] as typeof prev.proposals:prev.proposals,
+   });
+  }
+  const coords=await approxCoords([value.zone,value.council,value.district].filter(Boolean).join(', '));const geo=coords?{approx_latitude:coords.lat,approx_longitude:coords.lng}:{};
+  const payload={...value,...geo,...(features?{features}:{})};let r;
+  if(data.id)r=await context.supabase.from('properties').update(payload).eq('id',data.id).select('id').single();
+  else{const {data:refs}=await context.supabase.from('properties').select('reference');const reference=nextReference((refs??[]).map(x=>x.reference));r=await context.supabase.from('properties').insert({...payload,reference,slug:`${slugify(value.title)}-${reference.toLowerCase()}`,owner_user_id:context.userId}).select('id').single();}
   if(r.error)throw new Error('Não foi possível guardar o imóvel. Tente novamente.');id=r.data.id;break;}
  case 'contactos':{const value=leadSchema.parse(data.values);const query=data.id?context.supabase.from('leads').update(value).eq('id',data.id):context.supabase.from('leads').insert({...value,assigned_user_id:context.userId});const r=await query.select('id').single();if(r.error)throw new Error('Não foi possível guardar o contacto.');id=r.data.id;break;}
  case 'agenda':{const value=visitSchema.parse(data.values);const query=data.id?context.supabase.from('visits').update(value).eq('id',data.id):context.supabase.from('visits').insert(value);const r=await query.select('id').single();if(r.error)throw new Error('Não foi possível guardar a visita.');id=r.data.id;break;}
@@ -29,7 +52,18 @@ export const saveBoRecord=createServerFn({method:'POST'}).middleware([requireSup
  await context.supabase.from('audit_log').insert({user_id:context.userId,action:`${data.resource}.${data.id?'atualizado':'criado'}`,entity:data.resource,entity_id:id});return {id};
 });
 export const addPropertyPhoto=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({propertyId:z.string().uuid(),path:z.string().max(500),caption:z.string().max(250),primary:z.boolean(),order:z.number().int().nonnegative()})).handler(async({context,data})=>{
- const {data:p}=await context.supabase.from('properties').select('id,owner_user_id').eq('id',data.propertyId).single();if(!p)throw new Error('Imóvel indisponível.');const {data:allowed}=p.owner_user_id?await context.supabase.rpc('can_edit_property',{_owner:p.owner_user_id}):await context.supabase.rpc('is_property_manager');if(!allowed)throw new Error('Sem permissão.');if(!data.path.startsWith(`${data.propertyId}/`))throw new Error('Fotografia inválida.');const id=crypto.randomUUID();const {error}=await context.supabase.from('property_media').insert({id,property_id:data.propertyId,url:`/api/public/photos/${id}`,caption:data.path,is_primary:data.primary,sort_order:data.order});if(error)throw new Error('Não foi possível associar fotografia.');return {id};
+ const {data:p}=await context.supabase.from('properties').select('id,owner_user_id').eq('id',data.propertyId).single();if(!p)throw new Error('Imóvel indisponível.');const {data:allowed}=p.owner_user_id?await context.supabase.rpc('can_edit_property',{_owner:p.owner_user_id}):await context.supabase.rpc('is_property_manager');if(!allowed)throw new Error('Sem permissão.');if(!data.path.startsWith(`${data.propertyId}/`))throw new Error('Fotografia inválida.');const id=crypto.randomUUID();const {error}=await context.supabase.from('property_media').insert({id,property_id:data.propertyId,url:`/api/public/photos/${id}`,caption:data.path,is_primary:data.primary,sort_order:data.order,kind:'foto'});if(error)throw new Error('Não foi possível associar fotografia.');return {id};
+});
+
+export const addPropertyDocument=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({propertyId:z.string().uuid(),path:z.string().max(500),docKind:z.enum(['caderneta_predial','certidao_registo','licenca_utilizacao','certificado_energetico'])})).handler(async({context,data})=>{
+ const {data:p}=await context.supabase.from('properties').select('id,owner_user_id').eq('id',data.propertyId).single();if(!p)throw new Error('Imóvel indisponível.');
+ const {data:allowed}=p.owner_user_id?await context.supabase.rpc('can_edit_property',{_owner:p.owner_user_id}):await context.supabase.rpc('is_property_manager');if(!allowed)throw new Error('Sem permissão.');
+ if(!data.path.startsWith(`${data.propertyId}/docs/`))throw new Error('Documento inválido.');
+ const id=crypto.randomUUID();
+ const {error}=await context.supabase.from('property_media').insert({id,property_id:data.propertyId,url:`/api/staff/documents/${id}`,caption:data.path,is_primary:false,sort_order:0,kind:'documento'});
+ if(error)throw new Error('Não foi possível associar o documento.');
+ await context.supabase.from('audit_log').insert({user_id:context.userId,action:`imoveis.documento_${data.docKind}`,entity:'imoveis',entity_id:data.propertyId,meta:{docKind:data.docKind,mediaId:id}});
+ return {id};
 });
 
 export const removePropertyPhoto=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({id:z.string().uuid()})).handler(async({context,data})=>{

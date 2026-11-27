@@ -101,6 +101,20 @@ export const submitValuationLead = createServerFn({ method: "POST" })
       },
     });
     if (result.error) throw new Error("Não foi possível enviar o pedido. Tente novamente.");
+    try {
+      const { notifyStaff } = await import("@/lib/staff-notify");
+      const settings = await client.from("site_settings").select("email").eq("id", 1).maybeSingle();
+      await notifyStaff(
+        {
+          kind: "avaliacao",
+          subject: `Novo pedido de avaliação — ${data.name}`,
+          body: message,
+        },
+        settings.data?.email,
+      );
+    } catch {
+      /* alerta opcional */
+    }
     return { ok: true as const, estimate };
   });
 
@@ -154,5 +168,19 @@ export const submitBuyerAlert = createServerFn({ method: "POST" })
       },
     });
     if (result.error) throw new Error("Não foi possível criar o alerta. Tente novamente.");
+    try {
+      const { notifyStaff } = await import("@/lib/staff-notify");
+      const settings = await client.from("site_settings").select("email").eq("id", 1).maybeSingle();
+      await notifyStaff(
+        {
+          kind: "alerta_comprador",
+          subject: `Novo alerta de procura — ${data.name}`,
+          body: message,
+        },
+        settings.data?.email,
+      );
+    } catch {
+      /* alerta opcional */
+    }
     return { ok: true as const };
   });

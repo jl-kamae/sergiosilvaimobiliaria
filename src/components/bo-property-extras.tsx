@@ -1,0 +1,406 @@
+import { useState, useTransition } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { FileText, Sparkles, Plus, Trash2, Copy, Share2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { addPropertyDocument } from "@/lib/bo.functions";
+import { generatePropertyDescription, generateSocialCopy } from "@/lib/ai-copy.functions";
+import {
+  documentKinds,
+  extractOps,
+  proposalStatuses,
+  type PropertyOps,
+  type PropertyProposal,
+  type DocumentKindId,
+} from "@/lib/property-ops";
+import { socialPlatforms, type SocialPlatformId } from "@/lib/social-copy";
+import { supabase } from "@/integrations/supabase/client";
+
+type Media = { id: string; url: string; caption: string | null; kind?: string | null };
+
+type Props = {
+  edit: Record<string, unknown>;
+  setEdit: (row: Record<string, unknown>) => void;
+  descriptionRef: React.RefObject<HTMLTextAreaElement | null>;
+};
+
+export function BoPropertyExtras({ edit, setEdit, descriptionRef }: Props) {
+  const ops = extractOps(edit["features"]);
+  const [localOps, setLocalOps] = useState<PropertyOps>(ops);
+  const [docKind, setDocKind] = useState<DocumentKindId>("caderneta_predial");
+  const [docFile, setDocFile] = useState<File | null>(null);
+  const [socialPlatform, setSocialPlatform] = useState<SocialPlatformId>("facebook");
+  const [socialText, setSocialText] = useState("");
+  const [pending, startTransition] = useTransition();
+  const addDoc = useServerFn(addPropertyDocument);
+  const genDesc = useServerFn(generatePropertyDescription);
+  const genSocial = useServerFn(generateSocialCopy);
+  const propertyId = typeof edit["id"] === "string" ? edit["id"] : null;
+  const media = Array.isArray(edit["property_media"]) ? (edit["property_media"] as Media[]) : [];
+  const documents = media.filter((m) => m.kind === "documento");
+
+  function patchOps(next: PropertyOps) {
+    setLocalOps(next);
+    setEdit({ ...edit, ops: next, features: edit["features"] });
+  }
+
+  function addProposal() {
+    const proposal: PropertyProposal = {
+      id: crypto.randomUUID(),
+      amount: typeof edit["price"] === "number" ? Number(edit["price"]) : 0,
+      counter_amount: null,
+      status: "recebida",
+      note: "",
+      created_at: new Date().toISOString(),
+    };
+    patchOps({ ...localOps, proposals: [proposal, ...localOps.proposals] });
+  }
+
+  function updateProposal(id: string, patch: Partial<PropertyProposal>) {
+    patchOps({
+      ...localOps,
+      proposals: localOps.proposals.map((p) => (p.id === id ? { ...p, ...patch } : p)),
+    });
+  }
+
+  async function uploadDocument() {
+    if (!propertyId || !docFile) {
+      toast.error(propertyId ? "Escolha um ficheiro." : "Guarde o imóvel antes de anexar documentos.");
+      return;
+    }
+    const ext = docFile.name.toLowerCase().endsWith(".pdf")
+      ? "pdf"
+      : docFile.type === "image/png"
+        ? "png"
+        : docFile.type === "image/webp"
+          ? "webp"
+          : "jpg";
+    const path = `${propertyId}/docs/${crypto.randomUUID()}.${ext}`;
+    const upload = await supabase.storage.from("property-photos").upload(path, docFile);
+    if (upload.error) {
+      toast.error("Não foi possível enviar o documento.");
+      return;
+    }
+    const result = await addDoc({ data: { propertyId, path, docKind } });
+    setEdit({
+      ...edit,
+      property_media: [
+        ...media,
+        { id: result.id, url: `/api/staff/documents/${result.id}`, caption: `${docKind} · ${path}`, kind: "documento" },
+      ],
+    });
+    setDocFile(null);
+    toast.success("Documento arquivado.");
+  }
+
+  async function openDocument(id: string) {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) {
+      toast.error("Sessão expirada.");
+      return;
+    }
+    const res = await fetch(`/api/staff/documents/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) {
+      toast.error("Não foi possível descarregar o documento.");
+      return;
+    }
+    const blob = await res.blob();
+    const href = URL.createObjectURL(blob);
+    window.open(href, "_blank", "noopener,noreferrer");
+  }
+
+  function generateDescription() {
+    startTransition(async () => {
+      try {
+        const result = await genDesc({
+          data: {
+            title: String(edit["title"] ?? ""),
+            property_type: String(edit["property_type"] ?? "apartamento"),
+            operation: edit["operation"] === "arrendamento" ? "arrendamento" : "venda",
+            rooms: String(edit["rooms"] ?? "T3"),
+            bathrooms: typeof edit["bathrooms"] === "number" ? edit["bathrooms"] : null,
+            area_util: typeof edit["area_util"] === "number" ? edit["area_util"] : null,
+            area_bruta: typeof edit["area_bruta"] === "number" ? edit["area_bruta"] : null,
+            year: typeof edit["year"] === "number" ? edit["year"] : null,
+            energy_certificate: typeof edit["energy_certificate"] === "string" ? edit["energy_certificate"] : null,
+            zone: typeof edit["zone"] === "string" ? edit["zone"] : null,
+            council: typeof edit["council"] === "string" ? edit["council"] : null,
+            district: typeof edit["district"] === "string" ? edit["district"] : null,
+            price: typeof edit["price"] === "number" ? edit["price"] : 0,
+            features: Array.isArray(edit["features"])
+              ? edit["features"].filter((f): f is string => typeof f === "string")
+              : [],
+          },
+        });
+        if (descriptionRef.current) {
+          descriptionRef.current.value = result.text;
+          descriptionRef.current.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        setEdit({ ...edit, description_pt: result.text, ops: localOps });
+        toast.success(result.source === "ia" ? "Descrição gerada pela IA." : "Descrição gerada (modelo local).");
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Não foi possível gerar a descrição.");
+      }
+    });
+  }
+
+  function generateSocial() {
+    startTransition(async () => {
+      try {
+        const result = await genSocial({
+          data: {
+            platform: socialPlatform,
+            title: String(edit["title"] ?? ""),
+            property_type: String(edit["property_type"] ?? "apartamento"),
+            operation: edit["operation"] === "arrendamento" ? "arrendamento" : "venda",
+            rooms: String(edit["rooms"] ?? "T3"),
+            bathrooms: typeof edit["bathrooms"] === "number" ? edit["bathrooms"] : null,
+            area_util: typeof edit["area_util"] === "number" ? edit["area_util"] : null,
+            area_bruta: typeof edit["area_bruta"] === "number" ? edit["area_bruta"] : null,
+            year: typeof edit["year"] === "number" ? edit["year"] : null,
+            energy_certificate: typeof edit["energy_certificate"] === "string" ? edit["energy_certificate"] : null,
+            zone: typeof edit["zone"] === "string" ? edit["zone"] : null,
+            council: typeof edit["council"] === "string" ? edit["council"] : null,
+            district: typeof edit["district"] === "string" ? edit["district"] : null,
+            price: typeof edit["price"] === "number" ? edit["price"] : 0,
+            features: Array.isArray(edit["features"])
+              ? edit["features"].filter((f): f is string => typeof f === "string")
+              : [],
+          },
+        });
+        setSocialText(result.text);
+        toast.success(result.source === "ia" ? "Texto gerado pela IA." : "Texto gerado (modelo local).");
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Não foi possível gerar o texto.");
+      }
+    });
+  }
+
+  return (
+    <div className="sm:col-span-2 space-y-8 border-t border-border pt-6">
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs uppercase text-gold-deep">Proprietário e CMI</p>
+            <h3 className="mt-1 text-lg">Contrato de mediação</h3>
+          </div>
+          <Button type="button" variant="outline" size="sm" disabled={pending} onClick={generateDescription}>
+            <Sparkles />
+            Gerar descrição
+          </Button>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label>Nome do proprietário</Label>
+            <Input value={localOps.owner_name} onChange={(e) => patchOps({ ...localOps, owner_name: e.target.value })} />
+          </div>
+          <div className="space-y-2">
+            <Label>NIF</Label>
+            <Input value={localOps.owner_nif} onChange={(e) => patchOps({ ...localOps, owner_nif: e.target.value })} />
+          </div>
+          <div className="space-y-2">
+            <Label>Email</Label>
+            <Input type="email" value={localOps.owner_email} onChange={(e) => patchOps({ ...localOps, owner_email: e.target.value })} />
+          </div>
+          <div className="space-y-2">
+            <Label>Telefone</Label>
+            <Input value={localOps.owner_phone} onChange={(e) => patchOps({ ...localOps, owner_phone: e.target.value })} />
+          </div>
+          <div className="space-y-2">
+            <Label>Tipo de contrato</Label>
+            <select
+              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              value={localOps.contract_type}
+              onChange={(e) =>
+                patchOps({
+                  ...localOps,
+                  contract_type: e.target.value as PropertyOps["contract_type"],
+                })
+              }
+            >
+              <option value="">Selecionar</option>
+              <option value="exclusividade">Com exclusividade</option>
+              <option value="sem_exclusividade">Sem exclusividade</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label>Comissão acordada (%)</Label>
+            <Input
+              type="number"
+              min={0}
+              step="0.1"
+              value={localOps.commission_percent ?? ""}
+              onChange={(e) =>
+                patchOps({
+                  ...localOps,
+                  commission_percent: e.target.value === "" ? null : Number(e.target.value),
+                })
+              }
+            />
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label>Validade do contrato</Label>
+            <Input
+              type="date"
+              value={localOps.contract_expires_at?.slice(0, 10) ?? ""}
+              onChange={(e) =>
+                patchOps({
+                  ...localOps,
+                  contract_expires_at: e.target.value ? `${e.target.value}T00:00:00.000Z` : null,
+                })
+              }
+            />
+          </div>
+        </div>
+        <input type="hidden" name="ops_json" value={JSON.stringify(localOps)} readOnly />
+      </section>
+
+      <section className="space-y-4">
+        <p className="text-xs uppercase text-gold-deep">Arquivo digital</p>
+        <h3 className="text-lg">Documentos do imóvel</h3>
+        <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+          <select
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+            value={docKind}
+            onChange={(e) => setDocKind(e.target.value as DocumentKindId)}
+          >
+            {documentKinds.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.label}
+              </option>
+            ))}
+          </select>
+          <Input type="file" accept=".pdf,image/jpeg,image/png,image/webp" onChange={(e) => setDocFile(e.target.files?.[0] ?? null)} />
+          <Button type="button" variant="outline" onClick={() => void uploadDocument()}>
+            <FileText />
+            Arquivar
+          </Button>
+        </div>
+        <div className="space-y-2">
+          {documents.length === 0 && <p className="text-xs text-muted-foreground">Ainda sem documentos privados.</p>}
+          {documents.map((doc) => (
+            <div key={doc.id} className="flex items-center justify-between gap-3 text-sm">
+              <span className="truncate">{doc.caption || "Documento"}</span>
+              <Button type="button" size="sm" variant="outline" onClick={() => void openDocument(doc.id)}>
+                Descarregar
+              </Button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs uppercase text-gold-deep">Propostas</p>
+            <h3 className="mt-1 text-lg">Histórico de propostas</h3>
+          </div>
+          <Button type="button" size="sm" variant="outline" onClick={addProposal}>
+            <Plus />
+            Nova proposta
+          </Button>
+        </div>
+        {localOps.proposals.length === 0 && <p className="text-xs text-muted-foreground">Sem propostas registadas.</p>}
+        {localOps.proposals.map((p) => (
+          <div key={p.id} className="grid gap-3 rounded-md border border-border p-3 sm:grid-cols-4">
+            <div className="space-y-1">
+              <Label>Valor oferecido (€)</Label>
+              <Input
+                type="number"
+                value={p.amount}
+                onChange={(e) => updateProposal(p.id, { amount: Number(e.target.value) || 0 })}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label>Contraproposta (€)</Label>
+              <Input
+                type="number"
+                value={p.counter_amount ?? ""}
+                onChange={(e) =>
+                  updateProposal(p.id, { counter_amount: e.target.value === "" ? null : Number(e.target.value) })
+                }
+              />
+            </div>
+            <div className="space-y-1">
+              <Label>Estado</Label>
+              <select
+                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                value={p.status}
+                onChange={(e) => updateProposal(p.id, { status: e.target.value as PropertyProposal["status"] })}
+              >
+                {proposalStatuses.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex items-end">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => patchOps({ ...localOps, proposals: localOps.proposals.filter((x) => x.id !== p.id) })}
+              >
+                <Trash2 />
+                Remover
+              </Button>
+            </div>
+            <div className="space-y-1 sm:col-span-4">
+              <Label>Nota</Label>
+              <Input value={p.note} onChange={(e) => updateProposal(p.id, { note: e.target.value })} />
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex items-center gap-2">
+          <Share2 className="size-4 text-gold-deep" />
+          <div>
+            <p className="text-xs uppercase text-gold-deep">Redes sociais</p>
+            <h3 className="text-lg">Gerador de conteúdos</h3>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {socialPlatforms.map((p) => (
+            <Button
+              key={p.id}
+              type="button"
+              size="sm"
+              variant={socialPlatform === p.id ? "default" : "outline"}
+              onClick={() => setSocialPlatform(p.id)}
+            >
+              {p.label}
+            </Button>
+          ))}
+        </div>
+        <Button type="button" variant="outline" disabled={pending} onClick={generateSocial}>
+          <Sparkles />
+          Gerar texto para {socialPlatforms.find((p) => p.id === socialPlatform)?.label}
+        </Button>
+        {socialText && (
+          <div className="space-y-2">
+            <Textarea value={socialText} onChange={(e) => setSocialText(e.target.value)} rows={6} />
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={async () => {
+                await navigator.clipboard.writeText(socialText);
+                toast.success("Texto copiado.");
+              }}
+            >
+              <Copy />
+              Copiar
+            </Button>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

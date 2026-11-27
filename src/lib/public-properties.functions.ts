@@ -5,7 +5,9 @@ import type {Database} from "@/integrations/supabase/types";
 export const getPublicProperty=createServerFn({method:"GET"}).inputValidator(z.object({slug:z.string().min(1).max(200)})).handler(async({data})=>{
  const key=process.env['SUPABASE_PUBLISHABLE_KEY']; const url=process.env['SUPABASE_URL']; if(!key||!url) throw new Error("Serviço indisponível");
  const client=createClient<Database>(url,key,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:(input,init)=>{const headers=new Headers(init?.headers);if(key.startsWith('sb_')&&headers.get('Authorization')===`Bearer ${key}`)headers.delete('Authorization');headers.set('apikey',key);return fetch(input,{...init,headers});}}});
- const result=await client.from('properties').select('id,title,slug,reference,price,previous_price,operation,property_type,rooms,bathrooms,area_util,area_bruta,year,energy_certificate,zone,council,district,description_pt,features,property_media(id,url,caption,is_primary,sort_order),team_members(name,job_title,phone,email)').eq('slug',data.slug).eq('status','publicado').maybeSingle();
+ const result=await client.from('properties').select('id,title,slug,reference,price,previous_price,operation,property_type,rooms,bathrooms,area_util,area_bruta,year,energy_certificate,zone,council,district,description_pt,features,property_media(id,url,caption,is_primary,sort_order,kind),team_members(name,job_title,phone,email)').eq('slug',data.slug).eq('status','publicado').maybeSingle();
  if(result.error) throw new Error('Não foi possível carregar o imóvel.');
- const settings=await client.from('site_settings').select('phone,email').eq('id',1).maybeSingle(); return {property:result.data,settings:settings.data};
+ const {publicFeatures}=await import('@/lib/property-ops');
+ const property=result.data?{...result.data,features:publicFeatures(result.data.features),property_media:(result.data.property_media??[]).filter(m=>m.kind!=='documento')}:null;
+ const settings=await client.from('site_settings').select('phone,email').eq('id',1).maybeSingle(); return {property,settings:settings.data};
 });

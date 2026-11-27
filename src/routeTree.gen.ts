@@ -26,6 +26,7 @@ import { Route as AuthenticatedBackofficeEquipaRouteImport } from './routes/_aut
 import { Route as AuthenticatedBackofficeImoveisRouteImport } from './routes/_authenticated/backoffice/imoveis'
 import { Route as ApiPublicPhotosIdRouteImport } from './routes/api/public/photos/$id'
 import { Route as ApiPublicSiteImageSlotRouteImport } from './routes/api/public/site-image/$slot'
+import { Route as ApiStaffDocumentsIdRouteImport } from './routes/api/staff/documents/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -119,6 +120,11 @@ const ApiPublicSiteImageSlotRoute = ApiPublicSiteImageSlotRouteImport.update({
   path: '/api/public/site-image/$slot',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiStaffDocumentsIdRoute = ApiStaffDocumentsIdRouteImport.update({
+  id: '/api/staff/documents/$id',
+  path: '/api/staff/documents/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -137,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/backoffice/': typeof AuthenticatedBackofficeIndexRoute
   '/api/public/photos/$id': typeof ApiPublicPhotosIdRoute
   '/api/public/site-image/$slot': typeof ApiPublicSiteImageSlotRoute
+  '/api/staff/documents/$id': typeof ApiStaffDocumentsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -154,6 +161,7 @@ export interface FileRoutesByTo {
   '/backoffice': typeof AuthenticatedBackofficeIndexRoute
   '/api/public/photos/$id': typeof ApiPublicPhotosIdRoute
   '/api/public/site-image/$slot': typeof ApiPublicSiteImageSlotRoute
+  '/api/staff/documents/$id': typeof ApiStaffDocumentsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -174,6 +182,7 @@ export interface FileRoutesById {
   '/_authenticated/backoffice/': typeof AuthenticatedBackofficeIndexRoute
   '/api/public/photos/$id': typeof ApiPublicPhotosIdRoute
   '/api/public/site-image/$slot': typeof ApiPublicSiteImageSlotRoute
+  '/api/staff/documents/$id': typeof ApiStaffDocumentsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -194,6 +203,7 @@ export interface FileRouteTypes {
     | '/backoffice/'
     | '/api/public/photos/$id'
     | '/api/public/site-image/$slot'
+    | '/api/staff/documents/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -211,6 +221,7 @@ export interface FileRouteTypes {
     | '/backoffice'
     | '/api/public/photos/$id'
     | '/api/public/site-image/$slot'
+    | '/api/staff/documents/$id'
   id:
     | '__root__'
     | '/'
@@ -230,6 +241,7 @@ export interface FileRouteTypes {
     | '/_authenticated/backoffice/'
     | '/api/public/photos/$id'
     | '/api/public/site-image/$slot'
+    | '/api/staff/documents/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -242,6 +254,7 @@ export interface RootRouteChildren {
   ImoveisSlugRoute: typeof ImoveisSlugRoute
   ApiPublicPhotosIdRoute: typeof ApiPublicPhotosIdRoute
   ApiPublicSiteImageSlotRoute: typeof ApiPublicSiteImageSlotRoute
+  ApiStaffDocumentsIdRoute: typeof ApiStaffDocumentsIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -365,6 +378,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSiteImageSlotRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/staff/documents/$id': {
+      id: '/api/staff/documents/$id'
+      path: '/api/staff/documents/$id'
+      fullPath: '/api/staff/documents/$id'
+      preLoaderRoute: typeof ApiStaffDocumentsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -419,6 +439,7 @@ const rootRouteChildren: RootRouteChildren = {
   ImoveisSlugRoute: ImoveisSlugRoute,
   ApiPublicPhotosIdRoute: ApiPublicPhotosIdRoute,
   ApiPublicSiteImageSlotRoute: ApiPublicSiteImageSlotRoute,
+  ApiStaffDocumentsIdRoute: ApiStaffDocumentsIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
