@@ -18,6 +18,8 @@ import { SiteImages } from "@/components/site-images";
 import { BoLeadsFunnel } from "@/components/bo-leads-funnel";
 import { BoPropertyCards } from "@/components/bo-property-cards";
 import { BoPropertyExtras } from "@/components/bo-property-extras";
+import { BoLeadCrm } from "@/components/bo-lead-crm";
+import { BoPriceHistory } from "@/components/bo-price-history";
 import { extractOps } from "@/lib/property-ops";
 
 export const boOptions = (resource: Resource) =>
@@ -98,7 +100,7 @@ export function BoWorkspace({ resource }: { resource: Resource }) {
             ? raw === ""
               ? null
               : Number(raw)
-            : raw === "" && ["property_id", "lead_id"].includes(field.key)
+            : raw === "" && ["property_id", "lead_id", "agent_id", "assigned_user_id"].includes(field.key)
               ? null
               : raw;
       if (field.type === "datetime-local" && raw) values[field.key] = new Date(String(raw)).toISOString();
@@ -314,7 +316,14 @@ export function BoWorkspace({ resource }: { resource: Resource }) {
                   ? data.properties.map((p) => ({ id: p.id, label: p.title }))
                   : field.key === "lead_id"
                     ? data.leads.map((p) => ({ id: p.id, label: p.name }))
-                    : null;
+                    : field.key === "agent_id"
+                      ? (data.teamMembers ?? []).map((p) => ({ id: p.id, label: p.name }))
+                      : field.key === "assigned_user_id"
+                        ? (data.staffProfiles ?? []).map((p) => ({
+                            id: p.id,
+                            label: p.display_name || p.id,
+                          }))
+                        : null;
               return (
                 <div
                   key={`${String(edit?.["id"])}-${field.key}`}
@@ -437,8 +446,11 @@ export function BoWorkspace({ resource }: { resource: Resource }) {
             {resource === "imoveis" && edit && (
               <div className={tab === "gestao" ? "contents" : "hidden"}>
                 <BoPropertyExtras edit={edit} setEdit={setEdit} descriptionRef={descriptionRef} />
+                {typeof edit["id"] === "string" && <BoPriceHistory propertyId={edit["id"]} />}
               </div>
             )}
+
+            {resource === "contactos" && typeof edit?.["id"] === "string" && <BoLeadCrm leadId={edit["id"]} />}
 
             <Button className="sticky -bottom-6 sm:col-span-2" disabled={mutation.isPending}>
               <Save />

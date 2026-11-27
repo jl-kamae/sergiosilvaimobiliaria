@@ -38,6 +38,10 @@ export function BoLeadsFunnel({
             source: row.source ?? "outro",
             message: row.message ?? null,
             consent: row["consent"] === true,
+            assigned_user_id:
+              typeof row["assigned_user_id"] === "string" && row["assigned_user_id"]
+                ? row["assigned_user_id"]
+                : null,
           },
         },
       });

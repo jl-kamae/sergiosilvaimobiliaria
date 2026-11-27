@@ -6,10 +6,20 @@ export type StaffAlert = {
   kind: "avaliacao" | "alerta_comprador" | "contacto" | "visita";
 };
 
+const DEFAULT_STAFF_EMAIL = "sergiojcsilva@hotmail.com";
+
 export async function notifyStaff(alert: StaffAlert, toEmail?: string | null): Promise<{ emailed: boolean }> {
-  const to = toEmail || process.env["STAFF_NOTIFY_EMAIL"] || process.env["NOTIFY_EMAIL"];
+  const to =
+    toEmail ||
+    process.env["STAFF_NOTIFY_EMAIL"] ||
+    process.env["NOTIFY_EMAIL"] ||
+    DEFAULT_STAFF_EMAIL;
   const resendKey = process.env["RESEND_API_KEY"];
-  if (!to || !resendKey) return { emailed: false };
+  if (!to) return { emailed: false };
+  if (!resendKey) {
+    console.info(`[staff-notify] ${alert.kind} para ${to} (sem RESEND_API_KEY): ${alert.subject}`);
+    return { emailed: false };
+  }
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",

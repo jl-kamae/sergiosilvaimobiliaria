@@ -12,8 +12,13 @@ export const getBoData=createServerFn({method:'GET'}).middleware([requireSupabas
  case 'agenda':{const r=await context.supabase.from('visits').select('*,properties(title),leads(name)').order('scheduled_at');if(r.error)throw new Error('Não foi possível carregar visitas.');rows=r.data;break;}
  case 'conteudos':{const r=await context.supabase.from('content_pages').select('*').order('title');if(r.error)throw new Error('Não foi possível carregar conteúdos.');rows=r.data;break;}
  case 'definicoes':{const r=await context.supabase.from('site_settings').select('*').eq('id',1).single();if(r.error)throw new Error('Não foi possível carregar definições.');const social=r.data.socials as Record<string,unknown>;const content=r.data.public_content as Record<string,unknown>;rows=[{...r.data,...social,...content}];break;}}
- const [properties,leads]=await Promise.all([context.supabase.from('properties').select('id,title'),context.supabase.from('leads').select('id,name')]);
- return {rowsJson:JSON.stringify(rows),properties:properties.data??[],leads:leads.data??[]};
+ const [properties,leads,teamMembers,staffProfiles]=await Promise.all([
+  context.supabase.from('properties').select('id,title'),
+  context.supabase.from('leads').select('id,name'),
+  context.supabase.from('team_members').select('id,name').order('sort_order'),
+  context.supabase.from('profiles').select('id,display_name').order('display_name'),
+ ]);
+ return {rowsJson:JSON.stringify(rows),properties:properties.data??[],leads:leads.data??[],teamMembers:teamMembers.data??[],staffProfiles:staffProfiles.data??[]};
 });
 export const saveBoRecord=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({resource:z.enum(resources),id:z.union([z.string().uuid(),z.literal('1')]).optional(),values:z.record(z.string(),z.unknown())})).handler(async({context,data})=>{
  const {data:staff}=await context.supabase.rpc('is_staff');if(!staff)throw new Error('Acesso reservado.');let id=data.id??'';
@@ -51,11 +56,23 @@ export const saveBoRecord=createServerFn({method:'POST'}).middleware([requireSup
    tour_url:typeof mediaIncoming?.['tour_url']==='string'?String(mediaIncoming['tour_url']):prevMedia.tour_url,
   });
   const coords=await approxCoords([value.zone,value.council,value.district].filter(Boolean).join(', '));const geo=coords?{approx_latitude:coords.lat,approx_longitude:coords.lng}:{};
-  const payload={...value,...geo,...(features?{features}:{})};let r;
-  if(data.id)r=await context.supabase.from('properties').update(payload).eq('id',data.id).select('id').single();
+  let payload:Record<string,unknown>={...value,...geo,...(features?{features}:{}),agent_id:value.agent_id||null};let r;
+  if(data.id){
+   const existing=await context.supabase.from('properties').select('price,previous_price').eq('id',data.id).maybeSingle();
+   const oldPrice=existing.data?Number(existing.data.price):null;
+   if(oldPrice!=null&&oldPrice!==value.price){
+    payload={...payload,previous_price:oldPrice};
+    await context.supabase.from('property_price_history').insert({property_id:data.id,price:value.price,previous_price:oldPrice,changed_by:context.userId});
+   }
+   r=await context.supabase.from('properties').update(payload).eq('id',data.id).select('id').single();
+  }
   else{const {data:refs}=await context.supabase.from('properties').select('reference');const reference=nextReference((refs??[]).map(x=>x.reference));r=await context.supabase.from('properties').insert({...payload,reference,slug:`${slugify(value.title)}-${reference.toLowerCase()}`,owner_user_id:context.userId}).select('id').single();}
   if(r.error)throw new Error('Não foi possível guardar o imóvel. Tente novamente.');id=r.data.id;break;}
- case 'contactos':{const value=leadSchema.parse(data.values);const query=data.id?context.supabase.from('leads').update(value).eq('id',data.id):context.supabase.from('leads').insert({...value,assigned_user_id:context.userId});const r=await query.select('id').single();if(r.error)throw new Error('Não foi possível guardar o contacto.');id=r.data.id;break;}
+ case 'contactos':{
+  const value=leadSchema.parse(data.values);
+  const assigned=value.assigned_user_id||(data.id?null:context.userId);
+  const query=data.id?context.supabase.from('leads').update({...value,assigned_user_id:value.assigned_user_id||null}).eq('id',data.id):context.supabase.from('leads').insert({...value,assigned_user_id:assigned});
+  const r=await query.select('id').single();if(r.error)throw new Error('Não foi possível guardar o contacto.');id=r.data.id;break;}
  case 'agenda':{const value=visitSchema.parse(data.values);const query=data.id?context.supabase.from('visits').update(value).eq('id',data.id):context.supabase.from('visits').insert(value);const r=await query.select('id').single();if(r.error)throw new Error('Não foi possível guardar a visita.');id=r.data.id;break;}
  case 'conteudos':{const value=pageSchema.parse(data.values);let r;if(data.id)r=await context.supabase.from('content_pages').update(value).eq('id',data.id).select('id').single();else{const base=slugify(value.title);const {data:taken}=await context.supabase.from('content_pages').select('slug').like('slug',`${base}%`);const used=new Set((taken??[]).map(x=>x.slug));let slug=base;for(let i=2;used.has(slug);i++)slug=`${base}-${i}`;r=await context.supabase.from('content_pages').insert({...value,slug}).select('id').single();}if(r.error)throw new Error('Não foi possível guardar o conteúdo.');id=r.data.id;break;}
  case 'definicoes':{const {data:admin}=await context.supabase.rpc('is_admin');if(!admin)throw new Error('Só o administrador pode alterar as definições.');const {columns,socials,content}=splitSettings(settingsSchema.parse(data.values));const {data:cur}=await context.supabase.from('site_settings').select('public_content').eq('id',1).single();const prev=(cur?.public_content??{}) as Record<string,unknown>;for(const k of ['hero_image','about_image'])if(typeof prev[k]==='string')content[k]=String(prev[k]);const r=await context.supabase.from('site_settings').update({...(columns as {company_name:string;email:string}),socials,public_content:content}).eq('id',1);if(r.error)throw new Error('Não foi possível guardar definições.');id='1';break;}}

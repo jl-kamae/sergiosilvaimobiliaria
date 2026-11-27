@@ -13,6 +13,8 @@ import {
   LogOut,
   ExternalLink,
   Activity,
+  MessageSquareQuote,
+  ChartColumn,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { staffIdentityOptions } from "@/lib/auth";
@@ -42,6 +44,8 @@ const nav = [
   { to: "/backoffice/imoveis", label: "Imóveis", icon: Building2 },
   { to: "/backoffice/contactos", label: "Contactos", icon: Users },
   { to: "/backoffice/agenda", label: "Agenda", icon: CalendarDays },
+  { to: "/backoffice/testemunhos", label: "Testemunhos", icon: MessageSquareQuote },
+  { to: "/backoffice/relatorios", label: "Relatórios", icon: ChartColumn },
   { to: "/backoffice/conteudos", label: "Conteúdos", icon: FileText },
   { to: "/backoffice/atividade", label: "Atividade", icon: Activity },
   { to: "/backoffice/equipa", label: "Equipa", icon: Users },

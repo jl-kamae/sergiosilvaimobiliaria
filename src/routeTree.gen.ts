@@ -32,7 +32,10 @@ import { Route as AuthenticatedBackofficeConteudosRouteImport } from './routes/_
 import { Route as AuthenticatedBackofficeDefinicoesRouteImport } from './routes/_authenticated/backoffice/definicoes'
 import { Route as AuthenticatedBackofficeEquipaRouteImport } from './routes/_authenticated/backoffice/equipa'
 import { Route as AuthenticatedBackofficeImoveisRouteImport } from './routes/_authenticated/backoffice/imoveis'
+import { Route as AuthenticatedBackofficeRelatoriosRouteImport } from './routes/_authenticated/backoffice/relatorios'
+import { Route as AuthenticatedBackofficeTestemunhosRouteImport } from './routes/_authenticated/backoffice/testemunhos'
 import { Route as ApiPublicPhotosIdRouteImport } from './routes/api/public/photos/$id'
+import { Route as ApiPublicPortalsXmlRouteImport } from './routes/api/public/portals.xml'
 import { Route as ApiPublicSiteImageSlotRouteImport } from './routes/api/public/site-image/$slot'
 import { Route as ApiStaffDocumentsIdRouteImport } from './routes/api/staff/documents/$id'
 
@@ -159,9 +162,26 @@ const AuthenticatedBackofficeImoveisRoute =
     path: '/imoveis',
     getParentRoute: () => AuthenticatedBackofficeRouteRoute,
   } as any)
+const AuthenticatedBackofficeRelatoriosRoute =
+  AuthenticatedBackofficeRelatoriosRouteImport.update({
+    id: '/relatorios',
+    path: '/relatorios',
+    getParentRoute: () => AuthenticatedBackofficeRouteRoute,
+  } as any)
+const AuthenticatedBackofficeTestemunhosRoute =
+  AuthenticatedBackofficeTestemunhosRouteImport.update({
+    id: '/testemunhos',
+    path: '/testemunhos',
+    getParentRoute: () => AuthenticatedBackofficeRouteRoute,
+  } as any)
 const ApiPublicPhotosIdRoute = ApiPublicPhotosIdRouteImport.update({
   id: '/api/public/photos/$id',
   path: '/api/public/photos/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPortalsXmlRoute = ApiPublicPortalsXmlRouteImport.update({
+  id: '/api/public/portals/xml',
+  path: '/api/public/portals/xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicSiteImageSlotRoute = ApiPublicSiteImageSlotRouteImport.update({
@@ -197,8 +217,11 @@ export interface FileRoutesByFullPath {
   '/backoffice/definicoes': typeof AuthenticatedBackofficeDefinicoesRoute
   '/backoffice/equipa': typeof AuthenticatedBackofficeEquipaRoute
   '/backoffice/imoveis': typeof AuthenticatedBackofficeImoveisRoute
+  '/backoffice/relatorios': typeof AuthenticatedBackofficeRelatoriosRoute
+  '/backoffice/testemunhos': typeof AuthenticatedBackofficeTestemunhosRoute
   '/backoffice/': typeof AuthenticatedBackofficeIndexRoute
   '/api/public/photos/$id': typeof ApiPublicPhotosIdRoute
+  '/api/public/portals/xml': typeof ApiPublicPortalsXmlRoute
   '/api/public/site-image/$slot': typeof ApiPublicSiteImageSlotRoute
   '/api/staff/documents/$id': typeof ApiStaffDocumentsIdRoute
 }
@@ -223,8 +246,11 @@ export interface FileRoutesByTo {
   '/backoffice/definicoes': typeof AuthenticatedBackofficeDefinicoesRoute
   '/backoffice/equipa': typeof AuthenticatedBackofficeEquipaRoute
   '/backoffice/imoveis': typeof AuthenticatedBackofficeImoveisRoute
+  '/backoffice/relatorios': typeof AuthenticatedBackofficeRelatoriosRoute
+  '/backoffice/testemunhos': typeof AuthenticatedBackofficeTestemunhosRoute
   '/backoffice': typeof AuthenticatedBackofficeIndexRoute
   '/api/public/photos/$id': typeof ApiPublicPhotosIdRoute
+  '/api/public/portals/xml': typeof ApiPublicPortalsXmlRoute
   '/api/public/site-image/$slot': typeof ApiPublicSiteImageSlotRoute
   '/api/staff/documents/$id': typeof ApiStaffDocumentsIdRoute
 }
@@ -252,8 +278,11 @@ export interface FileRoutesById {
   '/_authenticated/backoffice/definicoes': typeof AuthenticatedBackofficeDefinicoesRoute
   '/_authenticated/backoffice/equipa': typeof AuthenticatedBackofficeEquipaRoute
   '/_authenticated/backoffice/imoveis': typeof AuthenticatedBackofficeImoveisRoute
+  '/_authenticated/backoffice/relatorios': typeof AuthenticatedBackofficeRelatoriosRoute
+  '/_authenticated/backoffice/testemunhos': typeof AuthenticatedBackofficeTestemunhosRoute
   '/_authenticated/backoffice/': typeof AuthenticatedBackofficeIndexRoute
   '/api/public/photos/$id': typeof ApiPublicPhotosIdRoute
+  '/api/public/portals/xml': typeof ApiPublicPortalsXmlRoute
   '/api/public/site-image/$slot': typeof ApiPublicSiteImageSlotRoute
   '/api/staff/documents/$id': typeof ApiStaffDocumentsIdRoute
 }
@@ -281,8 +310,11 @@ export interface FileRouteTypes {
     | '/backoffice/definicoes'
     | '/backoffice/equipa'
     | '/backoffice/imoveis'
+    | '/backoffice/relatorios'
+    | '/backoffice/testemunhos'
     | '/backoffice/'
     | '/api/public/photos/$id'
+    | '/api/public/portals/xml'
     | '/api/public/site-image/$slot'
     | '/api/staff/documents/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -307,8 +339,11 @@ export interface FileRouteTypes {
     | '/backoffice/definicoes'
     | '/backoffice/equipa'
     | '/backoffice/imoveis'
+    | '/backoffice/relatorios'
+    | '/backoffice/testemunhos'
     | '/backoffice'
     | '/api/public/photos/$id'
+    | '/api/public/portals/xml'
     | '/api/public/site-image/$slot'
     | '/api/staff/documents/$id'
   id:
@@ -335,8 +370,11 @@ export interface FileRouteTypes {
     | '/_authenticated/backoffice/definicoes'
     | '/_authenticated/backoffice/equipa'
     | '/_authenticated/backoffice/imoveis'
+    | '/_authenticated/backoffice/relatorios'
+    | '/_authenticated/backoffice/testemunhos'
     | '/_authenticated/backoffice/'
     | '/api/public/photos/$id'
+    | '/api/public/portals/xml'
     | '/api/public/site-image/$slot'
     | '/api/staff/documents/$id'
   fileRoutesById: FileRoutesById
@@ -357,6 +395,7 @@ export interface RootRouteChildren {
   ImoveisSlugRoute: typeof ImoveisSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
   ApiPublicPhotosIdRoute: typeof ApiPublicPhotosIdRoute
+  ApiPublicPortalsXmlRoute: typeof ApiPublicPortalsXmlRoute
   ApiPublicSiteImageSlotRoute: typeof ApiPublicSiteImageSlotRoute
   ApiStaffDocumentsIdRoute: typeof ApiStaffDocumentsIdRoute
 }
@@ -524,11 +563,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBackofficeImoveisRouteImport
       parentRoute: typeof AuthenticatedBackofficeRouteRoute
     }
+    '/_authenticated/backoffice/relatorios': {
+      id: '/_authenticated/backoffice/relatorios'
+      path: '/relatorios'
+      fullPath: '/backoffice/relatorios'
+      preLoaderRoute: typeof AuthenticatedBackofficeRelatoriosRouteImport
+      parentRoute: typeof AuthenticatedBackofficeRouteRoute
+    }
+    '/_authenticated/backoffice/testemunhos': {
+      id: '/_authenticated/backoffice/testemunhos'
+      path: '/testemunhos'
+      fullPath: '/backoffice/testemunhos'
+      preLoaderRoute: typeof AuthenticatedBackofficeTestemunhosRouteImport
+      parentRoute: typeof AuthenticatedBackofficeRouteRoute
+    }
     '/api/public/photos/$id': {
       id: '/api/public/photos/$id'
       path: '/api/public/photos/$id'
       fullPath: '/api/public/photos/$id'
       preLoaderRoute: typeof ApiPublicPhotosIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/portals/xml': {
+      id: '/api/public/portals/xml'
+      path: '/api/public/portals/xml'
+      fullPath: '/api/public/portals/xml'
+      preLoaderRoute: typeof ApiPublicPortalsXmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/site-image/$slot': {
@@ -556,6 +616,8 @@ interface AuthenticatedBackofficeRouteRouteChildren {
   AuthenticatedBackofficeDefinicoesRoute: typeof AuthenticatedBackofficeDefinicoesRoute
   AuthenticatedBackofficeEquipaRoute: typeof AuthenticatedBackofficeEquipaRoute
   AuthenticatedBackofficeImoveisRoute: typeof AuthenticatedBackofficeImoveisRoute
+  AuthenticatedBackofficeRelatoriosRoute: typeof AuthenticatedBackofficeRelatoriosRoute
+  AuthenticatedBackofficeTestemunhosRoute: typeof AuthenticatedBackofficeTestemunhosRoute
   AuthenticatedBackofficeIndexRoute: typeof AuthenticatedBackofficeIndexRoute
 }
 
@@ -572,6 +634,10 @@ const AuthenticatedBackofficeRouteRouteChildren: AuthenticatedBackofficeRouteRou
       AuthenticatedBackofficeDefinicoesRoute,
     AuthenticatedBackofficeEquipaRoute: AuthenticatedBackofficeEquipaRoute,
     AuthenticatedBackofficeImoveisRoute: AuthenticatedBackofficeImoveisRoute,
+    AuthenticatedBackofficeRelatoriosRoute:
+      AuthenticatedBackofficeRelatoriosRoute,
+    AuthenticatedBackofficeTestemunhosRoute:
+      AuthenticatedBackofficeTestemunhosRoute,
     AuthenticatedBackofficeIndexRoute: AuthenticatedBackofficeIndexRoute,
   }
 
@@ -608,6 +674,7 @@ const rootRouteChildren: RootRouteChildren = {
   ImoveisSlugRoute: ImoveisSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
   ApiPublicPhotosIdRoute: ApiPublicPhotosIdRoute,
+  ApiPublicPortalsXmlRoute: ApiPublicPortalsXmlRoute,
   ApiPublicSiteImageSlotRoute: ApiPublicSiteImageSlotRoute,
   ApiStaffDocumentsIdRoute: ApiStaffDocumentsIdRoute,
 }
