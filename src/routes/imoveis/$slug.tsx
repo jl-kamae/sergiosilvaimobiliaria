@@ -80,6 +80,7 @@ function PropertyPage() {
   const sharePath = `/imoveis/${p.slug}`;
 
   function downloadPdf() {
+    if (!p) return;
     try {
       openPropertyBrochure(
         {

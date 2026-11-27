@@ -24,9 +24,9 @@ const pillars = [
 ] as const;
 
 type WhySellWithUsProps = {
-  kicker?: string;
-  title?: string;
-  text?: string;
+  kicker?: string | undefined;
+  title?: string | undefined;
+  text?: string | undefined;
 };
 
 export function WhySellWithUs({
