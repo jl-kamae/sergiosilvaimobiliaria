@@ -242,20 +242,6 @@ export function BoWorkspace({ resource }: { resource: Resource }) {
         </div>
       )}
 
-      {data.audit.length > 0 && (
-        <section className="mt-12 border-t border-border pt-7">
-          <h2 className="text-2xl">Atividade recente</h2>
-          <div className="mt-4 space-y-3">
-            {data.audit.slice(0, 8).map((event) => (
-              <div key={event.id} className="flex justify-between gap-3 text-xs text-muted-foreground">
-                <span>{event.action}</span>
-                <span>{new Date(event.created_at).toLocaleString("pt-PT")}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
       <Dialog
         open={edit !== null}
         onOpenChange={(open) => {

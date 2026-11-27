@@ -12,8 +12,8 @@ export const getBoData=createServerFn({method:'GET'}).middleware([requireSupabas
  case 'agenda':{const r=await context.supabase.from('visits').select('*,properties(title),leads(name)').order('scheduled_at');if(r.error)throw new Error('Não foi possível carregar visitas.');rows=r.data;break;}
  case 'conteudos':{const r=await context.supabase.from('content_pages').select('*').order('title');if(r.error)throw new Error('Não foi possível carregar conteúdos.');rows=r.data;break;}
  case 'definicoes':{const r=await context.supabase.from('site_settings').select('*').eq('id',1).single();if(r.error)throw new Error('Não foi possível carregar definições.');const social=r.data.socials as Record<string,unknown>;const content=r.data.public_content as Record<string,unknown>;rows=[{...r.data,...social,...content}];break;}}
- const [properties,leads,audit]=await Promise.all([context.supabase.from('properties').select('id,title'),context.supabase.from('leads').select('id,name'),context.supabase.from('audit_log').select('id,action,entity,created_at').order('created_at',{ascending:false}).limit(20)]);
- return {rowsJson:JSON.stringify(rows),properties:properties.data??[],leads:leads.data??[],audit:audit.data??[]};
+ const [properties,leads]=await Promise.all([context.supabase.from('properties').select('id,title'),context.supabase.from('leads').select('id,name')]);
+ return {rowsJson:JSON.stringify(rows),properties:properties.data??[],leads:leads.data??[]};
 });
 export const saveBoRecord=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({resource:z.enum(resources),id:z.union([z.string().uuid(),z.literal('1')]).optional(),values:z.record(z.string(),z.unknown())})).handler(async({context,data})=>{
  const {data:staff}=await context.supabase.rpc('is_staff');if(!staff)throw new Error('Acesso reservado.');let id=data.id??'';

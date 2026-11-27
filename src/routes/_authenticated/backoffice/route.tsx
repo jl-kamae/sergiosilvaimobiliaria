@@ -1,14 +1,137 @@
-import {createFileRoute,Link,Outlet,useNavigate,useRouterState} from '@tanstack/react-router';
-import {useSuspenseQuery,useQueryClient} from '@tanstack/react-query';
-import {useState} from 'react';
-import {LayoutDashboard,Building2,Users,CalendarDays,FileText,Settings,PanelLeftClose,PanelLeftOpen,LogOut,ExternalLink} from 'lucide-react';
-import {supabase} from '@/integrations/supabase/client';
-import {staffIdentityOptions} from '@/lib/auth';
-import {BrandLockup} from '@/components/brand/brand-mark';
-import {Button} from '@/components/ui/button';
-export const Route=createFileRoute('/_authenticated/backoffice')({head:()=>({meta:[{title:'Área da equipa — Sérgio Silva Imobiliária'},{name:'description',content:'Gestão reservada da imobiliária.'},{property:'og:title',content:'Área da equipa — Sérgio Silva Imobiliária'},{property:'og:description',content:'Gestão reservada da imobiliária.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'},{name:'robots',content:'noindex'}]}),loader:async({context})=>{await context.queryClient.ensureQueryData(staffIdentityOptions());},component:Shell});
-const nav=[{to:'/backoffice',label:'Visão geral',icon:LayoutDashboard},{to:'/backoffice/imoveis',label:'Imóveis',icon:Building2},{to:'/backoffice/contactos',label:'Contactos',icon:Users},{to:'/backoffice/agenda',label:'Agenda',icon:CalendarDays},{to:'/backoffice/conteudos',label:'Conteúdos',icon:FileText},{to:'/backoffice/equipa',label:'Equipa',icon:Users},{to:'/backoffice/definicoes',label:'Definições',icon:Settings}] as const;
-function Shell(){const {data:me}=useSuspenseQuery(staffIdentityOptions());const cache=useQueryClient();const navigate=useNavigate();const pathname=useRouterState({select:s=>s.location.pathname});const [collapsed,setCollapsed]=useState(false);async function signout(){await cache.cancelQueries();cache.clear();await supabase.auth.signOut();await navigate({to:'/auth',replace:true});}
- if(!me.roles.length)return <main className="mx-auto max-w-xl px-6 py-20"><h1 className="text-3xl">Acesso reservado</h1><p className="mt-4 text-muted-foreground">Esta conta não faz parte da equipa autorizada.</p><Button className="mt-6" onClick={signout}>Sair</Button></main>;
- return <div className="flex min-h-screen bg-background"><aside className={`${collapsed?'w-16':'w-56'} sticky top-0 flex h-screen shrink-0 flex-col border-r border-border bg-secondary transition-all max-md:w-16`}><div className="h-20 border-b border-border px-4 py-5"><div className={collapsed?'hidden':'max-md:hidden'}><BrandLockup className="flex items-center gap-2"/></div></div><nav className="flex-1 space-y-2 p-3" aria-label="Gestão">{nav.map(({to,label,icon:Icon})=><Button key={to} variant="ghost" asChild className={`w-full justify-start px-3 ${pathname===to||pathname===`${to}/`?'bg-card shadow-soft':''}`}><Link to={to} title={label}><Icon/>{!collapsed&&<span className="max-md:hidden">{label}</span>}</Link></Button>)}</nav><div className="border-t border-border p-3"><Button variant="ghost" className="w-full justify-start px-3" onClick={signout} title="Sair"><LogOut/>{!collapsed&&<span className="max-md:hidden">Sair</span>}</Button></div></aside><div className="min-w-0 flex-1"><header className="sticky top-0 z-20 flex h-20 items-center justify-between gap-3 border-b border-border bg-background/95 px-5 backdrop-blur"><div className="flex items-center gap-3"><Button size="icon" variant="ghost" onClick={()=>setCollapsed(!collapsed)} aria-label="Alternar menu">{collapsed?<PanelLeftOpen/>:<PanelLeftClose/>}</Button><span className="text-sm text-muted-foreground">{nav.find(n=>n.to===pathname)?.label??'Visão geral'}</span></div><div className="flex items-center gap-4"><span className="hidden text-sm sm:block">{me.profile?.display_name??'Equipa'}</span><Button variant="outline" asChild><Link to="/" target="_blank">Ver site<ExternalLink/></Link></Button></div></header><main className="mx-auto max-w-7xl px-5 py-9 sm:px-8"><Outlet/></main></div></div>;
+import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import {
+  LayoutDashboard,
+  Building2,
+  Users,
+  CalendarDays,
+  FileText,
+  Settings,
+  PanelLeftClose,
+  PanelLeftOpen,
+  LogOut,
+  ExternalLink,
+  Activity,
+} from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { staffIdentityOptions } from "@/lib/auth";
+import { BrandLockup } from "@/components/brand/brand-mark";
+import { Button } from "@/components/ui/button";
+
+export const Route = createFileRoute("/_authenticated/backoffice")({
+  head: () => ({
+    meta: [
+      { title: "Área da equipa — Sérgio Silva Imobiliária" },
+      { name: "description", content: "Gestão reservada da imobiliária." },
+      { property: "og:title", content: "Área da equipa — Sérgio Silva Imobiliária" },
+      { property: "og:description", content: "Gestão reservada da imobiliária." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  loader: async ({ context }) => {
+    await context.queryClient.ensureQueryData(staffIdentityOptions());
+  },
+  component: Shell,
+});
+
+const nav = [
+  { to: "/backoffice", label: "Visão geral", icon: LayoutDashboard },
+  { to: "/backoffice/imoveis", label: "Imóveis", icon: Building2 },
+  { to: "/backoffice/contactos", label: "Contactos", icon: Users },
+  { to: "/backoffice/agenda", label: "Agenda", icon: CalendarDays },
+  { to: "/backoffice/conteudos", label: "Conteúdos", icon: FileText },
+  { to: "/backoffice/atividade", label: "Atividade", icon: Activity },
+  { to: "/backoffice/equipa", label: "Equipa", icon: Users },
+  { to: "/backoffice/definicoes", label: "Definições", icon: Settings },
+] as const;
+
+function Shell() {
+  const { data: me } = useSuspenseQuery(staffIdentityOptions());
+  const cache = useQueryClient();
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [collapsed, setCollapsed] = useState(false);
+
+  async function signout() {
+    await cache.cancelQueries();
+    cache.clear();
+    await supabase.auth.signOut();
+    await navigate({ to: "/auth", replace: true });
+  }
+
+  if (!me.roles.length) {
+    return (
+      <main className="mx-auto max-w-xl px-6 py-20">
+        <h1 className="text-3xl">Acesso reservado</h1>
+        <p className="mt-4 text-muted-foreground">Esta conta não faz parte da equipa autorizada.</p>
+        <Button className="mt-6" onClick={signout}>
+          Sair
+        </Button>
+      </main>
+    );
+  }
+
+  const current = nav.find((n) => n.to === pathname || (n.to !== "/backoffice" && pathname.startsWith(n.to)));
+
+  return (
+    <div className="flex min-h-screen bg-background">
+      <aside
+        className={`${collapsed ? "w-16" : "w-56"} sticky top-0 flex h-screen shrink-0 flex-col border-r border-border bg-secondary transition-all max-md:w-16`}
+      >
+        <div className="h-20 border-b border-border px-4 py-5">
+          <div className={collapsed ? "hidden" : "max-md:hidden"}>
+            <BrandLockup className="flex items-center gap-2" />
+          </div>
+        </div>
+        <nav className="flex-1 space-y-2 p-3" aria-label="Gestão">
+          {nav.map(({ to, label, icon: Icon }) => (
+            <Button
+              key={to}
+              variant="ghost"
+              asChild
+              className={`w-full justify-start px-3 ${
+                pathname === to || pathname === `${to}/` ? "bg-card shadow-soft" : ""
+              }`}
+            >
+              <Link to={to} title={label}>
+                <Icon />
+                {!collapsed && <span className="max-md:hidden">{label}</span>}
+              </Link>
+            </Button>
+          ))}
+        </nav>
+        <div className="border-t border-border p-3">
+          <Button variant="ghost" className="w-full justify-start px-3" onClick={signout} title="Sair">
+            <LogOut />
+            {!collapsed && <span className="max-md:hidden">Sair</span>}
+          </Button>
+        </div>
+      </aside>
+      <div className="min-w-0 flex-1">
+        <header className="sticky top-0 z-20 flex h-20 items-center justify-between gap-3 border-b border-border bg-background/95 px-5 backdrop-blur">
+          <div className="flex items-center gap-3">
+            <Button size="icon" variant="ghost" onClick={() => setCollapsed(!collapsed)} aria-label="Alternar menu">
+              {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+            </Button>
+            <span className="text-sm text-muted-foreground">{current?.label ?? "Visão geral"}</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <span className="hidden text-sm sm:block">{me.profile?.display_name ?? "Equipa"}</span>
+            <Button variant="outline" asChild>
+              <Link to="/" target="_blank">
+                Ver site
+                <ExternalLink />
+              </Link>
+            </Button>
+          </div>
+        </header>
+        <main className="mx-auto max-w-7xl px-5 py-9 sm:px-8">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
 }

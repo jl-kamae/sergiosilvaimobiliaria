@@ -19,6 +19,7 @@ import { Route as ConteudosSlugRouteImport } from './routes/conteudos/$slug'
 import { Route as ImoveisSlugRouteImport } from './routes/imoveis/$slug'
 import { Route as AuthenticatedBackofficeIndexRouteImport } from './routes/_authenticated/backoffice/index'
 import { Route as AuthenticatedBackofficeAgendaRouteImport } from './routes/_authenticated/backoffice/agenda'
+import { Route as AuthenticatedBackofficeAtividadeRouteImport } from './routes/_authenticated/backoffice/atividade'
 import { Route as AuthenticatedBackofficeContactosRouteImport } from './routes/_authenticated/backoffice/contactos'
 import { Route as AuthenticatedBackofficeConteudosRouteImport } from './routes/_authenticated/backoffice/conteudos'
 import { Route as AuthenticatedBackofficeDefinicoesRouteImport } from './routes/_authenticated/backoffice/definicoes'
@@ -80,6 +81,12 @@ const AuthenticatedBackofficeAgendaRoute =
     path: '/agenda',
     getParentRoute: () => AuthenticatedBackofficeRouteRoute,
   } as any)
+const AuthenticatedBackofficeAtividadeRoute =
+  AuthenticatedBackofficeAtividadeRouteImport.update({
+    id: '/atividade',
+    path: '/atividade',
+    getParentRoute: () => AuthenticatedBackofficeRouteRoute,
+  } as any)
 const AuthenticatedBackofficeContactosRoute =
   AuthenticatedBackofficeContactosRouteImport.update({
     id: '/contactos',
@@ -135,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/conteudos/$slug': typeof ConteudosSlugRoute
   '/imoveis/$slug': typeof ImoveisSlugRoute
   '/backoffice/agenda': typeof AuthenticatedBackofficeAgendaRoute
+  '/backoffice/atividade': typeof AuthenticatedBackofficeAtividadeRoute
   '/backoffice/contactos': typeof AuthenticatedBackofficeContactosRoute
   '/backoffice/conteudos': typeof AuthenticatedBackofficeConteudosRoute
   '/backoffice/definicoes': typeof AuthenticatedBackofficeDefinicoesRoute
@@ -153,6 +161,7 @@ export interface FileRoutesByTo {
   '/conteudos/$slug': typeof ConteudosSlugRoute
   '/imoveis/$slug': typeof ImoveisSlugRoute
   '/backoffice/agenda': typeof AuthenticatedBackofficeAgendaRoute
+  '/backoffice/atividade': typeof AuthenticatedBackofficeAtividadeRoute
   '/backoffice/contactos': typeof AuthenticatedBackofficeContactosRoute
   '/backoffice/conteudos': typeof AuthenticatedBackofficeConteudosRoute
   '/backoffice/definicoes': typeof AuthenticatedBackofficeDefinicoesRoute
@@ -174,6 +183,7 @@ export interface FileRoutesById {
   '/conteudos/$slug': typeof ConteudosSlugRoute
   '/imoveis/$slug': typeof ImoveisSlugRoute
   '/_authenticated/backoffice/agenda': typeof AuthenticatedBackofficeAgendaRoute
+  '/_authenticated/backoffice/atividade': typeof AuthenticatedBackofficeAtividadeRoute
   '/_authenticated/backoffice/contactos': typeof AuthenticatedBackofficeContactosRoute
   '/_authenticated/backoffice/conteudos': typeof AuthenticatedBackofficeConteudosRoute
   '/_authenticated/backoffice/definicoes': typeof AuthenticatedBackofficeDefinicoesRoute
@@ -195,6 +205,7 @@ export interface FileRouteTypes {
     | '/conteudos/$slug'
     | '/imoveis/$slug'
     | '/backoffice/agenda'
+    | '/backoffice/atividade'
     | '/backoffice/contactos'
     | '/backoffice/conteudos'
     | '/backoffice/definicoes'
@@ -213,6 +224,7 @@ export interface FileRouteTypes {
     | '/conteudos/$slug'
     | '/imoveis/$slug'
     | '/backoffice/agenda'
+    | '/backoffice/atividade'
     | '/backoffice/contactos'
     | '/backoffice/conteudos'
     | '/backoffice/definicoes'
@@ -233,6 +245,7 @@ export interface FileRouteTypes {
     | '/conteudos/$slug'
     | '/imoveis/$slug'
     | '/_authenticated/backoffice/agenda'
+    | '/_authenticated/backoffice/atividade'
     | '/_authenticated/backoffice/contactos'
     | '/_authenticated/backoffice/conteudos'
     | '/_authenticated/backoffice/definicoes'
@@ -329,6 +342,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBackofficeAgendaRouteImport
       parentRoute: typeof AuthenticatedBackofficeRouteRoute
     }
+    '/_authenticated/backoffice/atividade': {
+      id: '/_authenticated/backoffice/atividade'
+      path: '/atividade'
+      fullPath: '/backoffice/atividade'
+      preLoaderRoute: typeof AuthenticatedBackofficeAtividadeRouteImport
+      parentRoute: typeof AuthenticatedBackofficeRouteRoute
+    }
     '/_authenticated/backoffice/contactos': {
       id: '/_authenticated/backoffice/contactos'
       path: '/contactos'
@@ -390,6 +410,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedBackofficeRouteRouteChildren {
   AuthenticatedBackofficeAgendaRoute: typeof AuthenticatedBackofficeAgendaRoute
+  AuthenticatedBackofficeAtividadeRoute: typeof AuthenticatedBackofficeAtividadeRoute
   AuthenticatedBackofficeContactosRoute: typeof AuthenticatedBackofficeContactosRoute
   AuthenticatedBackofficeConteudosRoute: typeof AuthenticatedBackofficeConteudosRoute
   AuthenticatedBackofficeDefinicoesRoute: typeof AuthenticatedBackofficeDefinicoesRoute
@@ -401,6 +422,8 @@ interface AuthenticatedBackofficeRouteRouteChildren {
 const AuthenticatedBackofficeRouteRouteChildren: AuthenticatedBackofficeRouteRouteChildren =
   {
     AuthenticatedBackofficeAgendaRoute: AuthenticatedBackofficeAgendaRoute,
+    AuthenticatedBackofficeAtividadeRoute:
+      AuthenticatedBackofficeAtividadeRoute,
     AuthenticatedBackofficeContactosRoute:
       AuthenticatedBackofficeContactosRoute,
     AuthenticatedBackofficeConteudosRoute:
