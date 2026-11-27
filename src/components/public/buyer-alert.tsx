@@ -9,8 +9,10 @@ import { submitBuyerAlert } from "@/lib/leads.functions";
 import { councils } from "@/lib/valuation";
 import { HoneypotField } from "@/components/public/honeypot-field";
 import { GdprConsent } from "@/components/public/gdpr-consent";
+import { useLocale } from "@/components/public/locale-provider";
 
 export function BuyerAlert() {
+  const { t } = useLocale();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -26,11 +28,11 @@ export function BuyerAlert() {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!consent) {
-      toast.error("Confirme o consentimento para tratamento dos dados.");
+      toast.error(t("visit.consentError"));
       return;
     }
     if (!email.trim() && !phone.trim()) {
-      toast.error("Indique um email ou telefone.");
+      toast.error(t("alert.contactRequired"));
       return;
     }
     startTransition(async () => {
@@ -49,9 +51,9 @@ export function BuyerAlert() {
           },
         });
         setDone(true);
-        toast.success("Alerta criado. Avisamos quando houver novidades.");
+        toast.success(t("alert.success"));
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Não foi possível guardar o alerta.");
+        toast.error(error instanceof Error ? error.message : t("alert.error"));
       }
     });
   }
@@ -60,11 +62,9 @@ export function BuyerAlert() {
     return (
       <section className="border-y border-border bg-paper px-5 py-14 sm:px-8 sm:py-16">
         <div className="public-enter mx-auto max-w-3xl text-center">
-          <p className="text-xs font-medium uppercase text-gold-deep">Alerta activo</p>
-          <h2 className="mt-4 text-3xl">Ficámos a saber o que procura.</h2>
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            Assim que entrar um imóvel alinhado com o seu pedido, a equipa entra em contacto.
-          </p>
+          <p className="text-xs font-medium uppercase text-gold-deep">{t("alert.active")}</p>
+          <h2 className="mt-4 text-3xl">{t("alert.doneTitle")}</h2>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{t("alert.doneText")}</p>
         </div>
       </section>
     );
@@ -76,29 +76,26 @@ export function BuyerAlert() {
         <div>
           <p className="flex items-center gap-2 text-xs font-medium uppercase text-gold-deep">
             <Bell className="size-3.5" />
-            Não encontrou o que procura?
+            {t("alert.title")}
           </p>
-          <h2 className="mt-4 text-3xl leading-tight sm:text-4xl">Diga-nos o que procura. Avisamos quando surgir.</h2>
-          <p className="mt-5 max-w-md text-sm leading-7 text-muted-foreground">
-            Deixe o perfil do imóvel ideal — tipologia, zona e orçamento. Com sede na Guarda e acompanhamento em todo o
-            país, contactamo-lo quando houver uma oportunidade correspondente.
-          </p>
+          <h2 className="mt-4 text-3xl leading-tight sm:text-4xl">{t("alert.heading")}</h2>
+          <p className="mt-5 max-w-md text-sm leading-7 text-muted-foreground">{t("alert.body")}</p>
         </div>
         <form onSubmit={submit} className="relative grid gap-4 sm:grid-cols-2">
           <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="buyer-name">Nome</Label>
+            <Label htmlFor="buyer-name">{t("alert.name")}</Label>
             <Input id="buyer-name" value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="buyer-email">Email</Label>
+            <Label htmlFor="buyer-email">{t("alert.email")}</Label>
             <Input id="buyer-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="buyer-phone">Telefone</Label>
+            <Label htmlFor="buyer-phone">{t("alert.phone")}</Label>
             <Input id="buyer-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="buyer-council">Zona / distrito</Label>
+            <Label htmlFor="buyer-council">{t("alert.zone")}</Label>
             <select
               id="buyer-council"
               className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-sm"
@@ -113,22 +110,22 @@ export function BuyerAlert() {
             </select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="buyer-typo">Tipologia</Label>
+            <Label htmlFor="buyer-typo">{t("alert.typology")}</Label>
             <select
               id="buyer-typo"
               className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-sm"
               value={typology}
               onChange={(e) => setTypology(e.target.value)}
             >
-              {["T0", "T1", "T2", "T3", "T4", "T5+", "Indiferente"].map((t) => (
-                <option key={t} value={t}>
-                  {t}
+              {["T0", "T1", "T2", "T3", "T4", "T5+", "Indiferente"].map((tip) => (
+                <option key={tip} value={tip}>
+                  {tip}
                 </option>
               ))}
             </select>
           </div>
           <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="buyer-budget">Orçamento máximo (€, opcional)</Label>
+            <Label htmlFor="buyer-budget">{t("alert.budget")}</Label>
             <Input
               id="buyer-budget"
               type="number"
@@ -139,13 +136,13 @@ export function BuyerAlert() {
             />
           </div>
           <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="buyer-details">O que procura</Label>
+            <Label htmlFor="buyer-details">{t("alert.details")}</Label>
             <Textarea
               id="buyer-details"
               rows={3}
               value={details}
               onChange={(e) => setDetails(e.target.value)}
-              placeholder="Ex.: moradia com jardim, perto de escolas, para investir…"
+              placeholder={t("alert.detailsPlaceholder")}
             />
           </div>
           <HoneypotField value={honeypot} onChange={setHoneypot} />
@@ -157,7 +154,7 @@ export function BuyerAlert() {
               className="bg-gold text-accent-foreground hover:bg-gold-soft"
               disabled={pending || !name.trim() || !consent}
             >
-              {pending ? "A guardar…" : "Criar alerta"}
+              {pending ? t("alert.saving") : t("alert.submit")}
               <ArrowRight />
             </Button>
           </div>

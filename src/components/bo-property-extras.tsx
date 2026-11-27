@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { addPropertyDocument } from "@/lib/bo.functions";
-import { generatePropertyDescription, generateSocialCopy } from "@/lib/ai-copy.functions";
+import { generatePropertyDescription, generateSocialCopy, translatePropertyToEnglish } from "@/lib/ai-copy.functions";
 import {
   documentKinds,
   extractOps,
@@ -18,6 +18,7 @@ import {
 } from "@/lib/property-ops";
 import { amenityFilters, featuresHaveAmenity, toggleAmenityFeature, type AmenityId } from "@/lib/property-amenities";
 import { extractMediaMeta, type PropertyMediaMeta } from "@/lib/property-media-meta";
+import { extractI18n, emptyI18n, type PropertyI18n } from "@/lib/property-i18n";
 import { socialPlatforms, type SocialPlatformId } from "@/lib/social-copy";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -33,6 +34,17 @@ export function BoPropertyExtras({ edit, setEdit, descriptionRef }: Props) {
   const ops = extractOps(edit["features"]);
   const [localOps, setLocalOps] = useState<PropertyOps>(ops);
   const [localMedia, setLocalMedia] = useState<PropertyMediaMeta>(() => extractMediaMeta(edit["features"]));
+  const [localI18n, setLocalI18n] = useState<PropertyI18n>(() => {
+    const fromEdit = edit["i18n"];
+    if (fromEdit && typeof fromEdit === "object") {
+      const row = fromEdit as Record<string, unknown>;
+      return {
+        title_en: typeof row["title_en"] === "string" ? row["title_en"] : "",
+        description_en: typeof row["description_en"] === "string" ? row["description_en"] : "",
+      };
+    }
+    return extractI18n(edit["features"]);
+  });
   const [docKind, setDocKind] = useState<DocumentKindId>("caderneta_predial");
   const [docFile, setDocFile] = useState<File | null>(null);
   const [socialPlatform, setSocialPlatform] = useState<SocialPlatformId>("facebook");
@@ -41,6 +53,7 @@ export function BoPropertyExtras({ edit, setEdit, descriptionRef }: Props) {
   const addDoc = useServerFn(addPropertyDocument);
   const genDesc = useServerFn(generatePropertyDescription);
   const genSocial = useServerFn(generateSocialCopy);
+  const genEn = useServerFn(translatePropertyToEnglish);
   const propertyId = typeof edit["id"] === "string" ? edit["id"] : null;
   const media = Array.isArray(edit["property_media"]) ? (edit["property_media"] as Media[]) : [];
   const documents = media.filter((m) => m.kind === "documento");
@@ -50,16 +63,27 @@ export function BoPropertyExtras({ edit, setEdit, descriptionRef }: Props) {
 
   function patchOps(next: PropertyOps) {
     setLocalOps(next);
-    setEdit({ ...edit, ops: next, features: edit["features"] });
+    setEdit({ ...edit, ops: next, i18n: localI18n, features: edit["features"] });
   }
 
   function patchMedia(next: PropertyMediaMeta) {
     setLocalMedia(next);
-    setEdit({ ...edit, media: next, features: edit["features"] });
+    setEdit({ ...edit, media: next, i18n: localI18n, features: edit["features"] });
+  }
+
+  function patchI18n(next: PropertyI18n) {
+    setLocalI18n(next);
+    setEdit({ ...edit, i18n: next, ops: localOps, media: localMedia, features: edit["features"] });
   }
 
   function toggleAmenity(id: AmenityId, enabled: boolean) {
-    setEdit({ ...edit, features: toggleAmenityFeature(featureList, id, enabled), ops: localOps, media: localMedia });
+    setEdit({
+      ...edit,
+      features: toggleAmenityFeature(featureList, id, enabled),
+      ops: localOps,
+      media: localMedia,
+      i18n: localI18n,
+    });
   }
 
   function addProposal() {
@@ -204,8 +228,66 @@ export function BoPropertyExtras({ edit, setEdit, descriptionRef }: Props) {
     });
   }
 
+  function translateToEnglish() {
+    const title =
+      (document.getElementById("title") as HTMLInputElement | null)?.value.trim() || String(edit["title"] ?? "").trim();
+    const description =
+      descriptionRef.current?.value.trim() ||
+      (typeof edit["description_pt"] === "string" ? edit["description_pt"] : "") ||
+      "";
+    if (!title) {
+      toast.error("Escreva primeiro o título do imóvel no separador «Informação».");
+      return;
+    }
+    startTransition(async () => {
+      try {
+        const result = await genEn({ data: { title, description } });
+        patchI18n({
+          title_en: result.title_en || emptyI18n().title_en,
+          description_en: result.description_en || emptyI18n().description_en,
+        });
+        toast.success(result.source === "ia" ? "Versão em inglês gerada pela IA." : "Versão em inglês gerada (modelo local).");
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Não foi possível traduzir.");
+      }
+    });
+  }
+
   return (
     <div className="sm:col-span-2 space-y-8 border-t border-border pt-6">
+      <section className="space-y-4">
+        <p className="text-xs uppercase text-gold-deep">Inglês (site público)</p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="text-lg">Título e descrição em inglês</h3>
+          <Button type="button" variant="outline" size="sm" disabled={pending} onClick={translateToEnglish}>
+            <Sparkles className="size-3.5" />
+            Gerar com IA a partir do português
+          </Button>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Se estiver vazio, o site em inglês mostra o texto em português. Guarde o imóvel para publicar.
+        </p>
+        <div className="space-y-2">
+          <Label htmlFor="title_en">Título (EN)</Label>
+          <Input
+            id="title_en"
+            value={localI18n.title_en}
+            onChange={(e) => patchI18n({ ...localI18n, title_en: e.target.value })}
+            placeholder="English title"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="description_en">Descrição (EN)</Label>
+          <Textarea
+            id="description_en"
+            rows={5}
+            value={localI18n.description_en}
+            onChange={(e) => patchI18n({ ...localI18n, description_en: e.target.value })}
+            placeholder="English description"
+          />
+        </div>
+      </section>
+
       <section className="space-y-4">
         <p className="text-xs uppercase text-gold-deep">Características e multimédia</p>
         <h3 className="text-lg">Filtros do site e visita virtual</h3>

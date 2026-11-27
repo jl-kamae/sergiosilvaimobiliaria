@@ -1,6 +1,6 @@
 /** Versão e histórico do produto (semver). Atualizar sempre que se fecha feat/fix/breaking. */
 
-export const APP_VERSION = "1.6.2";
+export const APP_VERSION = "1.7.0";
 
 export type ChangeKind = "major" | "minor" | "patch";
 export type ChangeItemType = "feat" | "fix" | "improve";
@@ -37,6 +37,19 @@ export const itemTypeLabels: Record<ChangeItemType, string> = {
 
 /** Releases mais recentes primeiro. */
 export const changelog: ChangelogRelease[] = [
+  {
+    version: "1.7.0",
+    date: "2026-11-27",
+    kind: "minor",
+    title: "Site público bilingue PT / EN",
+    summary: "Interface pública em português e inglês, com deteção do browser, seletor PT|EN e textos EN nos imóveis.",
+    items: [
+      { type: "feat", text: "Deteção automática da língua do browser e persistência da escolha (localStorage + cookie)." },
+      { type: "feat", text: "Seletor PT | EN no cabeçalho das páginas públicas." },
+      { type: "feat", text: "Dicionário de interface (menus, filtros, formulários, rodapé, RGPD, simulador)." },
+      { type: "feat", text: "Título e descrição em inglês nos imóveis (features) com geração IA no backoffice." },
+    ],
+  },
   {
     version: "1.6.2",
     date: "2026-11-27",

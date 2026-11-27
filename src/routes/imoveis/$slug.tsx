@@ -22,6 +22,9 @@ import { VisitRequestForm } from "@/components/public/visit-request-form";
 import { PhotoLightbox } from "@/components/public/photo-lightbox";
 import { FavoriteButton } from "@/components/public/favorite-button";
 import { SiteFooter } from "@/components/public/site-footer";
+import { LocaleSwitcher } from "@/components/public/locale-switcher";
+import { useLocale } from "@/components/public/locale-provider";
+import { localizedPropertyText } from "@/lib/property-i18n";
 import { openPropertyBrochure } from "@/lib/property-brochure";
 import { realEstateListingJsonLd } from "@/lib/seo-schema";
 import { tourEmbedUrl, videoEmbedUrl } from "@/lib/property-media-meta";
@@ -50,22 +53,35 @@ export const Route = createFileRoute("/imoveis/$slug")({
       ],
     };
   },
-  notFoundComponent: () => (
-    <main className="mx-auto max-w-5xl px-6 py-20">
-      <h1 className="text-3xl">Imóvel indisponível</h1>
-      <Button asChild variant="link">
-        <Link to="/">Voltar aos imóveis</Link>
-      </Button>
-    </main>
-  ),
+  notFoundComponent: PropertyUnavailable,
   component: PropertyPage,
 });
 
+function PropertyUnavailable() {
+  const { t } = useLocale();
+  return (
+    <main className="mx-auto max-w-5xl px-6 py-20">
+      <h1 className="text-3xl">{t("property.unavailable")}</h1>
+      <Button asChild variant="link">
+        <Link to="/">{t("property.back")}</Link>
+      </Button>
+    </main>
+  );
+}
+
 function PropertyPage() {
   const { property: p, settings } = Route.useLoaderData();
+  const { locale, t } = useLocale();
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
   if (!p) return null;
+
+  const text = localizedPropertyText(
+    locale,
+    { title: p.title, description: p.description_pt },
+    p.i18n,
+  );
+  const numberLocale = locale === "en" ? "en-GB" : "pt-PT";
 
   const fallback = [exterior.url, interior.url, living.url];
   const isDemo = (u: string) => u.includes("picsum.photos");
@@ -87,8 +103,8 @@ function PropertyPage() {
   const tour = tourEmbedUrl(p.mediaMeta?.tour_url ?? "");
   const listingLd = realEstateListingJsonLd({
     url: typeof window !== "undefined" ? window.location.href : sharePath,
-    title: p.title,
-    description: p.description_pt,
+    title: text.title,
+    description: text.description,
     price: p.price,
     operation: p.operation,
     rooms: p.rooms,
@@ -106,7 +122,7 @@ function PropertyPage() {
     try {
       openPropertyBrochure(
         {
-          title: p.title,
+          title: text.title,
           reference: p.reference,
           price: p.price,
           operation: p.operation,
@@ -120,14 +136,14 @@ function PropertyPage() {
           zone: p.zone,
           council: p.council,
           district: p.district,
-          description_pt: p.description_pt,
+          description_pt: text.description,
           features: p.features,
           photos,
         },
         { phone, email },
       );
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Não foi possível abrir a ficha.");
+      toast.error(error instanceof Error ? error.message : t("property.pdfError"));
     }
   }
 
@@ -140,11 +156,12 @@ function PropertyPage() {
             <BrandLockup className="flex items-center gap-3" />
           </Link>
           <div className="flex items-center gap-2">
+            <LocaleSwitcher className="hidden sm:inline-flex" />
             <FavoriteButton id={p.id} />
             <Button variant="outline" asChild>
               <Link to="/">
                 <ArrowLeft />
-                Voltar aos imóveis
+                {t("property.back")}
               </Link>
             </Button>
           </div>
@@ -155,14 +172,14 @@ function PropertyPage() {
         <p className="text-sm text-muted-foreground">
           {p.council} · {p.district} · {p.reference}
         </p>
-        <h1 className="mt-3 text-3xl sm:text-4xl">{p.title}</h1>
+        <h1 className="mt-3 text-3xl sm:text-4xl">{text.title}</h1>
 
         <div className="mt-7 grid gap-9 lg:grid-cols-[1fr_320px]">
           <div className="min-w-0">
             <div className="relative aspect-[16/10] overflow-hidden rounded-md bg-secondary">
               {photo && (
-                <button type="button" className="size-full" onClick={() => setOpen(true)} aria-label="Abrir galeria">
-                  <img src={photo.url} alt={photo.caption ?? p.title} className="h-full w-full object-cover" />
+                <button type="button" className="size-full" onClick={() => setOpen(true)} aria-label={t("property.gallery")}>
+                  <img src={photo.url} alt={photo.caption ?? text.title} className="h-full w-full object-cover" />
                 </button>
               )}
               <Button
@@ -171,7 +188,7 @@ function PropertyPage() {
                 disabled={photos.length === 0}
                 onClick={() => setOpen(true)}
               >
-                Ver todas as fotografias ({photos.length})
+                {t("property.allPhotos")} ({photos.length})
                 <Maximize />
               </Button>
             </div>
@@ -182,14 +199,14 @@ function PropertyPage() {
                   variant="ghost"
                   className={`h-20 w-28 shrink-0 overflow-hidden p-0 ${i === active ? "ring-2 ring-gold" : ""}`}
                   onClick={() => setActive(i)}
-                  aria-label={`Fotografia ${i + 1}`}
+                  aria-label={`${t("property.photo")} ${i + 1}`}
                 >
-                  <img src={m.url} alt={m.caption ?? `Fotografia ${i + 1}`} className="h-full w-full object-cover" />
+                  <img src={m.url} alt={m.caption ?? `${t("property.photo")} ${i + 1}`} className="h-full w-full object-cover" />
                 </Button>
               ))}
             </div>
             {media.some((m) => m.url.includes("picsum.photos")) && (
-              <p className="mt-3 text-xs text-muted-foreground">Imóvel de demonstração · Fotografias ilustrativas</p>
+              <p className="mt-3 text-xs text-muted-foreground">{t("property.demo")}</p>
             )}
 
             <div className="my-8 flex flex-wrap gap-7 border-y border-border py-5 text-sm">
@@ -199,29 +216,29 @@ function PropertyPage() {
               </span>
               <span className="flex gap-2">
                 <Bath size={18} />
-                {p.bathrooms ?? "—"} WC
+                {p.bathrooms ?? "—"} {t("property.wc")}
               </span>
               <span className="flex gap-2">
                 <Maximize size={18} />
-                {p.area_util ?? "—"} m² úteis
+                {p.area_util ?? "—"} {t("property.usable")}
               </span>
             </div>
 
-            <h2 className="text-2xl">Sobre este imóvel</h2>
-            <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">{p.description_pt}</p>
+            <h2 className="text-2xl">{t("property.about")}</h2>
+            <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">{text.description}</p>
 
             {(video || tour) && (
               <div className="mt-9 space-y-6">
-                <h2 className="text-2xl">Multimédia</h2>
+                <h2 className="text-2xl">{t("property.multimedia")}</h2>
                 {video && (
                   <div>
                     <p className="mb-3 flex items-center gap-2 text-sm text-muted-foreground">
                       <Play className="size-4 text-gold-deep" />
-                      Vídeo
+                      {t("property.video")}
                     </p>
                     <div className="aspect-video overflow-hidden rounded-md border border-border bg-secondary">
                       <iframe
-                        title={`Vídeo · ${p.title}`}
+                        title={`${t("property.video")} · ${text.title}`}
                         src={video}
                         className="size-full"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -234,27 +251,27 @@ function PropertyPage() {
                   <div>
                     <p className="mb-3 flex items-center gap-2 text-sm text-muted-foreground">
                       <Box className="size-4 text-gold-deep" />
-                      Visita virtual
+                      {t("property.virtualTour")}
                     </p>
                     <div className="aspect-video overflow-hidden rounded-md border border-border bg-secondary">
-                      <iframe title={`Visita virtual · ${p.title}`} src={tour} className="size-full" allowFullScreen />
+                      <iframe title={`${t("property.virtualTour")} · ${text.title}`} src={tour} className="size-full" allowFullScreen />
                     </div>
                   </div>
                 )}
               </div>
             )}
 
-            <h2 className="mt-9 text-2xl">Características</h2>
+            <h2 className="mt-9 text-2xl">{t("property.features")}</h2>
             <dl className="mt-4 grid grid-cols-2 gap-5 text-sm">
               {[
-                ["Tipo", p.property_type],
-                ["Operação", p.operation],
-                ["Área bruta", p.area_bruta ? `${p.area_bruta} m²` : "Não indicada"],
-                ["Ano", p.year ?? "Não indicado"],
-                ["Certificado energético", p.energy_certificate ?? "Não indicado"],
-                ["Localização", [p.zone, p.council].filter(Boolean).join(", ")],
+                [t("property.type"), p.property_type],
+                [t("property.operation"), p.operation],
+                [t("property.grossArea"), p.area_bruta ? `${p.area_bruta} m²` : t("property.notIndicatedF")],
+                [t("property.year"), p.year ?? t("property.notIndicated")],
+                [t("property.energy"), p.energy_certificate ?? t("property.notIndicated")],
+                [t("property.location"), [p.zone, p.council].filter(Boolean).join(", ")],
               ].map(([label, value]) => (
-                <div key={label}>
+                <div key={String(label)}>
                   <dt className="text-muted-foreground">{label}</dt>
                   <dd className="mt-1 capitalize">{value}</dd>
                 </div>
@@ -270,24 +287,27 @@ function PropertyPage() {
               </ul>
             )}
 
-            <VisitRequestForm propertyId={p.id} propertyTitle={p.title} propertyReference={p.reference} />
+            <VisitRequestForm propertyId={p.id} propertyTitle={text.title} propertyReference={p.reference} />
             <MortgageSimulator price={p.price} operation={p.operation} />
           </div>
 
           <aside className="h-fit rounded-md border border-border bg-card p-7 lg:sticky lg:top-7">
-            <p className="text-xs uppercase text-gold-deep">{p.operation === "venda" ? "À venda" : "Arrendamento"}</p>
+            <p className="text-xs uppercase text-gold-deep">
+              {p.operation === "venda" ? t("property.forSale") : t("property.rental")}
+            </p>
             <p className="mt-3 text-3xl">
-              {new Intl.NumberFormat("pt-PT", {
+              {new Intl.NumberFormat(numberLocale, {
                 style: "currency",
                 currency: "EUR",
                 maximumFractionDigits: 0,
               }).format(p.price)}
+              {p.operation === "arrendamento" ? ` ${t("mortgage.perMonth")}` : ""}
             </p>
             <p className="mt-6 text-sm text-muted-foreground">{p.team_members?.name ?? "Sérgio Silva Imobiliária"}</p>
             <Button asChild className="mt-5 w-full">
-              <a href={`mailto:${email}?subject=${encodeURIComponent(`Informações ${p.reference}`)}`}>
+              <a href={`mailto:${email}?subject=${encodeURIComponent(`${t("property.askInfo")} ${p.reference}`)}`}>
                 <Mail />
-                Pedir informações
+                {t("property.askInfo")}
               </a>
             </Button>
             <Button variant="outline" asChild className="mt-3 w-full">
@@ -298,15 +318,15 @@ function PropertyPage() {
             </Button>
             <Button type="button" variant="outline" className="mt-3 w-full" onClick={downloadPdf}>
               <FileDown />
-              Descarregar ficha em PDF
+              {t("property.downloadPdf")}
             </Button>
             <Button variant="link" asChild className="mt-3 w-full">
               <a href="#pedido-visita">
-                Marcar uma visita
+                {t("property.bookVisit")}
                 <ArrowRight />
               </a>
             </Button>
-            <PropertyShare title={p.title} reference={p.reference} path={sharePath} />
+            <PropertyShare title={text.title} reference={p.reference} path={sharePath} />
           </aside>
         </div>
       </main>
@@ -319,7 +339,7 @@ function PropertyPage() {
         photos={photos}
         active={active}
         onActive={setActive}
-        title={p.title}
+        title={text.title}
       />
     </div>
   );

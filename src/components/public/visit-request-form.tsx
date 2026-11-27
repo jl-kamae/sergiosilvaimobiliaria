@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { HoneypotField } from "@/components/public/honeypot-field";
 import { GdprConsent } from "@/components/public/gdpr-consent";
+import { useLocale } from "@/components/public/locale-provider";
 
 export function VisitRequestForm({
   propertyId,
@@ -19,6 +20,7 @@ export function VisitRequestForm({
   propertyTitle: string;
   propertyReference: string;
 }) {
+  const { t } = useLocale();
   const submit = useServerFn(submitVisitRequest);
   const [pending, start] = useTransition();
   const [name, setName] = useState("");
@@ -32,11 +34,11 @@ export function VisitRequestForm({
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!consent) {
-      toast.error("Confirme o consentimento para tratamento dos dados.");
+      toast.error(t("visit.consentError"));
       return;
     }
     if (!preferredAt) {
-      toast.error("Indique a data e hora pretendidas.");
+      toast.error(t("visit.whenError"));
       return;
     }
     start(async () => {
@@ -55,7 +57,7 @@ export function VisitRequestForm({
             notes,
           },
         });
-        toast.success("Pedido de visita enviado. Entramos em contacto em breve.");
+        toast.success(t("visit.success"));
         setName("");
         setEmail("");
         setPhone("");
@@ -64,7 +66,7 @@ export function VisitRequestForm({
         setConsent(false);
         setHoneypot("");
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Não foi possível enviar o pedido.");
+        toast.error(error instanceof Error ? error.message : t("visit.error"));
       }
     });
   }
@@ -73,18 +75,16 @@ export function VisitRequestForm({
     <section id="pedido-visita" className="mt-10 scroll-mt-24 rounded-md border border-border bg-paper p-5 sm:p-6">
       <div className="flex items-center gap-2">
         <CalendarDays className="size-4 text-gold-deep" />
-        <h2 className="text-xl">Pedir uma visita</h2>
+        <h2 className="text-xl">{t("visit.title")}</h2>
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Indique a data e hora que prefere. Confirmamos disponibilidade consigo.
-      </p>
+      <p className="mt-2 text-sm text-muted-foreground">{t("visit.hint")}</p>
       <form onSubmit={onSubmit} className="relative mt-5 grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="visit-name">Nome</Label>
+          <Label htmlFor="visit-name">{t("visit.name")}</Label>
           <Input id="visit-name" required value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="visit-when">Data e hora pretendidas</Label>
+          <Label htmlFor="visit-when">{t("visit.when")}</Label>
           <Input
             id="visit-when"
             type="datetime-local"
@@ -94,15 +94,15 @@ export function VisitRequestForm({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="visit-email">Email</Label>
+          <Label htmlFor="visit-email">{t("visit.email")}</Label>
           <Input id="visit-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="visit-phone">Telefone</Label>
+          <Label htmlFor="visit-phone">{t("visit.phone")}</Label>
           <Input id="visit-phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
         </div>
         <div className="space-y-2 sm:col-span-2">
-          <Label htmlFor="visit-notes">Notas (opcional)</Label>
+          <Label htmlFor="visit-notes">{t("visit.notes")}</Label>
           <Textarea id="visit-notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>
         <HoneypotField value={honeypot} onChange={setHoneypot} />
@@ -113,7 +113,7 @@ export function VisitRequestForm({
             className="bg-gold text-accent-foreground hover:bg-gold-soft"
             disabled={pending || !name.trim() || !consent || !preferredAt}
           >
-            {pending ? "A enviar…" : "Pedir visita"}
+            {pending ? t("visit.sending") : t("visit.submit")}
           </Button>
         </div>
       </form>

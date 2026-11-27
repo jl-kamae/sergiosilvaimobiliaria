@@ -26,8 +26,10 @@ export const saveBoRecord=createServerFn({method:'POST'}).middleware([requireSup
  case 'imoveis':{
   const {extractOps,mergeFeatures,emptyOps}=await import('./property-ops');
   const {extractMediaMeta,mergeMediaMeta,emptyMediaMeta}=await import('./property-media-meta');
+  const {extractI18n,mergeI18n,emptyI18n}=await import('./property-i18n');
   const opsRaw=data.values['ops'];
   const mediaRaw=data.values['media'];
+  const i18nRaw=data.values['i18n'];
   const value=propertySchema.parse(data.values);
   let features=Array.isArray(data.values['features'])?data.values['features']:undefined;
   const current=data.id?(await context.supabase.from('properties').select('features').eq('id',data.id).maybeSingle()).data?.features:[];
@@ -54,6 +56,14 @@ export const saveBoRecord=createServerFn({method:'POST'}).middleware([requireSup
    ...prevMedia,
    video_url:typeof mediaIncoming?.['video_url']==='string'?String(mediaIncoming['video_url']):prevMedia.video_url,
    tour_url:typeof mediaIncoming?.['tour_url']==='string'?String(mediaIncoming['tour_url']):prevMedia.tour_url,
+  });
+  const prevI18n=extractI18n(current);
+  const i18nIncoming=i18nRaw&&typeof i18nRaw==='object'?i18nRaw as Record<string,unknown>:null;
+  features=mergeI18n(features??(Array.isArray(current)?current.filter(x=>typeof x==='string'):[]),{
+   ...emptyI18n(),
+   ...prevI18n,
+   title_en:typeof i18nIncoming?.['title_en']==='string'?String(i18nIncoming['title_en']):prevI18n.title_en,
+   description_en:typeof i18nIncoming?.['description_en']==='string'?String(i18nIncoming['description_en']):prevI18n.description_en,
   });
   const coords=await approxCoords([value.zone,value.council,value.district].filter(Boolean).join(', '));const geo=coords?{approx_latitude:coords.lat,approx_longitude:coords.lng}:{};
   let payload:import("@/integrations/supabase/types").TablesUpdate<"properties">={...value,...geo,...(features?{features}:{}),agent_id:value.agent_id||null};let r;

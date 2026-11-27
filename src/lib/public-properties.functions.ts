@@ -9,7 +9,9 @@ export const getPublicProperty=createServerFn({method:"GET"}).inputValidator(z.o
  if(result.error) throw new Error('Não foi possível carregar o imóvel.');
  const {publicFeatures}=await import('@/lib/property-ops');
  const {extractMediaMeta}=await import('@/lib/property-media-meta');
+ const {extractI18n}=await import('@/lib/property-i18n');
  const mediaMeta=result.data?extractMediaMeta(result.data.features):{video_url:'',tour_url:''};
- const property=result.data?{...result.data,features:publicFeatures(result.data.features),property_media:(result.data.property_media??[]).filter(m=>m.kind!=='documento'),mediaMeta}:null;
+ const i18n=result.data?extractI18n(result.data.features):{title_en:'',description_en:''};
+ const property=result.data?{...result.data,features:publicFeatures(result.data.features),property_media:(result.data.property_media??[]).filter(m=>m.kind!=='documento'),mediaMeta,i18n}:null;
  const settings=await client.from('site_settings').select('phone,email,whatsapp,address,company_name').eq('id',1).maybeSingle(); return {property,settings:settings.data};
 });

@@ -3,6 +3,7 @@ import { Heart } from "lucide-react";
 import { isFavorite, toggleFavorite } from "@/lib/favorites";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/public/locale-provider";
 
 export function FavoriteButton({
   id,
@@ -13,6 +14,7 @@ export function FavoriteButton({
   className?: string;
   size?: "icon" | "sm";
 }) {
+  const { t } = useLocale();
   const [active, setActive] = useState(false);
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export function FavoriteButton({
       variant="secondary"
       className={cn("bg-background/95", className)}
       aria-pressed={active}
-      aria-label={active ? "Remover dos favoritos" : "Guardar nos favoritos"}
+      aria-label={active ? t("favorite.remove") : t("favorite.add")}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();

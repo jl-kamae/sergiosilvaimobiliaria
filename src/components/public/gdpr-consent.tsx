@@ -1,5 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import { gdprPurposeCopy, type GdprPurpose } from "@/lib/form-security";
+import type { GdprPurpose } from "@/lib/form-security";
+import { useLocale } from "@/components/public/locale-provider";
+import type { MessageKey } from "@/lib/i18n-messages";
+
+const purposeKeys: Record<GdprPurpose, { purpose: MessageKey; consent: MessageKey }> = {
+  avaliacao: { purpose: "gdpr.avaliacao.purpose", consent: "gdpr.avaliacao.consent" },
+  alerta_comprador: { purpose: "gdpr.alerta.purpose", consent: "gdpr.alerta.consent" },
+  visita: { purpose: "gdpr.visita.purpose", consent: "gdpr.visita.consent" },
+};
 
 export function GdprConsent({
   purpose,
@@ -12,10 +20,11 @@ export function GdprConsent({
   onChange: (checked: boolean) => void;
   className?: string;
 }) {
-  const copy = gdprPurposeCopy[purpose];
+  const { t } = useLocale();
+  const keys = purposeKeys[purpose];
   return (
     <div className={`space-y-3 ${className}`}>
-      <p className="text-xs leading-relaxed text-muted-foreground">{copy.purpose}</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">{t(keys.purpose)}</p>
       <label className="flex items-start gap-3 text-sm leading-relaxed text-muted-foreground">
         <input
           type="checkbox"
@@ -24,9 +33,9 @@ export function GdprConsent({
           onChange={(e) => onChange(e.target.checked)}
         />
         <span>
-          {copy.consent} Consulte a{" "}
+          {t(keys.consent)} {t("gdpr.consult")}{" "}
           <Link to="/privacidade" className="underline underline-offset-4 hover:text-foreground">
-            Política de Privacidade
+            {t("gdpr.privacyLink")}
           </Link>
           .
         </span>

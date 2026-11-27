@@ -16,22 +16,28 @@ import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 import { CookieBanner } from "@/components/public/cookie-banner";
 import { ContactFab } from "@/components/public/contact-fab";
+import { LocaleProvider, useLocale } from "@/components/public/locale-provider";
 
 function NotFoundComponent() {
+  return (
+    <NotFoundLocalized />
+  );
+}
+
+function NotFoundLocalized() {
+  const { t } = useLocale();
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Página não encontrada</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          A página que procura não existe ou foi movida.
-        </p>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">{t("404.title")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{t("404.text")}</p>
         <div className="mt-6">
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Voltar ao início
+            {t("404.home")}
           </Link>
         </div>
       </div>
@@ -150,10 +156,12 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
-      <CookieBanner />
-      <ContactFab />
+      <LocaleProvider>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Outlet />
+        <CookieBanner />
+        <ContactFab />
+      </LocaleProvider>
     </QueryClientProvider>
   );
 }

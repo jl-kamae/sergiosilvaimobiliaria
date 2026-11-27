@@ -3,8 +3,10 @@ import { ArrowRight } from "lucide-react";
 import { BrandLockup } from "@/components/brand/brand-mark";
 import { Button } from "@/components/ui/button";
 import { COMPANY_NAME } from "@/lib/brand";
+import { useLocale } from "@/components/public/locale-provider";
 
 export function SiteFooter() {
+  const { t } = useLocale();
   return (
     <footer className="border-t border-border px-5 py-8 sm:px-8">
       <div className="mx-auto flex max-w-6xl flex-col gap-6">
@@ -15,23 +17,23 @@ export function SiteFooter() {
           </p>
           <Button asChild variant="link" size="sm" className="text-muted-foreground">
             <Link to="/backoffice">
-              Área da equipa
+              {t("cta.teamArea")}
               <ArrowRight />
             </Link>
           </Button>
         </div>
-        <nav aria-label="Informação legal" className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
+        <nav aria-label={t("footer.legalNav")} className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
           <Link to="/privacidade" className="hover:text-foreground">
-            Política de Privacidade
+            {t("footer.privacy")}
           </Link>
           <Link to="/termos" className="hover:text-foreground">
-            Termos de Utilização
+            {t("footer.terms")}
           </Link>
           <Link to="/cookies" className="hover:text-foreground">
-            Política de Cookies
+            {t("footer.cookies")}
           </Link>
           <Link to="/blog" className="hover:text-foreground">
-            Blog
+            {t("footer.blog")}
           </Link>
         </nav>
       </div>

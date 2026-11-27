@@ -14,6 +14,10 @@ import { PropertyShowcase } from "@/components/public/property-showcase";
 import { BuyerAlert } from "@/components/public/buyer-alert";
 import { TestimonialsSection } from "@/components/public/testimonials-section";
 import { SiteFooter } from "@/components/public/site-footer";
+import { LocaleSwitcher } from "@/components/public/locale-switcher";
+import { useLocale } from "@/components/public/locale-provider";
+import { localizedCms } from "@/lib/i18n-messages";
+import { extractI18n } from "@/lib/property-i18n";
 import { realEstateAgentJsonLd } from "@/lib/seo-schema";
 import hero from "@/assets/casa-jardim.jpg.asset.json";
 import interior from "@/assets/interior-casa.jpg.asset.json";
@@ -85,6 +89,7 @@ const publicSnapshotOptions = queryOptions({
     return {
       properties: (properties.data ?? []).map((row) => ({
         ...row,
+        i18n: extractI18n(row.features),
         features: publicFeatures(row.features),
       })),
       settings: settings.data,
@@ -93,6 +98,7 @@ const publicSnapshotOptions = queryOptions({
 });
 
 function PublicHomePage() {
+  const { locale, t } = useLocale();
   const hydrated = useHydrated();
   const { data, isPending, isError } = useQuery({ ...publicSnapshotOptions, enabled: hydrated });
   const [menuOpen, setMenuOpen] = useState(false);
@@ -142,25 +148,27 @@ function PublicHomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(agentLd) }} />
       <header className="relative z-20 border-b border-border bg-background">
         <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-          <a href="#inicio" aria-label="Sérgio Silva Imobiliária — início"><BrandLockup className="flex items-center gap-3" /></a>
-          <nav aria-label="Navegação principal" className="hidden items-center gap-7 md:flex">
-            <Button variant="link" asChild className="px-0 text-sm"><a href="#imoveis">Imóveis</a></Button>
-            <Button variant="link" asChild className="px-0 text-sm"><Link to="/vender">Vender</Link></Button>
-            {!hidden("hide_about") && <Button variant="link" asChild className="px-0 text-sm"><a href="#sobre">Sobre nós</a></Button>}
-            <Button variant="link" asChild className="px-0 text-sm"><a href="#contactos">Contactos</a></Button>
+          <a href="#inicio" aria-label={t("nav.homeAria")}><BrandLockup className="flex items-center gap-3" /></a>
+          <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
+            <Button variant="link" asChild className="px-0 text-sm"><a href="#imoveis">{t("nav.properties")}</a></Button>
+            <Button variant="link" asChild className="px-0 text-sm"><Link to="/vender">{t("nav.sell")}</Link></Button>
+            {!hidden("hide_about") && <Button variant="link" asChild className="px-0 text-sm"><a href="#sobre">{t("nav.about")}</a></Button>}
+            <Button variant="link" asChild className="px-0 text-sm"><a href="#contactos">{t("nav.contact")}</a></Button>
           </nav>
           <div className="flex items-center gap-2">
+            <LocaleSwitcher className="hidden sm:inline-flex" />
             <Button asChild variant="outline" className="hidden sm:inline-flex"><a href={`tel:+351${phone.replace(/\D/g, "").replace(/^351/, "")}`}><Phone />{phone}</a></Button>
-            <Button variant="ghost" size="icon" className="md:hidden" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</Button>
+            <Button variant="ghost" size="icon" className="md:hidden" aria-label={menuOpen ? t("nav.closeMenu") : t("nav.openMenu")} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</Button>
           </div>
         </div>
         {menuOpen && (
-          <nav aria-label="Navegação móvel" className="absolute inset-x-0 top-20 flex flex-col border-b border-border bg-background p-5 shadow-soft">
+          <nav aria-label="Mobile" className="absolute inset-x-0 top-20 flex flex-col border-b border-border bg-background p-5 shadow-soft">
+            <div className="mb-3"><LocaleSwitcher /></div>
             {[
-              { label: "Imóveis", href: "#imoveis" },
-              { label: "Vender", href: "/vender" },
-              ...(!hidden("hide_about") ? [{ label: "Sobre nós", href: "#sobre" }] : []),
-              { label: "Contactos", href: "#contactos" },
+              { label: t("nav.properties"), href: "#imoveis" },
+              { label: t("nav.sell"), href: "/vender" },
+              ...(!hidden("hide_about") ? [{ label: t("nav.about"), href: "#sobre" }] : []),
+              { label: t("nav.contact"), href: "#contactos" },
             ].map((item) => (
               <Button key={item.label} variant="ghost" asChild className="justify-start">
                 <a href={item.href} onClick={() => setMenuOpen(false)}>
@@ -176,21 +184,33 @@ function PublicHomePage() {
           <img src={content["hero_image"] ? `/api/public/site-image/hero?v=${encodeURIComponent(content["hero_image"])}` : hero.url} alt="Moradia contemporânea com piscina e espaços luminosos — fotografia ilustrativa" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" fetchPriority="high" />
           <div className="absolute inset-0 -z-10 bg-photo-overlay/45" />
           <div className="public-enter mx-auto w-full max-w-6xl px-5 pb-16 sm:px-8">
-            <p className="flex items-center gap-2 text-sm font-medium"><span className="h-px w-8 bg-gold" />{content["hero_kicker"] || "Sede na Guarda · Todo o país"}</p>
+            <p className="flex items-center gap-2 text-sm font-medium"><span className="h-px w-8 bg-gold" />{localizedCms(locale, content, "hero_kicker", "hero.kicker")}</p>
             <h1 className="mt-6 max-w-xl text-4xl leading-[1.12] sm:text-6xl">Sérgio Silva<br /><span className="text-gold">Imobiliária</span></h1>
-            <p className="mt-6 max-w-lg font-display text-2xl leading-snug sm:text-3xl">{content["hero_title"] || "Não é apenas uma casa. É onde a sua história acontece."}</p>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-photo-foreground/90">{content["hero_text"] || "Novos começos, lugares especiais e a tranquilidade de ter alguém ao seu lado."}</p>
+            <p className="mt-6 max-w-lg font-display text-2xl leading-snug sm:text-3xl">{localizedCms(locale, content, "hero_title", "hero.title")}</p>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-photo-foreground/90">{localizedCms(locale, content, "hero_text", "hero.text")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg" className="h-12 bg-gold text-accent-foreground hover:bg-gold-soft"><a href="#imoveis">{content["hero_button"] || "Encontrar a minha casa"}<ArrowRight /></a></Button>
-              <Button asChild variant="outline" size="lg" className="h-12 border-photo-foreground/60 bg-transparent text-photo-foreground hover:bg-photo-foreground hover:text-photo-overlay"><Link to="/vender">Avaliação gratuita</Link></Button>
+              <Button asChild size="lg" className="h-12 bg-gold text-accent-foreground hover:bg-gold-soft"><a href="#imoveis">{localizedCms(locale, content, "hero_button", "hero.button")}<ArrowRight /></a></Button>
+              <Button asChild variant="outline" size="lg" className="h-12 border-photo-foreground/60 bg-transparent text-photo-foreground hover:bg-photo-foreground hover:text-photo-overlay"><Link to="/vender">{t("cta.freeValuation")}</Link></Button>
             </div>
           </div>
-          <a href="#imoveis" aria-label="Descobrir os imóveis" className="absolute bottom-6 left-1/2 -translate-x-1/2"><ArrowDown className="size-5" /></a>
-          {!content["hero_image"] && <span className="absolute bottom-5 right-5 text-[10px] text-photo-foreground/80">Fotografia ilustrativa</span>}
+          <a href="#imoveis" aria-label={t("nav.discoverProperties")} className="absolute bottom-6 left-1/2 -translate-x-1/2"><ArrowDown className="size-5" /></a>
+          {!content["hero_image"] && <span className="absolute bottom-5 right-5 text-[10px] text-photo-foreground/80">{t("showcase.illustrative")}</span>}
         </section>
         {!hidden("hide_values") && <section className="border-b border-border bg-paper px-5 py-6 sm:px-8">
           <div className="mx-auto grid max-w-6xl gap-5 sm:grid-cols-3">
-            {[{ icon: HeartHandshake, title: content["value1_title"] || "Pessoas antes de imóveis", text: content["value1_text"] || "Ouvimos o que é importante para si." }, { icon: KeyRound, title: content["value2_title"] || "O seu próximo capítulo", text: content["value2_text"] || "Comprar, vender ou arrendar com confiança." }, { icon: ShieldCheck, title: content["value3_title"] || "Sempre ao seu lado", text: content["value3_text"] || "Da primeira conversa à entrega das chaves." }].map(({ icon: Icon, title, text }) => <div key={title} className="flex items-center gap-4"><Icon className="size-7 shrink-0 text-gold-deep" strokeWidth={1.4} /><div><p className="text-sm font-medium">{title}</p><p className="mt-1 text-xs text-muted-foreground">{text}</p></div></div>)}
+            {[
+              { icon: HeartHandshake, title: localizedCms(locale, content, "value1_title", "value1.title"), text: localizedCms(locale, content, "value1_text", "value1.text") },
+              { icon: KeyRound, title: localizedCms(locale, content, "value2_title", "value2.title"), text: localizedCms(locale, content, "value2_text", "value2.text") },
+              { icon: ShieldCheck, title: localizedCms(locale, content, "value3_title", "value3.title"), text: localizedCms(locale, content, "value3_text", "value3.text") },
+            ].map(({ icon: Icon, title, text }) => (
+              <div key={title} className="flex items-center gap-4">
+                <Icon className="size-7 shrink-0 text-gold-deep" strokeWidth={1.4} />
+                <div>
+                  <p className="text-sm font-medium">{title}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{text}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </section>}
         <PropertyShowcase properties={data?.properties ?? []} loading={isPending} failed={isError} email={email} content={content} filters={filters} onFilters={onFilters} />
@@ -200,16 +220,44 @@ function PublicHomePage() {
           showSold={!hidden("hide_sold")}
         />
         {!hidden("hide_quote") && <section className="border-y border-border bg-secondary px-5 py-16 text-center sm:px-8 sm:py-20">
-          <div className="mx-auto max-w-3xl"><span className="font-display text-5xl leading-none text-gold-deep">“</span><p className="mt-3 font-display text-3xl leading-snug sm:text-4xl">{content["quote"] || "Há lugares que visitamos. E há lugares a que chamamos casa."}</p><p className="mt-6 text-xs uppercase text-muted-foreground">{content["quote_caption"] || "Vamos encontrar o seu."}</p></div>
+          <div className="mx-auto max-w-3xl">
+            <span className="font-display text-5xl leading-none text-gold-deep">“</span>
+            <p className="mt-3 font-display text-3xl leading-snug sm:text-4xl">{localizedCms(locale, content, "quote", "quote.text")}</p>
+            <p className="mt-6 text-xs uppercase text-muted-foreground">{localizedCms(locale, content, "quote_caption", "quote.caption")}</p>
+          </div>
         </section>}
         {!hidden("hide_about") && <section id="sobre" className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24">
           <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2 md:gap-16">
-            <img src={content["about_image"] ? `/api/public/site-image/about?v=${encodeURIComponent(content["about_image"])}` : interior.url} alt="Interior luminoso e acolhedor de uma casa — fotografia ilustrativa" className="aspect-[5/4] w-full rounded-md object-cover" loading="lazy" />
-            <div><p className="text-xs font-medium uppercase text-gold-deep">Sérgio Silva Imobiliária</p><h2 className="mt-4 text-3xl leading-tight sm:text-4xl">{content["about_title"] || <>Cada casa tem uma história.<br />A próxima pode ser a sua.</>}</h2><p className="mt-6 text-sm leading-7 text-muted-foreground">{content["about_text"] || "Com sede na Guarda e presença em todo o país, acompanhamos quem procura um novo lugar para viver e quem está pronto para dar o próximo passo. Com proximidade, atenção e respeito pelo que torna cada decisão única."}</p><p className="mt-4 text-sm leading-7 text-muted-foreground">{content["about_text_2"] || "Porque comprar ou vender uma casa é mais do que mudar de morada. É começar um novo capítulo."}</p><div className="mt-7 flex flex-wrap gap-3"><Button asChild variant="outline" size="lg"><Link to="/vender">Vender o meu imóvel<ArrowRight /></Link></Button><Button asChild variant="ghost" size="lg"><a href={`mailto:${email}`}>Vamos conversar</a></Button></div></div>
+            <img src={content["about_image"] ? `/api/public/site-image/about?v=${encodeURIComponent(content["about_image"])}` : interior.url} alt="" className="aspect-[5/4] w-full rounded-md object-cover" loading="lazy" />
+            <div>
+              <p className="text-xs font-medium uppercase text-gold-deep">Sérgio Silva Imobiliária</p>
+              <h2 className="mt-4 text-3xl leading-tight sm:text-4xl">{localizedCms(locale, content, "about_title", "about.title")}</h2>
+              <p className="mt-6 text-sm leading-7 text-muted-foreground">{localizedCms(locale, content, "about_text", "about.text")}</p>
+              <p className="mt-4 text-sm leading-7 text-muted-foreground">{localizedCms(locale, content, "about_text_2", "about.text2")}</p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Button asChild variant="outline" size="lg"><Link to="/vender">{t("cta.sellProperty")}<ArrowRight /></Link></Button>
+                <Button asChild variant="ghost" size="lg"><a href={`mailto:${email}`}>{t("cta.letsTalk")}</a></Button>
+              </div>
+            </div>
           </div>
         </section>}
         <section id="contactos" className="scroll-mt-20 bg-primary px-5 py-14 text-primary-foreground sm:px-8 sm:py-20">
-          <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-2"><div><p className="text-xs uppercase text-gold">{content["contact_kicker"] || "Estamos aqui para si"}</p><h2 className="mt-4 text-3xl leading-tight sm:text-4xl">{content["contact_title"] || <>O seu próximo começo<br />está a uma conversa de distância.</>}</h2><p className="mt-5 max-w-md text-sm leading-relaxed text-primary-foreground/75">{content["contact_text"] || "Tem uma casa para vender? Procura o seu novo lar? Conte-nos o que tem em mente."}</p><Button asChild variant="outline" size="lg" className="mt-7 border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground hover:text-primary"><Link to="/vender">Avaliação gratuita<ArrowRight /></Link></Button></div><div className="space-y-6 md:pt-5"><a className="flex items-center gap-4 text-xl" href={`tel:+351${phone.replace(/\D/g, "").replace(/^351/, "")}`}><Phone className="size-5 text-gold" />{phone}</a><a className="flex items-center gap-4 break-all text-sm" href={`mailto:${email}`}><Mail className="size-5 shrink-0 text-gold" />{email}</a><a className="flex items-center gap-4 text-sm leading-relaxed underline-offset-4 hover:underline" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer"><MapPin className="size-5 shrink-0 text-gold" />{address}</a><div className="flex flex-wrap gap-5 pt-3 text-sm">{Object.entries(socials).filter(([, url]) => typeof url === "string" && url.length > 0).map(([network, url]) => <a key={network} className="capitalize underline-offset-4 hover:underline" href={url} target="_blank" rel="noreferrer">{network}</a>)}</div></div></div>
+          <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-2">
+            <div>
+              <p className="text-xs uppercase text-gold">{localizedCms(locale, content, "contact_kicker", "contact.kicker")}</p>
+              <h2 className="mt-4 text-3xl leading-tight sm:text-4xl">{localizedCms(locale, content, "contact_title", "contact.title")}</h2>
+              <p className="mt-5 max-w-md text-sm leading-relaxed text-primary-foreground/75">{localizedCms(locale, content, "contact_text", "contact.text")}</p>
+              <Button asChild variant="outline" size="lg" className="mt-7 border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground hover:text-primary">
+                <Link to="/vender">{t("cta.freeValuation")}<ArrowRight /></Link>
+              </Button>
+            </div>
+            <div className="space-y-6 md:pt-5">
+              <a className="flex items-center gap-4 text-xl" href={`tel:+351${phone.replace(/\D/g, "").replace(/^351/, "")}`}><Phone className="size-5 text-gold" />{phone}</a>
+              <a className="flex items-center gap-4 break-all text-sm" href={`mailto:${email}`}><Mail className="size-5 shrink-0 text-gold" />{email}</a>
+              <a className="flex items-center gap-4 text-sm leading-relaxed underline-offset-4 hover:underline" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer"><MapPin className="size-5 shrink-0 text-gold" />{address}</a>
+              <div className="flex flex-wrap gap-5 pt-3 text-sm">{Object.entries(socials).filter(([, url]) => typeof url === "string" && url.length > 0).map(([network, url]) => <a key={network} className="capitalize underline-offset-4 hover:underline" href={url} target="_blank" rel="noreferrer">{network}</a>)}</div>
+            </div>
+          </div>
         </section>
       </main>
       <SiteFooter />

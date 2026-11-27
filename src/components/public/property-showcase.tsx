@@ -6,6 +6,9 @@ import type { AmenityId } from "@/lib/property-amenities";
 import { readFavorites } from "@/lib/favorites";
 import { FavoriteButton } from "@/components/public/favorite-button";
 import { Button } from "@/components/ui/button";
+import { useLocale } from "@/components/public/locale-provider";
+import { localizedCms } from "@/lib/i18n-messages";
+import { localizedPropertyText, type PropertyI18n } from "@/lib/property-i18n";
 import exterior from "@/assets/casa-exterior.jpg.asset.json";
 import livingRoom from "@/assets/sala-luminosa.jpg.asset.json";
 import interior from "@/assets/interior-casa.jpg.asset.json";
@@ -31,13 +34,14 @@ export type ShowcaseProperty = {
   property_type: string;
   approx_latitude: number | null;
   approx_longitude: number | null;
+  i18n?: PropertyI18n;
 };
 
 const sel = "h-11 w-full rounded-md border border-input bg-background px-3 text-sm";
 const photos = [exterior.url, livingRoom.url, house.url, interior.url];
 
-const price = (property: ShowcaseProperty) =>
-  `${new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(property.price)}${property.operation === "arrendamento" ? " / mês" : ""}`;
+const price = (property: ShowcaseProperty, locale: "pt" | "en", monthLabel: string) =>
+  `${new Intl.NumberFormat(locale === "en" ? "en-GB" : "pt-PT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(property.price)}${property.operation === "arrendamento" ? ` ${monthLabel}` : ""}`;
 
 function photoFor(property: ShowcaseProperty, index: number) {
   const real = property.property_media.filter((media) => !media.url.includes("picsum.photos"));
@@ -61,6 +65,7 @@ export function PropertyShowcase({
   failed: boolean;
   email: string;
 }) {
+  const { locale, t } = useLocale();
   const [expanded, setExpanded] = useState(false);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
 
@@ -107,51 +112,51 @@ export function PropertyShowcase({
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
             <p className="text-xs font-medium uppercase text-gold-deep">
-              {content["showcase_kicker"] || "Uma nova história começa aqui"}
+              {localizedCms(locale, content, "showcase_kicker", "showcase.kicker")}
             </p>
             <h2 className="mt-3 text-3xl sm:text-4xl">
-              {content["showcase_title"] || "Casas que merecem a sua visita."}
+              {localizedCms(locale, content, "showcase_title", "showcase.title")}
             </h2>
           </div>
           <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
-            {content["showcase_text"] || "O espaço certo para viver, crescer e criar memórias."}
+            {localizedCms(locale, content, "showcase_text", "showcase.text")}
           </p>
         </div>
         {properties.some(
           (p) => p.property_media.length === 0 || p.property_media.every((m) => m.url.includes("picsum.photos")),
-        ) && <p className="mt-5 text-xs text-muted-foreground">Alguns imóveis mostram fotografias ilustrativas</p>}
+        ) && <p className="mt-5 text-xs text-muted-foreground">{t("showcase.illustrative")}</p>}
 
-        <div className="mt-7 rounded-md border border-border bg-card p-4" role="search" aria-label="Filtrar imóveis">
+        <div className="mt-7 rounded-md border border-border bg-card p-4" role="search" aria-label={t("showcase.filters")}>
           <p className="mb-3 flex items-center gap-2 text-sm font-medium">
             <SlidersHorizontal className="size-4 text-gold-deep" />
-            Encontre o imóvel certo
+            {t("showcase.search")}
           </p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <select
-              aria-label="Comprar ou arrendar"
+              aria-label={t("showcase.buyRent")}
               className={sel}
               value={filters.operacao}
               onChange={(e) => set({ operacao: e.target.value })}
             >
-              <option value="">Comprar ou arrendar</option>
-              <option value="venda">Comprar</option>
-              <option value="arrendamento">Arrendar</option>
+              <option value="">{t("showcase.buyRent")}</option>
+              <option value="venda">{t("showcase.buy")}</option>
+              <option value="arrendamento">{t("showcase.rent")}</option>
             </select>
-            <select aria-label="Tipo de imóvel" className={sel} value={filters.tipo} onChange={(e) => set({ tipo: e.target.value })}>
-              <option value="">Todos os tipos</option>
-              {types.map((t) => (
-                <option key={t} value={t} className="capitalize">
-                  {t.charAt(0).toUpperCase() + t.slice(1)}
+            <select aria-label={t("showcase.allTypes")} className={sel} value={filters.tipo} onChange={(e) => set({ tipo: e.target.value })}>
+              <option value="">{t("showcase.allTypes")}</option>
+              {types.map((typeName) => (
+                <option key={typeName} value={typeName} className="capitalize">
+                  {typeName.charAt(0).toUpperCase() + typeName.slice(1)}
                 </option>
               ))}
             </select>
             <select
-              aria-label="Concelho"
+              aria-label={t("showcase.allCouncils")}
               className={sel}
               value={filters.concelho}
               onChange={(e) => set({ concelho: e.target.value })}
             >
-              <option value="">Todos os concelhos</option>
+              <option value="">{t("showcase.allCouncils")}</option>
               {councils.map((c) => (
                 <option key={c} value={c}>
                   {c}
@@ -159,28 +164,29 @@ export function PropertyShowcase({
               ))}
             </select>
             <select
-              aria-label="Tipologia"
+              aria-label={t("showcase.typology")}
               className={sel}
               value={filters.tipologia}
               onChange={(e) => set({ tipologia: e.target.value })}
             >
-              <option value="">Qualquer tipologia</option>
-              {["T0", "T1", "T2", "T3", "T4+"].map((t) => (
-                <option key={t} value={t}>
-                  {t}
+              <option value="">{t("showcase.anyTypology")}</option>
+              {["T0", "T1", "T2", "T3", "T4+"].map((tip) => (
+                <option key={tip} value={tip}>
+                  {tip}
                 </option>
               ))}
             </select>
             <select
-              aria-label="Preço máximo"
+              aria-label={t("showcase.maxPrice")}
               className={sel}
               value={String(filters.precoMax)}
               onChange={(e) => set({ precoMax: Number(e.target.value) })}
             >
-              <option value="0">Qualquer preço</option>
+              <option value="0">{t("showcase.anyPrice")}</option>
               {[1000, 150000, 250000, 400000, 600000, 1000000].map((v) => (
                 <option key={v} value={v}>
-                  Até {v.toLocaleString("pt-PT")} €{v === 1000 ? " / mês" : ""}
+                  {t("showcase.until")} {v.toLocaleString(locale === "en" ? "en-GB" : "pt-PT")} €
+                  {v === 1000 ? ` ${t("showcase.month")}` : ""}
                 </option>
               ))}
             </select>
@@ -191,40 +197,41 @@ export function PropertyShowcase({
               type="number"
               min={0}
               inputMode="numeric"
-              aria-label="Área útil mínima em metros quadrados"
+              aria-label={t("showcase.areaMinAria")}
               className={sel}
               value={filters.areaMin || ""}
-              placeholder="Área útil mín. (m²)"
+              placeholder={t("showcase.areaMin")}
               onChange={(e) => set({ areaMin: Number(e.target.value) || 0 })}
             />
             <input
               type="number"
               min={0}
               inputMode="numeric"
-              aria-label="Área útil máxima em metros quadrados"
+              aria-label={t("showcase.areaMaxAria")}
               className={sel}
               value={filters.areaMax || ""}
-              placeholder="Área útil máx. (m²)"
+              placeholder={t("showcase.areaMax")}
               onChange={(e) => set({ areaMax: Number(e.target.value) || 0 })}
             />
-            <select aria-label="Casas de banho" className={sel} value={String(filters.wcMin)} onChange={(e) => set({ wcMin: Number(e.target.value) })}>
-              <option value="0">Qualquer nº de WC</option>
+            <select aria-label={t("showcase.bathrooms")} className={sel} value={String(filters.wcMin)} onChange={(e) => set({ wcMin: Number(e.target.value) })}>
+              <option value="0">{t("showcase.anyWc")}</option>
               {[1, 2, 3, 4].map((n) => (
                 <option key={n} value={n}>
-                  {n}+ casas de banho
+                  {n}
+                  {t("showcase.wcPlus")}
                 </option>
               ))}
             </select>
             <select
-              aria-label="Certificado energético"
+              aria-label={t("showcase.energy")}
               className={sel}
               value={filters.energia}
               onChange={(e) => set({ energia: e.target.value })}
             >
-              <option value="">Qualquer certificado</option>
-              {(energies.length ? energies : ["A+", "A", "B", "B-", "C", "D", "E", "F"]).map((e) => (
-                <option key={e} value={e}>
-                  Classe {e}
+              <option value="">{t("showcase.anyEnergy")}</option>
+              {(energies.length ? energies : ["A+", "A", "B", "B-", "C", "D", "E", "F"]).map((energy) => (
+                <option key={energy} value={energy}>
+                  {t("showcase.class")} {energy}
                 </option>
               ))}
             </select>
@@ -242,7 +249,7 @@ export function PropertyShowcase({
                     on ? "border-gold bg-gold-soft text-foreground" : "border-border bg-background text-muted-foreground"
                   }`}
                 >
-                  {amenity.label}
+                  {t(`amenity.${amenity.id}` as "amenity.garagem")}
                 </button>
               );
             })}
@@ -255,13 +262,13 @@ export function PropertyShowcase({
                   : "border-border bg-background text-muted-foreground"
               }`}
             >
-              Só favoritos ({favoriteIds.length})
+              {t("showcase.favoritesOnly")} ({favoriteIds.length})
             </button>
           </div>
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">
-              {properties.length} {properties.length === 1 ? "imóvel encontrado" : "imóveis encontrados"}
+              {properties.length} {properties.length === 1 ? t("showcase.foundOne") : t("showcase.found")}
               {active ? (
                 <>
                   {" "}
@@ -271,7 +278,7 @@ export function PropertyShowcase({
                     className="underline underline-offset-4"
                     onClick={() => set({ ...emptyFilters, vista: filters.vista })}
                   >
-                    Limpar filtros
+                    {t("showcase.clear")}
                   </button>
                 </>
               ) : null}
@@ -279,11 +286,11 @@ export function PropertyShowcase({
             <div className="inline-flex rounded-md border border-border p-1">
               <Button size="sm" variant={filters.vista === "mapa" ? "ghost" : "default"} onClick={() => set({ vista: "lista" })}>
                 <List />
-                Lista
+                {t("showcase.list")}
               </Button>
               <Button size="sm" variant={filters.vista === "mapa" ? "default" : "ghost"} onClick={() => set({ vista: "mapa" })}>
                 <MapIcon />
-                Mapa
+                {t("showcase.map")}
               </Button>
             </div>
           </div>
@@ -296,31 +303,27 @@ export function PropertyShowcase({
                 <PropertyMap properties={properties} />
               </Suspense>
             </ClientOnly>
-            <p className="mt-2 text-xs text-muted-foreground">As localizações no mapa são aproximadas.</p>
+            <p className="mt-2 text-xs text-muted-foreground">{t("showcase.mapApprox")}</p>
           </div>
         )}
         {loading && (
-          <div className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3" aria-label="A carregar imóveis">
+          <div className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3" aria-label={t("showcase.loading")}>
             {[0, 1, 2].map((item) => (
               <div key={item} className="aspect-[4/3] animate-pulse rounded-md bg-muted" />
             ))}
           </div>
         )}
         {failed && (
-          <p className="py-12 text-muted-foreground">
-            Não foi possível carregar os imóveis. Tente novamente dentro de instantes.
-          </p>
+          <p className="py-12 text-muted-foreground">{t("showcase.loadError")}</p>
         )}
         {!loading && !failed && properties.length === 0 && (
           <div className="py-12">
             <p className="text-muted-foreground">
-              {all.length
-                ? "Nenhum imóvel corresponde a estes filtros. Experimente alargar a pesquisa."
-                : "Estamos a preparar novas oportunidades. Fale connosco para encontrar a sua casa."}
+              {all.length ? t("showcase.emptyFilters") : t("showcase.emptyNone")}
             </p>
             <Button asChild variant="outline" className="mt-5">
               <a href="#alerta-imovel">
-                Criar alerta do que procura
+                {t("showcase.createAlert")}
                 <ArrowRight />
               </a>
             </Button>
@@ -329,23 +332,29 @@ export function PropertyShowcase({
         {filters.vista !== "mapa" && (
           <>
             <div className="mt-7 grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-              {visible.map((property, index) => (
+              {visible.map((property, index) => {
+                const text = localizedPropertyText(
+                  locale,
+                  { title: property.title, description: null },
+                  property.i18n,
+                );
+                return (
                 <article key={property.id} className="group min-w-0">
                   <div className="relative">
                     <Link
                       to="/imoveis/$slug"
                       params={{ slug: property.slug }}
-                      aria-label={`Ver fotografias de ${property.title}`}
+                      aria-label={`${t("showcase.viewPhotos")} ${text.title}`}
                       className="relative block aspect-[4/3] overflow-hidden rounded-md bg-secondary"
                     >
                       <img
                         src={photoFor(property, index)}
-                        alt={property.title}
+                        alt={text.title}
                         className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
                         loading="lazy"
                       />
                       <span className="absolute left-4 top-4 rounded-sm bg-background/95 px-3 py-1.5 text-xs font-medium">
-                        {property.operation === "venda" ? "Venda" : "Arrendamento"}
+                        {property.operation === "venda" ? t("showcase.sale") : t("showcase.rental")}
                       </span>
                     </Link>
                     <FavoriteButton id={property.id} className="absolute right-3 top-3" />
@@ -357,7 +366,7 @@ export function PropertyShowcase({
                     </p>
                     <h3 className="mt-2 min-h-14 text-xl leading-snug">
                       <Link to="/imoveis/$slug" params={{ slug: property.slug }}>
-                        {property.title}
+                        {text.title}
                       </Link>
                     </h3>
                     <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
@@ -368,7 +377,7 @@ export function PropertyShowcase({
                       {property.bathrooms !== null && (
                         <span className="flex items-center gap-1.5">
                           <Bath className="size-4" />
-                          {property.bathrooms} WC
+                          {property.bathrooms} {t("property.wc")}
                         </span>
                       )}
                       {property.area_util !== null && (
@@ -379,21 +388,22 @@ export function PropertyShowcase({
                       )}
                     </div>
                     <div className="mt-4 flex items-center justify-between gap-2 border-t border-border pt-4">
-                      <p className="text-lg font-medium">{price(property)}</p>
+                      <p className="text-lg font-medium">{price(property, locale, t("showcase.month"))}</p>
                       <Button variant="ghost" size="icon" asChild>
-                        <Link to="/imoveis/$slug" params={{ slug: property.slug }} aria-label={`Ver ${property.title}`}>
+                        <Link to="/imoveis/$slug" params={{ slug: property.slug }} aria-label={`${t("showcase.view")} ${text.title}`}>
                           <ArrowRight />
                         </Link>
                       </Button>
                     </div>
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
             {properties.length > 6 && (
               <div className="mt-12 text-center">
                 <Button variant="outline" size="lg" onClick={() => setExpanded(!expanded)}>
-                  {expanded ? "Mostrar menos" : "Ver todos os imóveis"}
+                  {expanded ? t("showcase.showLess") : t("showcase.showAll")}
                   <ArrowRight />
                 </Button>
               </div>

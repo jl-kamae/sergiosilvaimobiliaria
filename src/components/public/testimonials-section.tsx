@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getSoldShowcase } from "@/lib/sold-showcase.functions";
 import exterior from "@/assets/casa-exterior.jpg.asset.json";
+import { useLocale } from "@/components/public/locale-provider";
 
 export function TestimonialsSection({
   showTestimonials = true,
@@ -10,6 +11,7 @@ export function TestimonialsSection({
   showTestimonials?: boolean;
   showSold?: boolean;
 }) {
+  const { t } = useLocale();
   const testimonials = useQuery({
     queryKey: ["public", "testimonials"],
     queryFn: async () => {
@@ -40,8 +42,8 @@ export function TestimonialsSection({
       <div className="mx-auto max-w-6xl space-y-14">
         {quotes.length > 0 && (
           <div>
-            <p className="text-xs font-medium uppercase text-gold-deep">Confiança</p>
-            <h2 className="mt-3 font-display text-3xl sm:text-4xl">O que dizem quem já caminhou connosco</h2>
+            <p className="text-xs font-medium uppercase text-gold-deep">{t("testimonials.kicker")}</p>
+            <h2 className="mt-3 font-display text-3xl sm:text-4xl">{t("testimonials.title")}</h2>
             <div className="mt-8 grid gap-5 md:grid-cols-3">
               {quotes.map((item) => (
                 <blockquote key={item.id} className="rounded-md border border-border bg-card p-5 shadow-soft">
@@ -58,11 +60,9 @@ export function TestimonialsSection({
 
         {soldItems.length > 0 && (
           <div>
-            <p className="text-xs font-medium uppercase text-gold-deep">Resultados</p>
-            <h2 className="mt-3 font-display text-3xl sm:text-4xl">Imóveis vendidos recentemente</h2>
-            <p className="mt-3 max-w-xl text-sm text-muted-foreground">
-              Uma amostra do trabalho concluído — o mesmo cuidado que dedicamos a cada angariação.
-            </p>
+            <p className="text-xs font-medium uppercase text-gold-deep">{t("sold.kicker")}</p>
+            <h2 className="mt-3 font-display text-3xl sm:text-4xl">{t("sold.title")}</h2>
+            <p className="mt-3 max-w-xl text-sm text-muted-foreground">{t("sold.text")}</p>
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {soldItems.map((item) => (
                 <article key={item.id} className="overflow-hidden rounded-md border border-border bg-card">
@@ -74,7 +74,7 @@ export function TestimonialsSection({
                       loading="lazy"
                     />
                     <span className="absolute left-3 top-3 rounded-sm bg-foreground px-2.5 py-1 text-[11px] text-background">
-                      Vendido
+                      {t("property.sold")}
                     </span>
                   </div>
                   <div className="p-4">

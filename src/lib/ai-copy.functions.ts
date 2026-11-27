@@ -112,3 +112,48 @@ export const generateSocialCopy = createServerFn({ method: "POST" })
     const ai = await callLovableGateway(system, user);
     return { text: ai ?? socialFallback(data), source: ai ? ("ia" as const) : ("modelo" as const) };
   });
+
+const translateInput = z.object({
+  title: z.string().min(1).max(250),
+  description: z.string().max(8000).optional().default(""),
+});
+
+function fallbackEnglish(data: z.infer<typeof translateInput>) {
+  const title = data.title.trim();
+  const description = data.description.trim();
+  return {
+    title_en: title,
+    description_en: description
+      ? `${description}\n\n(English version pending professional review.)`
+      : "",
+  };
+}
+
+/** Traduz título e descrição PT → EN para o site bilingue. */
+export const translatePropertyToEnglish = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(translateInput)
+  .handler(async ({ context, data }) => {
+    const { data: staff } = await context.supabase.rpc("is_staff");
+    if (!staff) throw new Error("Acesso reservado à equipa.");
+    const system =
+      "You translate Portuguese (Portugal) real-estate listing copy into clear, elegant British English. Keep facts unchanged. Do not invent amenities. Return JSON only with keys title_en and description_en.";
+    const user = JSON.stringify({ title: data.title, description: data.description });
+    const ai = await callLovableGateway(system, user);
+    if (ai) {
+      try {
+        const cleaned = ai.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+        const parsed = JSON.parse(cleaned) as { title_en?: unknown; description_en?: unknown };
+        if (typeof parsed.title_en === "string") {
+          return {
+            title_en: parsed.title_en.trim() || data.title,
+            description_en: typeof parsed.description_en === "string" ? parsed.description_en.trim() : "",
+            source: "ia" as const,
+          };
+        }
+      } catch {
+        /* fall through */
+      }
+    }
+    return { ...fallbackEnglish(data), source: "modelo" as const };
+  });

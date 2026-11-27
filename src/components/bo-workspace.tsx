@@ -22,6 +22,7 @@ import { BoPropertyExtras } from "@/components/bo-property-extras";
 import { BoLeadCrm } from "@/components/bo-lead-crm";
 import { BoPriceHistory } from "@/components/bo-price-history";
 import { extractOps } from "@/lib/property-ops";
+import { extractI18n } from "@/lib/property-i18n";
 
 export const boOptions = (resource: Resource) =>
   queryOptions({
@@ -126,6 +127,11 @@ export function BoWorkspace({ resource }: { resource: Resource }) {
         }
       } else if (edit?.["media"]) {
         values["media"] = edit["media"];
+      }
+      if (edit?.["i18n"]) {
+        values["i18n"] = edit["i18n"];
+      } else {
+        values["i18n"] = extractI18n(edit?.["features"]);
       }
       const publicFeatures = Array.isArray(edit?.["features"])
         ? edit["features"].filter((f) => typeof f === "string")

@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import { SellValuationWizard } from "@/components/public/sell-valuation-wizard";
 import { WhySellWithUs } from "@/components/public/why-sell-with-us";
 import { SiteFooter } from "@/components/public/site-footer";
+import { LocaleSwitcher } from "@/components/public/locale-switcher";
+import { useLocale } from "@/components/public/locale-provider";
+import { localizedCms } from "@/lib/i18n-messages";
 import exterior from "@/assets/casa-exterior.jpg.asset.json";
 
 export const Route = createFileRoute("/vender")({
@@ -45,6 +48,7 @@ const settingsOptions = queryOptions({
 });
 
 function SellPage() {
+  const { locale, t } = useLocale();
   const hydrated = useHydrated();
   const { data: settings } = useQuery({ ...settingsOptions, enabled: hydrated });
   const [menuOpen, setMenuOpen] = useState(false);
@@ -60,30 +64,31 @@ function SellPage() {
     <div className="min-h-screen bg-background">
       <header className="relative z-20 border-b border-border bg-background">
         <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link to="/" aria-label="Sérgio Silva Imobiliária — início">
+          <Link to="/" aria-label={t("nav.homeAria")}>
             <BrandLockup className="flex items-center gap-3" />
           </Link>
-          <nav aria-label="Navegação principal" className="hidden items-center gap-7 md:flex">
+          <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
             <Button variant="link" asChild className="px-0 text-sm">
               <Link to="/" hash="imoveis">
-                Imóveis
+                {t("nav.properties")}
               </Link>
             </Button>
             <Button variant="link" asChild className="px-0 text-sm">
-              <Link to="/vender">Vender</Link>
+              <Link to="/vender">{t("nav.sell")}</Link>
             </Button>
             <Button variant="link" asChild className="px-0 text-sm">
               <Link to="/" hash="sobre">
-                Sobre nós
+                {t("nav.about")}
               </Link>
             </Button>
             <Button variant="link" asChild className="px-0 text-sm">
               <Link to="/" hash="contactos">
-                Contactos
+                {t("nav.contact")}
               </Link>
             </Button>
           </nav>
           <div className="flex items-center gap-2">
+            <LocaleSwitcher className="hidden sm:inline-flex" />
             <Button asChild variant="outline" className="hidden sm:inline-flex">
               <a href={tel}>
                 <Phone />
@@ -94,7 +99,7 @@ function SellPage() {
               variant="ghost"
               size="icon"
               className="md:hidden"
-              aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
+              aria-label={menuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen(!menuOpen)}
             >
@@ -104,18 +109,21 @@ function SellPage() {
         </div>
         {menuOpen && (
           <nav
-            aria-label="Navegação móvel"
+            aria-label="Mobile"
             className="absolute inset-x-0 top-20 flex flex-col border-b border-border bg-background p-5 shadow-soft"
           >
+            <div className="mb-3">
+              <LocaleSwitcher />
+            </div>
             {[
-              ["Imóveis", "/#imoveis"],
-              ["Vender", "/vender"],
-              ["Sobre nós", "/#sobre"],
-              ["Contactos", "/#contactos"],
-            ].map(([label, href]) => (
-              <Button key={label} variant="ghost" asChild className="justify-start">
-                <a href={href} onClick={() => setMenuOpen(false)}>
-                  {label}
+              { label: t("nav.properties"), href: "/#imoveis" },
+              { label: t("nav.sell"), href: "/vender" },
+              { label: t("nav.about"), href: "/#sobre" },
+              { label: t("nav.contact"), href: "/#contactos" },
+            ].map((item) => (
+              <Button key={item.label} variant="ghost" asChild className="justify-start">
+                <a href={item.href} onClick={() => setMenuOpen(false)}>
+                  {item.label}
                 </a>
               </Button>
             ))}
@@ -131,7 +139,7 @@ function SellPage() {
                 ? `/api/public/site-image/hero?v=${encodeURIComponent(content["hero_image"])}`
                 : exterior.url
             }
-            alt="Fachada residencial com luz natural — fotografia ilustrativa"
+            alt=""
             className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
             fetchPriority="high"
           />
@@ -139,7 +147,7 @@ function SellPage() {
           <div className="public-enter mx-auto w-full max-w-6xl px-5 pb-16 sm:px-8">
             <p className="flex items-center gap-2 text-sm font-medium">
               <span className="h-px w-8 bg-gold" />
-              {content["sell_hero_kicker"] || "Avaliação gratuita · Todo o país"}
+              {localizedCms(locale, content, "sell_hero_kicker", "sell.heroKicker")}
             </p>
             <h1 className="mt-6 max-w-xl text-4xl leading-[1.12] sm:text-6xl">
               Sérgio Silva
@@ -147,16 +155,15 @@ function SellPage() {
               <span className="text-gold">Imobiliária</span>
             </h1>
             <p className="mt-6 max-w-lg font-display text-2xl leading-snug sm:text-3xl">
-              {content["sell_hero_title"] || "Venda o seu imóvel com confiança."}
+              {localizedCms(locale, content, "sell_hero_title", "sell.heroTitle")}
             </p>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-photo-foreground/90">
-              {content["sell_hero_text"] ||
-                "Uma estimativa rápida e a avaliação gratuita da equipa — com o cuidado de quem acompanha cada venda até ao fim."}
+              {localizedCms(locale, content, "sell_hero_text", "sell.heroText")}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="h-12 bg-gold text-accent-foreground hover:bg-gold-soft">
                 <a href="#avaliacao">
-                  {content["sell_hero_button"] || "Começar a avaliação"}
+                  {localizedCms(locale, content, "sell_hero_button", "sell.heroButton")}
                   <ArrowRight />
                 </a>
               </Button>
@@ -166,12 +173,12 @@ function SellPage() {
                 size="lg"
                 className="h-12 border-photo-foreground/60 bg-transparent text-photo-foreground hover:bg-photo-foreground hover:text-photo-overlay"
               >
-                <a href="#porque-vender">Porquê vender connosco</a>
+                <a href="#porque-vender">{t("sell.whyCta")}</a>
               </Button>
             </div>
           </div>
           {!content["hero_image"] && (
-            <span className="absolute bottom-5 right-5 text-[10px] text-photo-foreground/80">Fotografia ilustrativa</span>
+            <span className="absolute bottom-5 right-5 text-[10px] text-photo-foreground/80">{t("sell.photoCredit")}</span>
           )}
         </section>
 
@@ -184,14 +191,13 @@ function SellPage() {
         <section id="avaliacao" className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24">
           <div className="mx-auto mb-12 max-w-2xl text-center">
             <p className="text-xs font-medium uppercase text-gold-deep">
-              {content["sell_form_kicker"] || "Simulador"}
+              {localizedCms(locale, content, "sell_form_kicker", "sell.formKicker")}
             </p>
             <h2 className="mt-4 text-3xl leading-tight sm:text-4xl">
-              {content["sell_form_title"] || "Avaliação gratuita, passo a passo"}
+              {localizedCms(locale, content, "sell_form_title", "sell.formTitle")}
             </h2>
             <p className="mt-5 text-sm leading-7 text-muted-foreground">
-              {content["sell_form_text"] ||
-                "Indique a tipologia, área, localização e estado do imóvel. Recebe uma estimativa indicativa e pode pedir a avaliação profissional da equipa."}
+              {localizedCms(locale, content, "sell_form_text", "sell.formText")}
             </p>
           </div>
           <SellValuationWizard />
@@ -200,10 +206,8 @@ function SellPage() {
         <section className="bg-primary px-5 py-14 text-primary-foreground sm:px-8 sm:py-20">
           <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-2 md:items-center">
             <div>
-              <p className="text-xs uppercase text-gold">Prefere falar directamente?</p>
-              <h2 className="mt-4 text-3xl leading-tight sm:text-4xl">
-                Sede na Guarda. Acompanhamos a venda do seu imóvel em todo o país.
-              </h2>
+              <p className="text-xs uppercase text-gold">{t("sell.contactKicker")}</p>
+              <h2 className="mt-4 text-3xl leading-tight sm:text-4xl">{t("sell.contactTitle")}</h2>
             </div>
             <div className="space-y-5 md:justify-self-end">
               <a className="flex items-center gap-4 text-xl" href={tel}>
@@ -215,8 +219,8 @@ function SellPage() {
                 {email}
               </a>
               <Button asChild variant="outline" className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground hover:text-primary">
-                <a href={`mailto:${email}?subject=${encodeURIComponent("Avaliação gratuita do meu imóvel")}`}>
-                  Escrever-nos
+                <a href={`mailto:${email}?subject=${encodeURIComponent(t("cta.freeValuation"))}`}>
+                  {t("sell.writeUs")}
                   <ArrowRight />
                 </a>
               </Button>
