@@ -17,9 +17,10 @@ export function BoEmailPreview() {
           </p>
           <h1 className="mt-3 font-display text-4xl leading-tight">Templates de email</h1>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            Pré-visualização dos emails de marca. Os pedidos do site usam estes modelos. A recuperação
-            de palavra-passe usa o mesmo design quando o envio de marca está activo; caso contrário,
-            confirme também o template em More → Emails na Lovable.
+            Pré-visualização de todos os emails de marca: alertas do site, confirmações ao cliente e os
+            6 templates Auth (confirmação, convite, magic link, alteração de email, recuperação e
+            reautenticação). Em More → Emails na Lovable, use «Customize auth emails» / publique para
+            o Auth deixar de enviar o modelo genérico.
           </p>
         </div>
       </section>

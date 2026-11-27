@@ -1,6 +1,6 @@
 /** Versão e histórico do produto (semver). Atualizar sempre que se fecha feat/fix/breaking. */
 
-export const APP_VERSION = "1.6.1";
+export const APP_VERSION = "1.6.2";
 
 export type ChangeKind = "major" | "minor" | "patch";
 export type ChangeItemType = "feat" | "fix" | "improve";
@@ -37,6 +37,17 @@ export const itemTypeLabels: Record<ChangeItemType, string> = {
 
 /** Releases mais recentes primeiro. */
 export const changelog: ChangelogRelease[] = [
+  {
+    version: "1.6.2",
+    date: "2026-11-27",
+    kind: "patch",
+    title: "Todos os emails Auth com a marca",
+    summary: "Os 6 templates Auth passam a usar o design dourado/champagne da imobiliária.",
+    items: [
+      { type: "improve", text: "Templates Auth: confirmação, convite, magic link, alteração de email, recuperação e reautenticação." },
+      { type: "feat", text: "Pré-visualização completa de Auth + app em /backoffice/emails." },
+    ],
+  },
   {
     version: "1.6.1",
     date: "2026-11-27",

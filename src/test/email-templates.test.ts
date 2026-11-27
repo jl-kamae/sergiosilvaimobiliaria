@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  clientConfirmationEmail,
-  lovablePasswordRecoveryTemplate,
-  passwordRecoveryEmail,
-  staffAlertEmail,
-} from "@/lib/email-templates";
+import { authEmailDefs, readAuthTemplateFromDisk, renderAuthEmailHtml } from "@/lib/auth-email-templates";
+import { clientConfirmationEmail, passwordRecoveryEmail, staffAlertEmail } from "@/lib/email-templates";
 
 describe("email templates", () => {
   it("builds branded staff alerts with structured details", () => {
@@ -44,7 +40,26 @@ describe("email templates", () => {
     expect(visit.html).toContain("15:00");
   });
 
-  it("builds branded password recovery for app and Lovable Auth", () => {
+  it("covers all six auth email templates on disk", () => {
+    expect(authEmailDefs.map((d) => d.id)).toEqual([
+      "confirmation",
+      "invite",
+      "magic_link",
+      "email_change",
+      "recovery",
+      "reauthentication",
+    ]);
+    for (const def of authEmailDefs) {
+      const html = readAuthTemplateFromDisk(def);
+      expect(html).toContain("Sérgio Silva Imobiliária");
+      expect(html).toContain(def.title);
+      if (def.otp) expect(html).toContain("{{ .Token }}");
+      else expect(html).toContain("{{ .ConfirmationURL }}");
+      expect(renderAuthEmailHtml(def)).toContain(def.ctaLabel || "{{ .Token }}");
+    }
+  });
+
+  it("builds branded password recovery for app send", () => {
     const app = passwordRecoveryEmail({
       resetUrl: "https://exemplo.pt/reset-password",
       email: "joao@exemplo.pt",
@@ -52,9 +67,5 @@ describe("email templates", () => {
     expect(app.subject.toLowerCase()).toContain("palavra-passe");
     expect(app.html).toContain("Escolher nova palavra-passe");
     expect(app.html).toContain("https://exemplo.pt/reset-password");
-
-    const auth = lovablePasswordRecoveryTemplate();
-    expect(auth.html).toContain("{{ .ConfirmationURL }}");
-    expect(auth.html).toContain("Sérgio Silva Imobiliária");
   });
 });

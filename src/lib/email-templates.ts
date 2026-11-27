@@ -1,5 +1,7 @@
 /** Templates HTML de email — marca Sérgio Silva Imobiliária (clientes de email seguros). */
 
+import { authEmailDefs, previewAuthEmail } from "@/lib/auth-email-templates";
+
 export type EmailKind = "avaliacao" | "alerta_comprador" | "visita" | "contacto";
 
 const BRAND = {
@@ -265,30 +267,6 @@ export function passwordRecoveryEmail(input: { resetUrl: string; email?: string 
   };
 }
 
-/**
- * Template Auth Lovable/Supabase (variável {{ .ConfirmationURL }}).
- * Usar em More → Emails → Password reset, ou em supabase/templates/recovery.html.
- */
-export function lovablePasswordRecoveryTemplate() {
-  return {
-    subject: "Recuperar palavra-passe — Sérgio Silva Imobiliária",
-    html: shell({
-      preheader: "Escolha uma nova palavra-passe para a área da equipa.",
-      eyebrow: "Segurança da conta",
-      title: "Redefinir a palavra-passe",
-      intro:
-        "Recebemos um pedido para redefinir a palavra-passe da área da equipa. Utilize o botão abaixo para escolher uma nova. O link é temporário e de uso único.",
-      bodyHtml: "",
-      cta: {
-        label: "Escolher nova palavra-passe",
-        href: "{{ .ConfirmationURL }}",
-        rawHref: true,
-      },
-      note: "Se não pediu esta recuperação, ignore este email. A palavra-passe actual mantém-se.",
-    }),
-  };
-}
-
 export function previewEmailCatalog() {
   return [
     {
@@ -322,12 +300,22 @@ export function previewEmailCatalog() {
       }),
     },
     {
-      id: "password-recovery",
-      label: "Recuperação de palavra-passe",
+      id: "cliente-alerta",
+      label: "Confirmação cliente · Alerta de procura",
+      ...clientConfirmationEmail({
+        kind: "alerta_comprador",
+        name: "Rita Sousa",
+        summaryLines: ["Zona: Guarda", "Tipologia: T2", "Orçamento máximo: 220 000 €"],
+      }),
+    },
+    {
+      id: "password-recovery-app",
+      label: "App · Recuperação (Resend)",
       ...passwordRecoveryEmail({
         resetUrl: `${siteUrl()}/reset-password`,
         email: "equipa@exemplo.pt",
       }),
     },
+    ...authEmailDefs.map((def) => previewAuthEmail(def)),
   ];
 }
