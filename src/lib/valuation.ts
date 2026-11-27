@@ -1,4 +1,4 @@
-/** Estimativa indicativa para o simulador «Avaliação gratuita» (zona Guarda). */
+/** Estimativa indicativa para o simulador «Avaliação gratuita» (Portugal). */
 
 export const propertyTypes = [
   { id: "apartamento", label: "Apartamento" },
@@ -17,15 +17,28 @@ export const propertyConditions = [
   { id: "a_renovar", label: "A necessitar de obras", factor: 0.82 },
 ] as const;
 
+/** Distritos e opções de localização em todo o país. */
 export const councils = [
+  "Aveiro",
+  "Beja",
+  "Braga",
+  "Bragança",
+  "Castelo Branco",
+  "Coimbra",
+  "Évora",
+  "Faro",
   "Guarda",
-  "Seia",
-  "Gouveia",
-  "Celorico da Beira",
-  "Pinhel",
-  "Trancoso",
-  "Sabugal",
-  "Almeida",
+  "Leiria",
+  "Lisboa",
+  "Portalegre",
+  "Porto",
+  "Santarém",
+  "Setúbal",
+  "Viana do Castelo",
+  "Vila Real",
+  "Viseu",
+  "Açores",
+  "Madeira",
   "Outro",
 ] as const;
 
@@ -34,13 +47,13 @@ export type PropertyConditionId = (typeof propertyConditions)[number]["id"];
 export type CouncilId = (typeof councils)[number];
 export type TypologyId = (typeof typologies)[number];
 
-/** Valores médios indicativos €/m² na área da Guarda (referência de mercado aproximada). */
+/** Valores médios indicativos €/m² (referência nacional aproximada; ajustada por distrito). */
 const baseEurPerSqm: Record<PropertyTypeId, number> = {
-  apartamento: 980,
-  moradia: 1050,
-  terreno: 45,
-  loja: 720,
-  escritorio: 780,
+  apartamento: 1600,
+  moradia: 1450,
+  terreno: 80,
+  loja: 1400,
+  escritorio: 1500,
 };
 
 const typologyBoost: Partial<Record<TypologyId, number>> = {
@@ -54,15 +67,27 @@ const typologyBoost: Partial<Record<TypologyId, number>> = {
 };
 
 const councilFactor: Partial<Record<CouncilId, number>> = {
-  Guarda: 1,
-  Seia: 0.96,
-  Gouveia: 0.94,
-  "Celorico da Beira": 0.9,
-  Pinhel: 0.88,
-  Trancoso: 0.9,
-  Sabugal: 0.86,
-  Almeida: 0.85,
-  Outro: 0.92,
+  Lisboa: 2.35,
+  Porto: 1.85,
+  Setúbal: 1.55,
+  Faro: 1.7,
+  Aveiro: 1.2,
+  Braga: 1.25,
+  Coimbra: 1.15,
+  Leiria: 1.15,
+  Santarém: 1.05,
+  Madeira: 1.45,
+  Açores: 1.1,
+  Viseu: 0.85,
+  Guarda: 0.62,
+  "Castelo Branco": 0.7,
+  "Vila Real": 0.75,
+  Bragança: 0.68,
+  "Viana do Castelo": 1.05,
+  Évora: 0.95,
+  Beja: 0.72,
+  Portalegre: 0.7,
+  Outro: 1,
 };
 
 export type ValuationInput = {
@@ -85,7 +110,7 @@ export function estimatePropertyValue(input: ValuationInput): ValuationEstimate 
   const condition = propertyConditions.find((c) => c.id === input.condition)?.factor ?? 1;
   const typeBase = baseEurPerSqm[input.propertyType];
   const typo = typologyBoost[input.typology] ?? 1;
-  const place = councilFactor[input.council] ?? 0.92;
+  const place = councilFactor[input.council] ?? 1;
   const eurPerSqm = Math.round(typeBase * condition * typo * place);
   const mid = Math.round((eurPerSqm * area) / 500) * 500;
   const low = Math.round((mid * 0.9) / 500) * 500;

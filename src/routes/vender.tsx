@@ -17,7 +17,7 @@ export const Route = createFileRoute("/vender")({
       {
         name: "description",
         content:
-          "Avaliação gratuita e plano de marketing completo para vender o seu imóvel na Guarda. Fotografia profissional, divulgação e acompanhamento até à escritura.",
+          "Avaliação gratuita e plano de marketing completo para vender o seu imóvel em todo o país. Sede na Guarda. Fotografia profissional, divulgação e acompanhamento até à escritura.",
       },
       { property: "og:title", content: "Venda o seu imóvel — Sérgio Silva Imobiliária" },
       {
@@ -139,7 +139,7 @@ function SellPage() {
           <div className="public-enter mx-auto w-full max-w-6xl px-5 pb-16 sm:px-8">
             <p className="flex items-center gap-2 text-sm font-medium">
               <span className="h-px w-8 bg-gold" />
-              {content["sell_hero_kicker"] || "Avaliação gratuita · Guarda"}
+              {content["sell_hero_kicker"] || "Avaliação gratuita · Todo o país"}
             </p>
             <h1 className="mt-6 max-w-xl text-4xl leading-[1.12] sm:text-6xl">
               Sérgio Silva
@@ -202,7 +202,7 @@ function SellPage() {
             <div>
               <p className="text-xs uppercase text-gold">Prefere falar directamente?</p>
               <h2 className="mt-4 text-3xl leading-tight sm:text-4xl">
-                Estamos na Guarda, prontos para avaliar o seu imóvel.
+                Sede na Guarda. Acompanhamos a venda do seu imóvel em todo o país.
               </h2>
             </div>
             <div className="space-y-5 md:justify-self-end">

@@ -21,11 +21,23 @@ describe("estimatePropertyValue", () => {
       propertyType: "moradia" as const,
       typology: "T4" as const,
       areaUtil: 180,
-      council: "Guarda" as const,
+      council: "Porto" as const,
     };
     const renovated = estimatePropertyValue({ ...base, condition: "renovado" });
     const toRenovate = estimatePropertyValue({ ...base, condition: "a_renovar" });
     expect(renovated.mid).toBeGreaterThan(toRenovate.mid);
+  });
+
+  it("values Lisboa above inland districts for the same property", () => {
+    const base = {
+      propertyType: "apartamento" as const,
+      typology: "T2" as const,
+      areaUtil: 85,
+      condition: "bom" as const,
+    };
+    const lisboa = estimatePropertyValue({ ...base, council: "Lisboa" });
+    const guarda = estimatePropertyValue({ ...base, council: "Guarda" });
+    expect(lisboa.mid).toBeGreaterThan(guarda.mid);
   });
 
   it("formats a clear summary for the backoffice contact message", () => {
@@ -33,13 +45,13 @@ describe("estimatePropertyValue", () => {
       propertyType: "apartamento" as const,
       typology: "T2" as const,
       areaUtil: 85,
-      council: "Seia" as const,
+      council: "Coimbra" as const,
       condition: "bom" as const,
     };
     const estimate = estimatePropertyValue(input);
     const summary = formatValuationSummary(input, estimate);
     expect(summary).toContain("avaliação gratuita");
-    expect(summary).toContain("Seia");
+    expect(summary).toContain("Coimbra");
     expect(summary).toContain(formatEuro(estimate.mid));
   });
 });

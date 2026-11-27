@@ -4,7 +4,7 @@ export type Resource=typeof resources[number];
 export type Field={key:string;label:string;type?:'number'|'textarea'|'email'|'datetime-local'|'checkbox';options?:string[];required?:boolean};
 export const labels:Record<Resource,string>={imoveis:'Imóveis',contactos:'Contactos',agenda:'Agenda',conteudos:'Conteúdos',definicoes:'Definições'};
 export const contentTextFields:Field[]=[
- {key:'hero_kicker',label:'Abertura · linha pequena (ex.: Guarda · Portugal)'},{key:'hero_title',label:'Abertura · frase inspiradora principal'},{key:'hero_text',label:'Abertura · texto',type:'textarea'},{key:'hero_button',label:'Abertura · texto do botão'},
+ {key:'hero_kicker',label:'Abertura · linha pequena (ex.: Sede na Guarda · Todo o país)'},{key:'hero_title',label:'Abertura · frase inspiradora principal'},{key:'hero_text',label:'Abertura · texto',type:'textarea'},{key:'hero_button',label:'Abertura · texto do botão'},
  {key:'value1_title',label:'Valor 1 · título'},{key:'value1_text',label:'Valor 1 · texto'},{key:'value2_title',label:'Valor 2 · título'},{key:'value2_text',label:'Valor 2 · texto'},{key:'value3_title',label:'Valor 3 · título'},{key:'value3_text',label:'Valor 3 · texto'},
  {key:'showcase_kicker',label:'Imóveis · linha pequena'},{key:'showcase_title',label:'Imóveis · título'},{key:'showcase_text',label:'Imóveis · texto'},
  {key:'quote',label:'Frase inspiradora intermédia'},{key:'quote_caption',label:'Frase intermédia · assinatura'},

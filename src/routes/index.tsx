@@ -19,10 +19,10 @@ export const Route = createFileRoute("/")({
   validateSearch: zodValidator(searchSchema),
   head: () => ({
     meta: [
-      { title: "Sérgio Silva Imobiliária — A sua próxima casa, na Guarda" },
-      { name: "description", content: "Encontre o espaço para a sua próxima história com a Sérgio Silva Imobiliária. Compra, venda e arrendamento na Guarda, com acompanhamento próximo." },
+      { title: "Sérgio Silva Imobiliária — A sua próxima casa, em todo o país" },
+      { name: "description", content: "Encontre o espaço para a sua próxima história com a Sérgio Silva Imobiliária. Compra, venda e arrendamento em todo o país, com sede na Guarda e acompanhamento próximo." },
       { property: "og:title", content: "Sérgio Silva Imobiliária — A sua próxima casa" },
-      { property: "og:description", content: "Casas, novos começos e um acompanhamento próximo. Conheça os imóveis e fale com a Sérgio Silva Imobiliária, na Guarda." },
+      { property: "og:description", content: "Casas, novos começos e um acompanhamento próximo. Conheça os imóveis e fale com a Sérgio Silva Imobiliária — sede na Guarda, em todo o país." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -82,7 +82,7 @@ function PublicHomePage() {
           <img src={content["hero_image"] ? `/api/public/site-image/hero?v=${encodeURIComponent(content["hero_image"])}` : hero.url} alt="Moradia contemporânea com piscina e espaços luminosos — fotografia ilustrativa" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" fetchPriority="high" />
           <div className="absolute inset-0 -z-10 bg-photo-overlay/45" />
           <div className="public-enter mx-auto w-full max-w-6xl px-5 pb-16 sm:px-8">
-            <p className="flex items-center gap-2 text-sm font-medium"><span className="h-px w-8 bg-gold" />{content["hero_kicker"] || "Guarda · Portugal"}</p>
+            <p className="flex items-center gap-2 text-sm font-medium"><span className="h-px w-8 bg-gold" />{content["hero_kicker"] || "Sede na Guarda · Todo o país"}</p>
             <h1 className="mt-6 max-w-xl text-4xl leading-[1.12] sm:text-6xl">Sérgio Silva<br /><span className="text-gold">Imobiliária</span></h1>
             <p className="mt-6 max-w-lg font-display text-2xl leading-snug sm:text-3xl">{content["hero_title"] || "Não é apenas uma casa. É onde a sua história acontece."}</p>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-photo-foreground/90">{content["hero_text"] || "Novos começos, lugares especiais e a tranquilidade de ter alguém ao seu lado."}</p>
@@ -106,7 +106,7 @@ function PublicHomePage() {
         {!hidden("hide_about") && <section id="sobre" className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24">
           <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2 md:gap-16">
             <img src={content["about_image"] ? `/api/public/site-image/about?v=${encodeURIComponent(content["about_image"])}` : interior.url} alt="Interior luminoso e acolhedor de uma casa — fotografia ilustrativa" className="aspect-[5/4] w-full rounded-md object-cover" loading="lazy" />
-            <div><p className="text-xs font-medium uppercase text-gold-deep">Sérgio Silva Imobiliária</p><h2 className="mt-4 text-3xl leading-tight sm:text-4xl">{content["about_title"] || <>Cada casa tem uma história.<br />A próxima pode ser a sua.</>}</h2><p className="mt-6 text-sm leading-7 text-muted-foreground">{content["about_text"] || "Na Guarda, acompanhamos quem procura um novo lugar para viver e quem está pronto para dar o próximo passo. Com proximidade, atenção e respeito pelo que torna cada decisão única."}</p><p className="mt-4 text-sm leading-7 text-muted-foreground">{content["about_text_2"] || "Porque comprar ou vender uma casa é mais do que mudar de morada. É começar um novo capítulo."}</p><div className="mt-7 flex flex-wrap gap-3"><Button asChild variant="outline" size="lg"><Link to="/vender">Vender o meu imóvel<ArrowRight /></Link></Button><Button asChild variant="ghost" size="lg"><a href={`mailto:${email}`}>Vamos conversar</a></Button></div></div>
+            <div><p className="text-xs font-medium uppercase text-gold-deep">Sérgio Silva Imobiliária</p><h2 className="mt-4 text-3xl leading-tight sm:text-4xl">{content["about_title"] || <>Cada casa tem uma história.<br />A próxima pode ser a sua.</>}</h2><p className="mt-6 text-sm leading-7 text-muted-foreground">{content["about_text"] || "Com sede na Guarda e presença em todo o país, acompanhamos quem procura um novo lugar para viver e quem está pronto para dar o próximo passo. Com proximidade, atenção e respeito pelo que torna cada decisão única."}</p><p className="mt-4 text-sm leading-7 text-muted-foreground">{content["about_text_2"] || "Porque comprar ou vender uma casa é mais do que mudar de morada. É começar um novo capítulo."}</p><div className="mt-7 flex flex-wrap gap-3"><Button asChild variant="outline" size="lg"><Link to="/vender">Vender o meu imóvel<ArrowRight /></Link></Button><Button asChild variant="ghost" size="lg"><a href={`mailto:${email}`}>Vamos conversar</a></Button></div></div>
           </div>
         </section>}
         <section id="contactos" className="scroll-mt-20 bg-primary px-5 py-14 text-primary-foreground sm:px-8 sm:py-20">

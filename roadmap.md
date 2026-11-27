@@ -27,6 +27,6 @@
 
 ## Por confirmar com o cliente
 
-- [x] Contactos reais e zona de atuação Guarda atualizados e verificados no site.
+- [x] Contactos reais e zona de atuação (sede na Guarda, todo o país) atualizados e verificados no site.
 - Horário real (por confirmar); morada, telefone e email recebidos e atualizados.
 - Imóveis, fotografias e textos verdadeiros para substituir os dados de demonstração.

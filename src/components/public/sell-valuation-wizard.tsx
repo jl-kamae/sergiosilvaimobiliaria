@@ -208,7 +208,7 @@ export function SellValuationWizard() {
         <div className="public-enter space-y-6">
           <div>
             <h3 className="text-2xl">Onde se situa o imóvel?</h3>
-            <p className="mt-2 text-sm text-muted-foreground">Trabalhamos na Guarda e concelhos vizinhos.</p>
+            <p className="mt-2 text-sm text-muted-foreground">Com sede na Guarda, acompanhamos imóveis em todo o país.</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {councils.map((council) => (
