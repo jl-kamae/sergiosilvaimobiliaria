@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
-import { dashboardStatsOptions, staffIdentityOptions, ROLE_LABELS } from "@/lib/auth";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { dashboardStatsOptions, staffIdentityOptions } from "@/lib/auth";
+import { BoDashboard } from "@/components/bo-dashboard";
 import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/_authenticated/backoffice/")({
@@ -34,46 +34,11 @@ function DashboardPage() {
   const { data: me } = useSuspenseQuery(staffIdentityOptions());
   const { data: stats } = useSuspenseQuery(dashboardStatsOptions());
 
-  const cards = [
-    { label: "Imóveis publicados", value: stats.published },
-    { label: "Imóveis em carteira", value: stats.total },
-    { label: "Novos contactos (30 dias)", value: stats.leadsNew },
-    { label: "Contactos totais", value: stats.leadsTotal },
-    { label: "Visitas agendadas", value: stats.visitsUpcoming },
-    { label: "Imóveis reservados", value: stats.reserved },
-  ];
-
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-4xl">Bom dia, {me.profile?.display_name?.split(" ")[0] ?? "equipa"}.</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {me.roles.length > 0
-            ? `Papel${me.roles.length > 1 ? "s" : ""} nesta conta: ${me.roles
-                .map((role) => ROLE_LABELS[role])
-                .join(", ")}.`
-            : "Ainda não tem um papel atribuído — peça a um administrador."}
-        </p>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {cards.map((card) => (
-          <Card key={card.label} className="shadow-soft">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-normal text-muted-foreground">
-                {card.label}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="font-display text-4xl">{card.value}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-
+    <div>
+      <BoDashboard me={me} stats={stats} />
       {me.roles.length === 0 ? (
-        <Badge variant="secondary" className="text-xs">
+        <Badge variant="secondary" className="mt-6 text-xs">
           Sem papel atribuído: vai ver apenas informação pública.
         </Badge>
       ) : null}

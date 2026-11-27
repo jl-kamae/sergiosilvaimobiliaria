@@ -52,43 +52,91 @@ export const getDashboardStats = createServerFn({ method: "GET" })
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
     const now = new Date().toISOString();
 
-    const [published, total, reserved, sold, leadsNew, leadsTotal, visitsUpcoming, visitsTotal] =
-      await Promise.all([
-        context.supabase
-          .from("properties")
-          .select("id", { count: "exact", head: true })
-          .eq("status", "publicado"),
-        context.supabase.from("properties").select("id", { count: "exact", head: true }),
-        context.supabase
-          .from("properties")
-          .select("id", { count: "exact", head: true })
-          .eq("status", "reservado"),
-        context.supabase
-          .from("properties")
-          .select("id", { count: "exact", head: true })
-          .eq("status", "vendido"),
-        context.supabase
-          .from("leads")
-          .select("id", { count: "exact", head: true })
-          .gte("created_at", thirtyDaysAgo),
-        context.supabase.from("leads").select("id", { count: "exact", head: true }),
-        context.supabase
-          .from("visits")
-          .select("id", { count: "exact", head: true })
-          .gte("scheduled_at", now)
-          .in("status", ["pendente", "confirmada"]),
-        context.supabase.from("visits").select("id", { count: "exact", head: true }),
-      ]);
+    const [
+      published,
+      total,
+      reserved,
+      sold,
+      draft,
+      leadsNew,
+      leadsTotal,
+      visitsUpcoming,
+      visitsTotal,
+      leadStatuses,
+      recentLeads,
+      upcomingVisits,
+      spotlight,
+    ] = await Promise.all([
+      context.supabase
+        .from("properties")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "publicado"),
+      context.supabase.from("properties").select("id", { count: "exact", head: true }),
+      context.supabase
+        .from("properties")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "reservado"),
+      context.supabase
+        .from("properties")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "vendido"),
+      context.supabase
+        .from("properties")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "rascunho"),
+      context.supabase
+        .from("leads")
+        .select("id", { count: "exact", head: true })
+        .gte("created_at", thirtyDaysAgo),
+      context.supabase.from("leads").select("id", { count: "exact", head: true }),
+      context.supabase
+        .from("visits")
+        .select("id", { count: "exact", head: true })
+        .gte("scheduled_at", now)
+        .in("status", ["pendente", "confirmada"]),
+      context.supabase.from("visits").select("id", { count: "exact", head: true }),
+      context.supabase.from("leads").select("status"),
+      context.supabase
+        .from("leads")
+        .select("id,name,status,email,phone,source,created_at")
+        .order("created_at", { ascending: false })
+        .limit(5),
+      context.supabase
+        .from("visits")
+        .select("id,scheduled_at,status,notes,properties(title,reference),leads(name)")
+        .gte("scheduled_at", now)
+        .in("status", ["pendente", "confirmada"])
+        .order("scheduled_at", { ascending: true })
+        .limit(4),
+      context.supabase
+        .from("properties")
+        .select(
+          "id,title,reference,price,status,council,zone,rooms,property_type,property_media(id,url,caption,kind,is_primary,sort_order)",
+        )
+        .in("status", ["publicado", "reservado", "rascunho"])
+        .order("updated_at", { ascending: false })
+        .limit(3),
+    ]);
+
+    const funnel: Record<string, number> = {};
+    for (const row of leadStatuses.data ?? []) {
+      funnel[row.status] = (funnel[row.status] ?? 0) + 1;
+    }
 
     return {
       published: published.count ?? 0,
       total: total.count ?? 0,
       reserved: reserved.count ?? 0,
       sold: sold.count ?? 0,
+      draft: draft.count ?? 0,
       leadsNew: leadsNew.count ?? 0,
       leadsTotal: leadsTotal.count ?? 0,
       visitsUpcoming: visitsUpcoming.count ?? 0,
       visitsTotal: visitsTotal.count ?? 0,
+      funnel,
+      recentLeads: recentLeads.data ?? [],
+      upcomingVisits: upcomingVisits.data ?? [],
+      spotlight: spotlight.data ?? [],
     };
   });
 
