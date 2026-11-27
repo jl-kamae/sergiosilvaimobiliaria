@@ -145,7 +145,7 @@ function PublicHomePage() {
           <nav aria-label="Navegação principal" className="hidden items-center gap-7 md:flex">
             <Button variant="link" asChild className="px-0 text-sm"><a href="#imoveis">Imóveis</a></Button>
             <Button variant="link" asChild className="px-0 text-sm"><Link to="/vender">Vender</Link></Button>
-            <Button variant="link" asChild className="px-0 text-sm"><a href="#sobre">Sobre nós</a></Button>
+            {!hidden("hide_about") && <Button variant="link" asChild className="px-0 text-sm"><a href="#sobre">Sobre nós</a></Button>}
             <Button variant="link" asChild className="px-0 text-sm"><a href="#contactos">Contactos</a></Button>
           </nav>
           <div className="flex items-center gap-2">
@@ -153,7 +153,7 @@ function PublicHomePage() {
             <Button variant="ghost" size="icon" className="md:hidden" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</Button>
           </div>
         </div>
-        {menuOpen && <nav aria-label="Navegação móvel" className="absolute inset-x-0 top-20 flex flex-col border-b border-border bg-background p-5 shadow-soft">{[["Imóveis", "#imoveis"], ["Vender", "/vender"], ["Sobre nós", "#sobre"], ["Contactos", "#contactos"]].map(([label, href]) => <Button key={label} variant="ghost" asChild className="justify-start"><a href={href} onClick={() => setMenuOpen(false)}>{label}</a></Button>)}</nav>}
+        {menuOpen && <nav aria-label="Navegação móvel" className="absolute inset-x-0 top-20 flex flex-col border-b border-border bg-background p-5 shadow-soft">{([["Imóveis", "#imoveis"], ["Vender", "/vender"], ...(!hidden("hide_about") ? [["Sobre nós", "#sobre"] as const] : []), ["Contactos", "#contactos"]].map(([label, href]) => <Button key={label} variant="ghost" asChild className="justify-start"><a href={href} onClick={() => setMenuOpen(false)}>{label}</a></Button>)}</nav>}
       </header>
       <main>
         <section id="inicio" className="public-hero relative isolate flex items-center overflow-hidden bg-photo-overlay text-photo-foreground">
@@ -178,8 +178,11 @@ function PublicHomePage() {
           </div>
         </section>}
         <PropertyShowcase properties={data?.properties ?? []} loading={isPending} failed={isError} email={email} content={content} filters={filters} onFilters={onFilters} />
-        <BuyerAlert />
-        <TestimonialsSection />
+        {!hidden("hide_buyer_alert") && <BuyerAlert />}
+        <TestimonialsSection
+          showTestimonials={!hidden("hide_testimonials")}
+          showSold={!hidden("hide_sold")}
+        />
         {!hidden("hide_quote") && <section className="border-y border-border bg-secondary px-5 py-16 text-center sm:px-8 sm:py-20">
           <div className="mx-auto max-w-3xl"><span className="font-display text-5xl leading-none text-gold-deep">“</span><p className="mt-3 font-display text-3xl leading-snug sm:text-4xl">{content["quote"] || "Há lugares que visitamos. E há lugares a que chamamos casa."}</p><p className="mt-6 text-xs uppercase text-muted-foreground">{content["quote_caption"] || "Vamos encontrar o seu."}</p></div>
         </section>}

@@ -3,7 +3,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { getSoldShowcase } from "@/lib/sold-showcase.functions";
 import exterior from "@/assets/casa-exterior.jpg.asset.json";
 
-export function TestimonialsSection() {
+export function TestimonialsSection({
+  showTestimonials = true,
+  showSold = true,
+}: {
+  showTestimonials?: boolean;
+  showSold?: boolean;
+}) {
   const testimonials = useQuery({
     queryKey: ["public", "testimonials"],
     queryFn: async () => {
@@ -16,15 +22,17 @@ export function TestimonialsSection() {
       if (error) throw error;
       return data ?? [];
     },
+    enabled: showTestimonials,
   });
 
   const sold = useQuery({
     queryKey: ["public", "sold-showcase"],
     queryFn: () => getSoldShowcase(),
+    enabled: showSold,
   });
 
-  const quotes = testimonials.data ?? [];
-  const soldItems = sold.data?.items ?? [];
+  const quotes = showTestimonials ? (testimonials.data ?? []) : [];
+  const soldItems = showSold ? (sold.data?.items ?? []) : [];
   if (quotes.length === 0 && soldItems.length === 0) return null;
 
   return (

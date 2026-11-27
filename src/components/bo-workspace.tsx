@@ -15,6 +15,7 @@ import { fields, labels, type Resource } from "@/lib/bo-models";
 import { supabase } from "@/integrations/supabase/client";
 import { AgendaCalendar } from "@/components/agenda-calendar";
 import { SiteImages } from "@/components/site-images";
+import { BoSectionVisibility } from "@/components/bo-section-visibility";
 import { BoLeadsFunnel } from "@/components/bo-leads-funnel";
 import { BoPropertyCards } from "@/components/bo-property-cards";
 import { BoPropertyExtras } from "@/components/bo-property-extras";
@@ -208,7 +209,12 @@ export function BoWorkspace({ resource }: { resource: Resource }) {
         )}
       </div>
 
-      {resource === "definicoes" && <SiteImages row={data.rows[0]} />}
+      {resource === "definicoes" && (
+        <>
+          <BoSectionVisibility row={data.rows[0]} />
+          <SiteImages row={data.rows[0]} />
+        </>
+      )}
       {resource === "agenda" && (
         <AgendaCalendar
           rows={rows}

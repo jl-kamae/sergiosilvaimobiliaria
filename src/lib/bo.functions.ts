@@ -75,8 +75,27 @@ export const saveBoRecord=createServerFn({method:'POST'}).middleware([requireSup
   const r=await query.select('id').single();if(r.error)throw new Error('Não foi possível guardar o contacto.');id=r.data.id;break;}
  case 'agenda':{const value=visitSchema.parse(data.values);const query=data.id?context.supabase.from('visits').update(value).eq('id',data.id):context.supabase.from('visits').insert(value);const r=await query.select('id').single();if(r.error)throw new Error('Não foi possível guardar a visita.');id=r.data.id;break;}
  case 'conteudos':{const value=pageSchema.parse(data.values);let r;if(data.id)r=await context.supabase.from('content_pages').update(value).eq('id',data.id).select('id').single();else{const base=slugify(value.title);const {data:taken}=await context.supabase.from('content_pages').select('slug').like('slug',`${base}%`);const used=new Set((taken??[]).map(x=>x.slug));let slug=base;for(let i=2;used.has(slug);i++)slug=`${base}-${i}`;r=await context.supabase.from('content_pages').insert({...value,slug}).select('id').single();}if(r.error)throw new Error('Não foi possível guardar o conteúdo.');id=r.data.id;break;}
- case 'definicoes':{const {data:admin}=await context.supabase.rpc('is_admin');if(!admin)throw new Error('Só o administrador pode alterar as definições.');const {columns,socials,content}=splitSettings(settingsSchema.parse(data.values));const {data:cur}=await context.supabase.from('site_settings').select('public_content').eq('id',1).single();const prev=(cur?.public_content??{}) as Record<string,unknown>;for(const k of ['hero_image','about_image'])if(typeof prev[k]==='string')content[k]=String(prev[k]);const r=await context.supabase.from('site_settings').update({...(columns as {company_name:string;email:string}),socials,public_content:content}).eq('id',1);if(r.error)throw new Error('Não foi possível guardar definições.');id='1';break;}}
+ case 'definicoes':{const {data:admin}=await context.supabase.rpc('is_admin');if(!admin)throw new Error('Só o administrador pode alterar as definições.');const {columns,socials,content}=splitSettings(settingsSchema.parse(data.values));const {contentFlagFields}=await import('./bo-models');for(const flag of contentFlagFields){if(!(flag.key in data.values))delete content[flag.key];}const {data:cur}=await context.supabase.from('site_settings').select('public_content').eq('id',1).single();const prev=(cur?.public_content??{}) as Record<string,unknown>;const merged:Record<string,unknown>={...prev,...content};for(const k of ['hero_image','about_image'])if(typeof prev[k]==='string')merged[k]=String(prev[k]);const r=await context.supabase.from('site_settings').update({...(columns as {company_name:string;email:string}),socials,public_content:merged}).eq('id',1);if(r.error)throw new Error('Não foi possível guardar definições.');id='1';break;}}
  await context.supabase.from('audit_log').insert({user_id:context.userId,action:`${data.resource}.${data.id?'atualizado':'criado'}`,entity:data.resource,entity_id:id});return {id};
+});
+
+/** Liga/desliga secções da página inicial sem alterar textos ou contactos. */
+export const updateSectionVisibility=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({
+ hide_values:z.boolean(),
+ hide_quote:z.boolean(),
+ hide_about:z.boolean(),
+ hide_buyer_alert:z.boolean(),
+ hide_testimonials:z.boolean(),
+ hide_sold:z.boolean(),
+})).handler(async({context,data})=>{
+ const {data:admin}=await context.supabase.rpc('is_admin');if(!admin)throw new Error('Só o administrador pode alterar as definições.');
+ const {data:cur}=await context.supabase.from('site_settings').select('public_content').eq('id',1).single();
+ const prev=(cur?.public_content??{}) as Record<string,unknown>;
+ const public_content={...prev,...data};
+ const {error}=await context.supabase.from('site_settings').update({public_content}).eq('id',1);
+ if(error)throw new Error('Não foi possível guardar a visibilidade das secções.');
+ await context.supabase.from('audit_log').insert({user_id:context.userId,action:'definicoes.seccoes',entity:'definicoes',entity_id:'1',meta:data});
+ return {ok:true as const};
 });
 export const addPropertyPhoto=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({propertyId:z.string().uuid(),path:z.string().max(500),caption:z.string().max(250),primary:z.boolean(),order:z.number().int().nonnegative()})).handler(async({context,data})=>{
  const {data:p}=await context.supabase.from('properties').select('id,owner_user_id').eq('id',data.propertyId).single();if(!p)throw new Error('Imóvel indisponível.');const {data:allowed}=p.owner_user_id?await context.supabase.rpc('can_edit_property',{_owner:p.owner_user_id}):await context.supabase.rpc('is_property_manager');if(!allowed)throw new Error('Sem permissão.'); const {assertPhotoUploadPath}=await import('./storage-integrity');assertPhotoUploadPath(data.propertyId,data.path);const id=crypto.randomUUID();const {error}=await context.supabase.from('property_media').insert({id,property_id:data.propertyId,url:`/api/public/photos/${id}`,caption:data.path,is_primary:data.primary,sort_order:data.order,kind:'foto'});if(error)throw new Error('Não foi possível associar fotografia.');return {id};

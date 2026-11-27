@@ -14,14 +14,23 @@ export const contentTextFields:Field[]=[
  {key:'sell_why_kicker',label:'Vender · porquê · linha pequena'},{key:'sell_why_title',label:'Vender · porquê · título'},{key:'sell_why_text',label:'Vender · porquê · texto',type:'textarea'},
  {key:'sell_form_kicker',label:'Vender · simulador · linha pequena'},{key:'sell_form_title',label:'Vender · simulador · título'},{key:'sell_form_text',label:'Vender · simulador · texto',type:'textarea'},
 ];
-export const contentFlagFields:Field[]=[{key:'hide_values',label:'Esconder a faixa de valores',type:'checkbox'},{key:'hide_quote',label:'Esconder a frase intermédia',type:'checkbox'},{key:'hide_about',label:'Esconder «Sobre nós»',type:'checkbox'}];
+/** Interruptores do site público (true = secção oculta). Geridos no painel dedicado. */
+export const contentFlagFields:Field[]=[
+ {key:'hide_values',label:'Faixa de valores («Pessoas antes de imóveis…»)',type:'checkbox'},
+ {key:'hide_quote',label:'Frase inspiradora intermédia',type:'checkbox'},
+ {key:'hide_about',label:'Secção «Sobre nós»',type:'checkbox'},
+ {key:'hide_buyer_alert',label:'«Não encontrou o que procura?» (alerta de comprador)',type:'checkbox'},
+ {key:'hide_testimonials',label:'«Confiança» (testemunhos)',type:'checkbox'},
+ {key:'hide_sold',label:'«Resultados» (imóveis vendidos recentemente)',type:'checkbox'},
+];
 export const socialKeys=['facebook','instagram','linkedin','tiktok','youtube'] as const;
 export const fields:Record<Resource,Field[]>={
  imoveis:[{key:'title',label:'Título',required:true},{key:'property_type',label:'Tipo',options:['apartamento','moradia','terreno','loja','escritorio']},{key:'operation',label:'Operação',options:['venda','arrendamento']},{key:'status',label:'Estado',options:['rascunho','publicado','reservado','vendido','arquivado']},{key:'price',label:'Preço (€)',type:'number',required:true},{key:'agent_id',label:'Consultor responsável'},{key:'rooms',label:'Tipologia'},{key:'bathrooms',label:'Casas de banho',type:'number'},{key:'area_util',label:'Área útil (m²)',type:'number'},{key:'area_bruta',label:'Área bruta (m²)',type:'number'},{key:'year',label:'Ano',type:'number'},{key:'energy_certificate',label:'Certificado energético'},{key:'council',label:'Concelho'},{key:'district',label:'Distrito'},{key:'zone',label:'Freguesia / zona'},{key:'address',label:'Morada'},{key:'description_pt',label:'Descrição',type:'textarea'}],
  contactos:[{key:'name',label:'Nome',required:true},{key:'email',label:'Email',type:'email'},{key:'phone',label:'Telefone'},{key:'status',label:'Fase do funil',options:['novo','contactado','visita_agendada','proposta','fechado','perdido']},{key:'source',label:'Origem',options:['telefone','email','formulario','whatsapp','redes_sociais','outro']},{key:'assigned_user_id',label:'Consultor responsável'},{key:'message',label:'Mensagem / observações',type:'textarea'},{key:'consent',label:'Consentimento para tratamento dos dados',type:'checkbox'}],
  agenda:[{key:'property_id',label:'Imóvel',required:true},{key:'lead_id',label:'Contacto'},{key:'scheduled_at',label:'Data e hora',type:'datetime-local',required:true},{key:'status',label:'Estado',options:['pendente','confirmada','realizada','cancelada']},{key:'notes',label:'Notas',type:'textarea'}],
  conteudos:[{key:'title',label:'Título',required:true},{key:'content_md',label:'Texto',type:'textarea'},{key:'seo_title',label:'Título para pesquisa'},{key:'seo_description',label:'Descrição para pesquisa',type:'textarea'},{key:'published',label:'Publicado',type:'checkbox'}],
- definicoes:[{key:'company_name',label:'Nome da imobiliária',required:true},{key:'tagline',label:'Slogan'},{key:'address',label:'Morada'},{key:'phone',label:'Telefone'},{key:'email',label:'Email',type:'email'},{key:'whatsapp',label:'WhatsApp'},...contentTextFields,...contentFlagFields,{key:'facebook',label:'Facebook'},{key:'instagram',label:'Instagram'},{key:'linkedin',label:'LinkedIn'},{key:'tiktok',label:'TikTok'},{key:'youtube',label:'YouTube'}],
+ /** Flags ficam no painel dedicado (não no formulário de texto) para não se perderem ao guardar. */
+ definicoes:[{key:'company_name',label:'Nome da imobiliária',required:true},{key:'tagline',label:'Slogan'},{key:'address',label:'Morada'},{key:'phone',label:'Telefone'},{key:'email',label:'Email',type:'email'},{key:'whatsapp',label:'WhatsApp'},...contentTextFields,{key:'facebook',label:'Facebook'},{key:'instagram',label:'Instagram'},{key:'linkedin',label:'LinkedIn'},{key:'tiktok',label:'TikTok'},{key:'youtube',label:'YouTube'}],
 };
 const optionalText=z.string().max(20000).nullable().default(null);
 const optionalNumber=z.number().nonnegative().nullable().default(null);
