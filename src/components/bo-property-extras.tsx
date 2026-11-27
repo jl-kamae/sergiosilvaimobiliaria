@@ -114,11 +114,16 @@ export function BoPropertyExtras({ edit, setEdit, descriptionRef }: Props) {
   }
 
   function generateDescription() {
+    const title = (document.getElementById("title") as HTMLInputElement | null)?.value.trim() || String(edit["title"] ?? "").trim();
+    if (!title) {
+      toast.error("Escreva primeiro o título do imóvel no separador «Informação».");
+      return;
+    }
     startTransition(async () => {
       try {
         const result = await genDesc({
           data: {
-            title: String(edit["title"] ?? ""),
+            title: (document.getElementById("title") as HTMLInputElement | null)?.value.trim() || String(edit["title"] ?? ""),
             property_type: String(edit["property_type"] ?? "apartamento"),
             operation: edit["operation"] === "arrendamento" ? "arrendamento" : "venda",
             rooms: String(edit["rooms"] ?? "T3"),
@@ -149,12 +154,16 @@ export function BoPropertyExtras({ edit, setEdit, descriptionRef }: Props) {
   }
 
   function generateSocial() {
+    if (!((document.getElementById("title") as HTMLInputElement | null)?.value.trim() || String(edit["title"] ?? "").trim())) {
+      toast.error("Escreva primeiro o título do imóvel no separador «Informação».");
+      return;
+    }
     startTransition(async () => {
       try {
         const result = await genSocial({
           data: {
             platform: socialPlatform,
-            title: String(edit["title"] ?? ""),
+            title: (document.getElementById("title") as HTMLInputElement | null)?.value.trim() || String(edit["title"] ?? ""),
             property_type: String(edit["property_type"] ?? "apartamento"),
             operation: edit["operation"] === "arrendamento" ? "arrendamento" : "venda",
             rooms: String(edit["rooms"] ?? "T3"),

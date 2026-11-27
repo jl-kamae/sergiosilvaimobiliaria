@@ -1,8 +1,10 @@
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+
+const PAGE_SIZE = 24;
 import { queryOptions, useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Plus, Search, Save, Pencil, Upload, LayoutGrid, List } from "lucide-react";
+import { Plus, Search, Save, Pencil, Upload, LayoutGrid, List, X, ImagePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,6 +40,10 @@ export function BoWorkspace({ resource }: { resource: Resource }) {
   const [files, setFiles] = useState<File[]>([]);
   const [contactsView, setContactsView] = useState<"lista" | "funil">("funil");
   const descriptionRef = useRef<HTMLTextAreaElement | null>(null);
+  const [tab, setTab] = useState<"dados" | "fotos" | "gestao">("dados");
+  const [visible, setVisible] = useState(PAGE_SIZE);
+  const previews = useMemo(() => files.map((f) => ({ file: f, url: URL.createObjectURL(f) })), [files]);
+  useEffect(() => () => previews.forEach((p) => URL.revokeObjectURL(p.url)), [previews]);
 
   const mutation = useMutation({
     mutationFn: async (values: Record<string, unknown>) => {
@@ -117,6 +123,14 @@ export function BoWorkspace({ resource }: { resource: Resource }) {
   }
 
   const rows = data.rows.filter((row) => JSON.stringify(row).toLowerCase().includes(search.toLowerCase()));
+  useEffect(() => { if (edit === null) setTab("dados"); }, [edit]);
+  const pageRows = rows.slice(0, visible);
+  const more = rows.length > visible && (
+    <div className="mt-6 flex flex-col items-center gap-2 text-sm text-muted-foreground">
+      <span>A mostrar {visible} de {rows.length}</span>
+      <Button variant="outline" onClick={() => setVisible((v) => v + PAGE_SIZE)}>Mostrar mais</Button>
+    </div>
+  );
   const defaults: Record<string, unknown> = {
     property_type: "apartamento",
     operation: "venda",
@@ -166,7 +180,7 @@ export function BoWorkspace({ resource }: { resource: Resource }) {
       <div className="mb-6 flex flex-wrap gap-3">
         <div className="relative max-w-md flex-1">
           <Search className="absolute left-3 top-3 size-4 text-muted-foreground" />
-          <Input className="pl-9" placeholder="Pesquisar…" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input className="pl-9" placeholder="Pesquisar…" value={search} onChange={(e) => { setSearch(e.target.value); setVisible(PAGE_SIZE); }} />
         </div>
         {resource === "contactos" && (
           <div className="inline-flex rounded-md border border-border p-1">
@@ -209,13 +223,16 @@ export function BoWorkspace({ resource }: { resource: Resource }) {
       )}
 
       {resource === "imoveis" && (
+        <>
         <BoPropertyCards
-          rows={rows}
+          rows={pageRows}
           onEdit={(row) => {
             setEdit(row);
             setFiles([]);
           }}
         />
+        {more}
+        </>
       )}
 
       {resource !== "agenda" &&
@@ -225,7 +242,7 @@ export function BoWorkspace({ resource }: { resource: Resource }) {
           {rows.length === 0 ? (
             <p className="p-12 text-center text-muted-foreground">Ainda não há registos.</p>
           ) : (
-            rows.map((row) => (
+            pageRows.map((row) => (
               <div
                 key={String(row["id"])}
                 className="flex flex-wrap items-center justify-between gap-4 border-b border-border p-5 last:border-0"
@@ -266,7 +283,16 @@ export function BoWorkspace({ resource }: { resource: Resource }) {
             {edit?.["id"] ? "Editar" : "Novo registo"} · {labels[resource]}
           </DialogTitle>
           <DialogDescription>Os dados ficam guardados na área reservada.</DialogDescription>
+          {resource === "imoveis" && (
+            <div className="sticky -top-6 z-10 -mx-6 flex gap-1 border-b border-border bg-background px-6 pt-2" role="tablist">
+              {([["dados","1. Informação"],["fotos",`2. Fotografias${files.length ? ` (+${files.length})` : ""}`],["gestao","3. Contrato e marketing"]] as const).map(([id,label]) => (
+                <button key={id} type="button" role="tab" aria-selected={tab===id} onClick={() => setTab(id)}
+                  className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab===id ? "border-gold-deep font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}>{label}</button>
+              ))}
+            </div>
+          )}
           <form onSubmit={submit} className="grid gap-5 sm:grid-cols-2">
+            <div className={resource === "imoveis" && tab !== "dados" ? "hidden" : "contents"}>
             {fields[resource].map((field) => {
               let value = edit?.[field.key] ?? "";
               if (field.type === "datetime-local" && value) {
@@ -341,18 +367,21 @@ export function BoWorkspace({ resource }: { resource: Resource }) {
                 </div>
               );
             })}
+            </div>
 
-            {resource === "imoveis" &&
-              Array.isArray(edit?.["property_media"]) &&
+            {resource === "imoveis" && (
+            <div className={tab === "fotos" ? "space-y-4 sm:col-span-2" : "hidden"}>
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+            {Array.isArray(edit?.["property_media"]) &&
               (edit["property_media"] as { id: string; url: string; kind?: string }[])
                 .filter((m) => m.kind !== "documento")
                 .map((photo) => (
-                  <div key={photo.id} className="flex items-center justify-between gap-3 text-sm sm:col-span-2">
-                    <span>Fotografia</span>
-                    <Button
+                  <div key={photo.id} className="group relative aspect-square overflow-hidden rounded-md border border-border bg-muted">
+                    <img src={photo.url} alt="" className="size-full object-cover" />
+                    <button
                       type="button"
-                      variant="outline"
-                      size="sm"
+                      aria-label="Remover fotografia"
+                      className="absolute right-1 top-1 rounded-full bg-background/90 p-1 text-foreground shadow-soft hover:bg-destructive hover:text-destructive-foreground"
                       onClick={async () => {
                         if (!window.confirm("Remover esta fotografia?")) return;
                         try {
@@ -368,36 +397,40 @@ export function BoWorkspace({ resource }: { resource: Resource }) {
                         }
                       }}
                     >
-                      Remover fotografia
-                    </Button>
+                      <X className="size-3.5" />
+                    </button>
                   </div>
                 ))}
-
-            {resource === "imoveis" && (
-              <div className="sm:col-span-2">
-                <Label htmlFor="photos" className="flex items-center gap-2">
-                  <Upload className="size-4" />
-                  Adicionar fotografias
-                </Label>
-                <Input
-                  id="photos"
-                  className="mt-2"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  multiple
-                  onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
-                />
-                <p className="mt-2 text-xs text-muted-foreground">
-                  {files.length} fotografias selecionadas · até 10 MB por fotografia
-                </p>
-              </div>
+              {previews.map((p, i) => (
+                <div key={p.url} className="relative aspect-square overflow-hidden rounded-md border-2 border-dashed border-gold/60 bg-muted">
+                  <img src={p.url} alt={p.file.name} className="size-full object-cover" />
+                  <span className="absolute bottom-1 left-1 rounded-sm bg-background/90 px-1.5 text-[10px]">Nova</span>
+                  <button type="button" aria-label="Retirar fotografia"
+                    className="absolute right-1 top-1 rounded-full bg-background/90 p-1 shadow-soft hover:bg-destructive hover:text-destructive-foreground"
+                    onClick={() => setFiles(files.filter((_, j) => j !== i))}>
+                    <X className="size-3.5" />
+                  </button>
+                </div>
+              ))}
+              <label htmlFor="photos" className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-dashed border-border text-xs text-muted-foreground hover:border-gold hover:text-foreground">
+                <ImagePlus className="size-6" />
+                Adicionar
+              </label>
+            </div>
+            <input id="photos" type="file" className="hidden" accept="image/jpeg,image/png,image/webp" multiple
+              onChange={(e) => { setFiles([...files, ...Array.from(e.target.files ?? [])]); e.target.value = ""; }} />
+            <p className="flex items-center gap-2 text-xs text-muted-foreground"><Upload className="size-3.5" />
+              JPG, PNG ou WebP até 10 MB · as novas são enviadas ao carregar em «Guardar» · a primeira fica como capa</p>
+            </div>
             )}
 
             {resource === "imoveis" && edit && (
-              <BoPropertyExtras edit={edit} setEdit={setEdit} descriptionRef={descriptionRef} />
+              <div className={tab === "gestao" ? "contents" : "hidden"}>
+                <BoPropertyExtras edit={edit} setEdit={setEdit} descriptionRef={descriptionRef} />
+              </div>
             )}
 
-            <Button className="sm:col-span-2" disabled={mutation.isPending}>
+            <Button className="sticky -bottom-6 sm:col-span-2" disabled={mutation.isPending}>
               <Save />
               {mutation.isPending ? "A guardar…" : "Guardar"}
             </Button>

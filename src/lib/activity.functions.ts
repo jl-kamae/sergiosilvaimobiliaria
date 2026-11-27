@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export type ActivityItem = {
@@ -15,20 +16,23 @@ export type ActivityItem = {
 /** Histórico de actividade da equipa (admin vê tudo; restantes só a própria). */
 export const getActivityFeed = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator(z.object({ offset: z.number().int().min(0).default(0) }).default({ offset: 0 }))
+  .handler(async ({ context, data: input }) => {
     const { data: staff } = await context.supabase.rpc("is_staff");
     if (!staff) throw new Error("Acesso reservado à equipa.");
     const { data: admin } = await context.supabase.rpc("is_admin");
-    if (!admin) return { items: [] as ActivityItem[], isAdmin: false };
+    if (!admin) return { items: [] as ActivityItem[], isAdmin: false, hasMore: false };
+    const PAGE = 30;
 
     const { data, error } = await context.supabase
       .from("audit_log")
       .select("id,action,entity,entity_id,created_at,user_id,profiles(display_name,avatar_url)")
       .order("created_at", { ascending: false })
-      .limit(80);
+      .range(input.offset, input.offset + PAGE);
     if (error) throw new Error("Não foi possível carregar a actividade.");
 
-    const items: ActivityItem[] = (data ?? []).map((row) => {
+    const hasMore = (data ?? []).length > PAGE;
+    const items: ActivityItem[] = (data ?? []).slice(0, PAGE).map((row) => {
       const profile = row.profiles as { display_name?: string | null; avatar_url?: string | null } | null;
       return {
         id: row.id,
@@ -42,5 +46,5 @@ export const getActivityFeed = createServerFn({ method: "GET" })
       };
     });
 
-    return { items, isAdmin: true };
+    return { items, isAdmin: true, hasMore };
   });

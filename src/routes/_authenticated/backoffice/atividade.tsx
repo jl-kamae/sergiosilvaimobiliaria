@@ -1,12 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { infiniteQueryOptions, useSuspenseInfiniteQuery } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
 import { Activity } from "lucide-react";
 import { getActivityFeed } from "@/lib/activity.functions";
 import { initialsFromName, labelForAction, labelForEntity } from "@/lib/activity-labels";
 
-const activityOptions = queryOptions({
+const activityOptions = infiniteQueryOptions({
   queryKey: ["bo", "atividade"],
-  queryFn: () => getActivityFeed(),
+  initialPageParam: 0,
+  queryFn: ({ pageParam }) => getActivityFeed({ data: { offset: pageParam } }),
+  getNextPageParam: (last, pages) => (last.hasMore ? pages.reduce((n, p) => n + p.items.length, 0) : undefined),
 });
 
 export const Route = createFileRoute("/_authenticated/backoffice/atividade")({
@@ -22,13 +25,17 @@ export const Route = createFileRoute("/_authenticated/backoffice/atividade")({
     ],
   }),
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(activityOptions);
+    await context.queryClient.ensureInfiniteQueryData(activityOptions);
   },
   component: ActivityPage,
 });
 
 function ActivityPage() {
-  const { data } = useSuspenseQuery(activityOptions);
+  const query = useSuspenseInfiniteQuery(activityOptions);
+  const data = {
+    isAdmin: query.data.pages[0]?.isAdmin ?? false,
+    items: query.data.pages.flatMap((p) => p.items),
+  };
   const groups = groupByDay(data.items);
 
   return (
@@ -43,7 +50,7 @@ function ActivityPage() {
         </div>
         {data.isAdmin && (
           <div className="rounded-md border border-border bg-paper px-4 py-3 text-sm text-muted-foreground">
-            <span className="font-medium text-foreground">{data.items.length}</span> registos
+            <span className="font-medium text-foreground">{data.items.length}</span> registos carregados
           </div>
         )}
       </div>
@@ -109,14 +116,21 @@ function ActivityPage() {
               </ol>
             </section>
           ))}
+          {query.hasNextPage && (
+            <div className="flex justify-center">
+              <Button variant="outline" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
+                {query.isFetchingNextPage ? "A carregar…" : "Carregar mais"}
+              </Button>
+            </div>
+          )}
         </div>
       )}
     </div>
   );
 }
 
-function groupByDay(items: { created_at: string }[]) {
-  const map = new Map<string, { key: string; label: string; items: typeof items }>();
+function groupByDay<T extends { created_at: string }>(items: T[]) {
+  const map = new Map<string, { key: string; label: string; items: T[] }>();
   for (const item of items) {
     const date = new Date(item.created_at);
     const key = date.toISOString().slice(0, 10);
