@@ -14,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AgendaCalendar } from "@/components/agenda-calendar";
 import { SiteImages } from "@/components/site-images";
 import { BoLeadsFunnel } from "@/components/bo-leads-funnel";
+import { BoPropertyCards } from "@/components/bo-property-cards";
 import { BoPropertyExtras } from "@/components/bo-property-extras";
 import { extractOps } from "@/lib/property-ops";
 
@@ -207,7 +208,19 @@ export function BoWorkspace({ resource }: { resource: Resource }) {
         />
       )}
 
-      {resource !== "agenda" && !(resource === "contactos" && contactsView === "funil") && (
+      {resource === "imoveis" && (
+        <BoPropertyCards
+          rows={rows}
+          onEdit={(row) => {
+            setEdit(row);
+            setFiles([]);
+          }}
+        />
+      )}
+
+      {resource !== "agenda" &&
+        resource !== "imoveis" &&
+        !(resource === "contactos" && contactsView === "funil") && (
         <div className="overflow-hidden rounded-md border border-border bg-card">
           {rows.length === 0 ? (
             <p className="p-12 text-center text-muted-foreground">Ainda não há registos.</p>
