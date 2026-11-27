@@ -107,16 +107,40 @@ export const submitValuationLead = createServerFn({ method: "POST" })
     });
     if (result.error) throw new Error("Não foi possível enviar o pedido. Tente novamente.");
     try {
-      const { notifyStaff } = await import("@/lib/staff-notify");
-      const settings = await client.from("site_settings").select("email").eq("id", 1).maybeSingle();
+      const { notifyStaff, notifyClientConfirmation } = await import("@/lib/staff-notify");
+      const settings = await client.from("site_settings").select("email,phone").eq("id", 1).maybeSingle();
       await notifyStaff(
         {
           kind: "avaliacao",
           subject: `Novo pedido de avaliação — ${data.name}`,
-          body: message,
+          body: [
+            `Nome: ${data.name}`,
+            data.email ? `Email: ${data.email}` : null,
+            data.phone ? `Telefone: ${data.phone}` : null,
+            "",
+            message,
+          ]
+            .filter((line) => line !== null)
+            .join("\n"),
+          leadName: data.name,
         },
         settings.data?.email,
       );
+      if (data.email) {
+        await notifyClientConfirmation({
+          kind: "avaliacao",
+          toEmail: data.email,
+          name: data.name,
+          summaryLines: [
+            `Concelho: ${data.council}`,
+            `Tipo: ${data.propertyType}`,
+            `Tipologia: ${data.typology}`,
+            `Área útil: ${data.areaUtil} m²`,
+            `Estimativa indicativa: ${estimate.low.toLocaleString("pt-PT")} € – ${estimate.high.toLocaleString("pt-PT")} €`,
+          ],
+          replyTo: settings.data?.email,
+        });
+      }
     } catch {
       /* alerta opcional */
     }
@@ -176,16 +200,38 @@ export const submitBuyerAlert = createServerFn({ method: "POST" })
     });
     if (result.error) throw new Error("Não foi possível criar o alerta. Tente novamente.");
     try {
-      const { notifyStaff } = await import("@/lib/staff-notify");
+      const { notifyStaff, notifyClientConfirmation } = await import("@/lib/staff-notify");
       const settings = await client.from("site_settings").select("email").eq("id", 1).maybeSingle();
       await notifyStaff(
         {
           kind: "alerta_comprador",
           subject: `Novo alerta de procura — ${data.name}`,
-          body: message,
+          body: [
+            `Nome: ${data.name}`,
+            data.email ? `Email: ${data.email}` : null,
+            data.phone ? `Telefone: ${data.phone}` : null,
+            "",
+            message,
+          ]
+            .filter((line) => line !== null)
+            .join("\n"),
+          leadName: data.name,
         },
         settings.data?.email,
       );
+      if (data.email) {
+        await notifyClientConfirmation({
+          kind: "alerta_comprador",
+          toEmail: data.email,
+          name: data.name,
+          summaryLines: [
+            `Zona: ${data.council}`,
+            `Tipologia: ${data.typology}`,
+            `Orçamento máximo: ${budget}`,
+          ],
+          replyTo: settings.data?.email,
+        });
+      }
     } catch {
       /* alerta opcional */
     }
@@ -250,16 +296,45 @@ export const submitVisitRequest = createServerFn({ method: "POST" })
     if (lead.error && visit.error) throw new Error("Não foi possível enviar o pedido de visita.");
 
     try {
-      const { notifyStaff } = await import("@/lib/staff-notify");
+      const { notifyStaff, notifyClientConfirmation } = await import("@/lib/staff-notify");
       const settings = await client.from("site_settings").select("email").eq("id", 1).maybeSingle();
+      const preferredLabel = preferred.toLocaleString("pt-PT", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
       await notifyStaff(
         {
           kind: "visita",
           subject: `Pedido de visita — ${data.propertyReference}`,
-          body: `${message}\n\n${data.name}\n${data.email || "—"}\n${data.phone || "—"}`,
+          body: [
+            `Nome: ${data.name}`,
+            data.email ? `Email: ${data.email}` : null,
+            data.phone ? `Telefone: ${data.phone}` : null,
+            `Imóvel: ${data.propertyReference} · ${data.propertyTitle}`,
+            `Data/hora pretendida: ${preferredLabel}`,
+            data.notes ? `Notas: ${data.notes}` : null,
+          ]
+            .filter(Boolean)
+            .join("\n"),
+          leadName: data.name,
         },
         settings.data?.email,
       );
+      if (data.email) {
+        await notifyClientConfirmation({
+          kind: "visita",
+          toEmail: data.email,
+          name: data.name,
+          propertyLabel: `${data.propertyReference} · ${data.propertyTitle}`,
+          preferredAtLabel: preferredLabel,
+          summaryLines: data.notes ? [`Notas: ${data.notes}`] : [],
+          replyTo: settings.data?.email,
+        });
+      }
     } catch {
       /* alerta opcional */
     }

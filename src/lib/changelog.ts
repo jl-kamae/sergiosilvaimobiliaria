@@ -1,6 +1,6 @@
 /** Versão e histórico do produto (semver). Atualizar sempre que se fecha feat/fix/breaking. */
 
-export const APP_VERSION = "1.5.0";
+export const APP_VERSION = "1.6.0";
 
 export type ChangeKind = "major" | "minor" | "patch";
 export type ChangeItemType = "feat" | "fix" | "improve";
@@ -37,6 +37,18 @@ export const itemTypeLabels: Record<ChangeItemType, string> = {
 
 /** Releases mais recentes primeiro. */
 export const changelog: ChangelogRelease[] = [
+  {
+    version: "1.6.0",
+    date: "2026-11-27",
+    kind: "minor",
+    title: "Emails profissionais e confirmações ao cliente",
+    summary: "Templates de marca para a equipa e confirmação automática em avaliação, visita e alerta.",
+    items: [
+      { type: "feat", text: "Confirmação automática ao cliente após pedido de avaliação ou visita." },
+      { type: "feat", text: "Confirmação automática também no alerta de procura." },
+      { type: "improve", text: "Templates HTML de email redesenhados com a identidade da imobiliária." },
+    ],
+  },
   {
     version: "1.5.0",
     date: "2026-11-27",
