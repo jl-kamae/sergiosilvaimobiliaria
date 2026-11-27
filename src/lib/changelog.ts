@@ -1,6 +1,6 @@
 /** Versão e histórico do produto (semver). Atualizar sempre que se fecha feat/fix/breaking. */
 
-export const APP_VERSION = "1.6.0";
+export const APP_VERSION = "1.6.1";
 
 export type ChangeKind = "major" | "minor" | "patch";
 export type ChangeItemType = "feat" | "fix" | "improve";
@@ -37,6 +37,18 @@ export const itemTypeLabels: Record<ChangeItemType, string> = {
 
 /** Releases mais recentes primeiro. */
 export const changelog: ChangelogRelease[] = [
+  {
+    version: "1.6.1",
+    date: "2026-11-27",
+    kind: "patch",
+    title: "Recuperação de palavra-passe com branding",
+    summary: "Template Auth de marca, pré-visualização no backoffice e envio branded quando disponível.",
+    items: [
+      { type: "fix", text: "Email de recuperação deixa de depender só do template genérico Auth." },
+      { type: "feat", text: "Pré-visualização dos templates de email em /backoffice/emails." },
+      { type: "improve", text: "Template Auth Lovable/Supabase com identidade dourada/champagne." },
+    ],
+  },
   {
     version: "1.6.0",
     date: "2026-11-27",

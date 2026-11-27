@@ -97,7 +97,9 @@ function Shell() {
       ? { label: "Preferências" }
       : pathname.startsWith("/backoffice/versao")
         ? { label: "Versão" }
-        : nav.find((n) => n.to === pathname || (n.to !== "/backoffice" && pathname.startsWith(n.to)));
+        : pathname.startsWith("/backoffice/emails")
+          ? { label: "Emails" }
+          : nav.find((n) => n.to === pathname || (n.to !== "/backoffice" && pathname.startsWith(n.to)));
   const displayName = me.profile?.display_name?.trim() || "Equipa";
   const initials = initialsFromName(displayName);
 

@@ -1,1 +1,5 @@
 project_id = "nqcyeamxwpbaezeggtmb"
+
+[auth.email.template.recovery]
+subject = "Recuperar palavra-passe — Sérgio Silva Imobiliária"
+content_path = "./supabase/templates/recovery.html"

@@ -1,4 +1,5 @@
-import { GitCommitHorizontal, Sparkles } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { GitCommitHorizontal, Mail, Sparkles } from "lucide-react";
 import {
   APP_VERSION,
   changelog,
@@ -40,6 +41,13 @@ export function BoChangelog() {
             Versão atual <span className="font-medium text-foreground">v{APP_VERSION}</span>. Cada
             entrega fica registada com MAJOR, MINOR ou PATCH para perceber o impacto das mudanças.
           </p>
+          <Link
+            to="/backoffice/emails"
+            className="mt-5 inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-xs font-medium shadow-soft transition-colors hover:bg-secondary"
+          >
+            <Mail className="size-3.5 text-gold-deep" />
+            Ver templates de email
+          </Link>
         </div>
         <div className="relative mt-8 grid gap-3 sm:grid-cols-3">
           {(Object.keys(kindLabels) as ChangeKind[]).map((kind) => (

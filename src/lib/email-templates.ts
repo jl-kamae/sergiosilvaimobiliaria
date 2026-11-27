@@ -11,11 +11,18 @@ const BRAND = {
   paper: "#F7F3EA",
   card: "#FFFFFF",
   line: "#E5DFD4",
-  site: "https://sergiosilvaimobiliaria.lovable.app",
   phone: "927 996 520",
   email: "sergiojcsilva@hotmail.com",
   address: "Av. Cidade de Safed, 6300-537 Guarda",
 };
+
+function siteUrl() {
+  return (
+    process.env["PUBLIC_SITE_URL"] ||
+    process.env["VITE_SITE_URL"] ||
+    "https://sergiosilvaimobiliaria.pt"
+  ).replace(/\/$/, "");
+}
 
 function escapeHtml(value: string) {
   return value
@@ -62,12 +69,13 @@ function shell(opts: {
   title: string;
   intro: string;
   bodyHtml: string;
-  cta?: { label: string; href: string };
+  cta?: { label: string; href: string; rawHref?: boolean };
   note?: string;
 }) {
+  const href = opts.cta?.rawHref ? opts.cta.href : escapeHtml(opts.cta?.href ?? "");
   const cta = opts.cta
     ? `<tr><td style="padding:28px 0 8px;">
-        <a href="${escapeHtml(opts.cta.href)}" style="display:inline-block;background:${BRAND.gold};color:#1f1a12;text-decoration:none;font-size:14px;font-weight:600;padding:14px 22px;border-radius:8px;">
+        <a href="${href}" style="display:inline-block;background:${BRAND.gold};color:#1f1a12;text-decoration:none;font-size:14px;font-weight:600;padding:14px 22px;border-radius:8px;">
           ${escapeHtml(opts.cta.label)}
         </a>
       </td></tr>`
@@ -76,6 +84,7 @@ function shell(opts: {
     ? `<tr><td style="padding-top:18px;font-size:13px;line-height:1.6;color:${BRAND.muted};">${escapeHtml(opts.note)}</td></tr>`
     : "";
 
+  // Fundo exterior branco: requisito dos clientes de email / Lovable Auth.
   return `<!DOCTYPE html>
 <html lang="pt">
 <head>
@@ -83,9 +92,9 @@ function shell(opts: {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${escapeHtml(opts.title)}</title>
 </head>
-<body style="margin:0;padding:0;background:${BRAND.paper};color:${BRAND.ink};">
+<body style="margin:0;padding:0;background:#ffffff;color:${BRAND.ink};">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(opts.preheader)}</div>
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${BRAND.paper};padding:32px 16px;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#ffffff;padding:32px 16px;">
     <tr>
       <td align="center">
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:${BRAND.card};border:1px solid ${BRAND.line};border-radius:14px;overflow:hidden;">
@@ -93,7 +102,7 @@ function shell(opts: {
             <td style="height:6px;background:linear-gradient(90deg,${BRAND.gold}, ${BRAND.goldSoft});"></td>
           </tr>
           <tr>
-            <td style="padding:28px 28px 8px;">
+            <td style="padding:28px 28px 8px;background:${BRAND.paper};">
               <p style="margin:0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:${BRAND.gold};font-weight:600;">${escapeHtml(BRAND.name)}</p>
               <p style="margin:14px 0 0;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:${BRAND.muted};">${escapeHtml(opts.eyebrow)}</p>
               <h1 style="margin:10px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.25;font-weight:500;color:${BRAND.ink};">${escapeHtml(opts.title)}</h1>
@@ -101,7 +110,7 @@ function shell(opts: {
             </td>
           </tr>
           <tr>
-            <td style="padding:8px 28px 28px;">
+            <td style="padding:8px 28px 28px;background:#ffffff;">
               ${opts.bodyHtml}
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                 ${cta}
@@ -159,7 +168,7 @@ export function staffAlertEmail(input: {
       ? `${input.leadName} deixou um pedido no site. Os detalhes estão abaixo para a equipa responder com rapidez.`
       : "Chegou um novo pedido no site. Os detalhes estão abaixo para a equipa responder com rapidez.",
     bodyHtml: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:18px;">${detailRows(input.body)}</table>`,
-    cta: { label: "Abrir área da equipa", href: `${BRAND.site}/backoffice/contactos` },
+    cta: { label: "Abrir área da equipa", href: `${siteUrl()}/backoffice/contactos` },
     note: "Este alerta foi gerado automaticamente a partir do formulário público.",
   });
 
@@ -179,10 +188,7 @@ export function clientConfirmationEmail(input: {
 }) {
   const first = input.name.trim().split(/\s+/)[0] || "olá";
   if (input.kind === "avaliacao") {
-    const body = [
-      "Tipo de pedido: Avaliação gratuita",
-      ...input.summaryLines,
-    ].join("\n");
+    const body = ["Tipo de pedido: Avaliação gratuita", ...input.summaryLines].join("\n");
     return {
       subject: "Recebemos o seu pedido de avaliação — Sérgio Silva Imobiliária",
       html: shell({
@@ -192,7 +198,7 @@ export function clientConfirmationEmail(input: {
         intro:
           "Obrigado por confiar na Sérgio Silva Imobiliária. A equipa já recebeu o pedido de avaliação gratuita e vai entrar em contacto consigo em breve.",
         bodyHtml: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:18px;">${detailRows(body)}</table>`,
-        cta: { label: "Visitar o site", href: BRAND.site },
+        cta: { label: "Visitar o site", href: siteUrl() },
         note: "Se não fez este pedido, pode ignorar este email ou contactar-nos.",
       }),
       text: `${first}, recebemos o seu pedido de avaliação.\n\n${body}\n\nA equipa entrará em contacto em breve.\n— ${BRAND.name}`,
@@ -216,7 +222,7 @@ export function clientConfirmationEmail(input: {
         intro:
           "Obrigado. Registámos o seu interesse em visitar o imóvel. Um consultor confirma consigo a disponibilidade e os próximos passos.",
         bodyHtml: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:18px;">${detailRows(body)}</table>`,
-        cta: { label: "Ver imóveis", href: `${BRAND.site}/#imoveis` },
+        cta: { label: "Ver imóveis", href: `${siteUrl()}/#imoveis` },
         note: "A data indicada é uma preferência — a confirmação final é feita pela equipa.",
       }),
       text: `${first}, recebemos o seu pedido de visita.\n\n${body}\n\nUm consultor confirma consigo em breve.\n— ${BRAND.name}`,
@@ -233,8 +239,95 @@ export function clientConfirmationEmail(input: {
       intro:
         "Obrigado. Guardámos o seu perfil de procura. Quando entrarem imóveis alinhados com o que procura, a equipa entra em contacto.",
       bodyHtml: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:18px;">${detailRows(body)}</table>`,
-      cta: { label: "Continuar a explorar", href: `${BRAND.site}/#imoveis` },
+      cta: { label: "Continuar a explorar", href: `${siteUrl()}/#imoveis` },
     }),
     text: `${first}, o seu alerta de procura foi registado.\n\n${body}\n\n— ${BRAND.name}`,
   };
+}
+
+/** Recuperação de palavra-passe com branding (link já gerado). */
+export function passwordRecoveryEmail(input: { resetUrl: string; email?: string }) {
+  return {
+    subject: "Recuperar palavra-passe — Sérgio Silva Imobiliária",
+    html: shell({
+      preheader: "Escolha uma nova palavra-passe para a área da equipa.",
+      eyebrow: "Segurança da conta",
+      title: "Redefinir a palavra-passe",
+      intro:
+        "Recebemos um pedido para redefinir a palavra-passe da área da equipa. Utilize o botão abaixo para escolher uma nova. O link é temporário e de uso único.",
+      bodyHtml: input.email
+        ? `<p style="margin:18px 0 0;font-size:14px;color:${BRAND.muted};">Conta: <strong style="color:${BRAND.ink};">${escapeHtml(input.email)}</strong></p>`
+        : "",
+      cta: { label: "Escolher nova palavra-passe", href: input.resetUrl },
+      note: "Se não pediu esta recuperação, ignore este email. A palavra-passe actual mantém-se.",
+    }),
+    text: `Redefinir a palavra-passe\n\nAbra este link para escolher uma nova palavra-passe:\n${input.resetUrl}\n\nSe não pediu esta recuperação, ignore este email.\n— ${BRAND.name}`,
+  };
+}
+
+/**
+ * Template Auth Lovable/Supabase (variável {{ .ConfirmationURL }}).
+ * Usar em More → Emails → Password reset, ou em supabase/templates/recovery.html.
+ */
+export function lovablePasswordRecoveryTemplate() {
+  return {
+    subject: "Recuperar palavra-passe — Sérgio Silva Imobiliária",
+    html: shell({
+      preheader: "Escolha uma nova palavra-passe para a área da equipa.",
+      eyebrow: "Segurança da conta",
+      title: "Redefinir a palavra-passe",
+      intro:
+        "Recebemos um pedido para redefinir a palavra-passe da área da equipa. Utilize o botão abaixo para escolher uma nova. O link é temporário e de uso único.",
+      bodyHtml: "",
+      cta: {
+        label: "Escolher nova palavra-passe",
+        href: "{{ .ConfirmationURL }}",
+        rawHref: true,
+      },
+      note: "Se não pediu esta recuperação, ignore este email. A palavra-passe actual mantém-se.",
+    }),
+  };
+}
+
+export function previewEmailCatalog() {
+  return [
+    {
+      id: "staff-avaliacao",
+      label: "Alerta equipa · Avaliação",
+      ...staffAlertEmail({
+        kind: "avaliacao",
+        subject: "Novo pedido de avaliação — Ana Costa",
+        leadName: "Ana Costa",
+        body: "Nome: Ana Costa\nEmail: ana@exemplo.pt\nTelefone: 912 000 000\nConcelho: Guarda\nTipo: moradia\nTipologia: T3",
+      }),
+    },
+    {
+      id: "cliente-avaliacao",
+      label: "Confirmação cliente · Avaliação",
+      ...clientConfirmationEmail({
+        kind: "avaliacao",
+        name: "Ana Costa",
+        summaryLines: ["Concelho: Guarda", "Tipologia: T3", "Área útil: 140 m²"],
+      }),
+    },
+    {
+      id: "cliente-visita",
+      label: "Confirmação cliente · Visita",
+      ...clientConfirmationEmail({
+        kind: "visita",
+        name: "João Lima",
+        propertyLabel: "SSI-120 · Apartamento luminoso",
+        preferredAtLabel: "sexta-feira, 28 de novembro de 2026 às 15:00",
+        summaryLines: [],
+      }),
+    },
+    {
+      id: "password-recovery",
+      label: "Recuperação de palavra-passe",
+      ...passwordRecoveryEmail({
+        resetUrl: `${siteUrl()}/reset-password`,
+        email: "equipa@exemplo.pt",
+      }),
+    },
+  ];
 }

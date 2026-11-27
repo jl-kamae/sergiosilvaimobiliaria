@@ -30,6 +30,7 @@ import { Route as AuthenticatedBackofficeAtividadeRouteImport } from './routes/_
 import { Route as AuthenticatedBackofficeContactosRouteImport } from './routes/_authenticated/backoffice/contactos'
 import { Route as AuthenticatedBackofficeConteudosRouteImport } from './routes/_authenticated/backoffice/conteudos'
 import { Route as AuthenticatedBackofficeDefinicoesRouteImport } from './routes/_authenticated/backoffice/definicoes'
+import { Route as AuthenticatedBackofficeEmailsRouteImport } from './routes/_authenticated/backoffice/emails'
 import { Route as AuthenticatedBackofficeEquipaRouteImport } from './routes/_authenticated/backoffice/equipa'
 import { Route as AuthenticatedBackofficeImoveisRouteImport } from './routes/_authenticated/backoffice/imoveis'
 import { Route as AuthenticatedBackofficePerfilRouteImport } from './routes/_authenticated/backoffice/perfil'
@@ -153,6 +154,12 @@ const AuthenticatedBackofficeDefinicoesRoute =
     path: '/definicoes',
     getParentRoute: () => AuthenticatedBackofficeRouteRoute,
   } as any)
+const AuthenticatedBackofficeEmailsRoute =
+  AuthenticatedBackofficeEmailsRouteImport.update({
+    id: '/emails',
+    path: '/emails',
+    getParentRoute: () => AuthenticatedBackofficeRouteRoute,
+  } as any)
 const AuthenticatedBackofficeEquipaRoute =
   AuthenticatedBackofficeEquipaRouteImport.update({
     id: '/equipa',
@@ -236,6 +243,7 @@ export interface FileRoutesByFullPath {
   '/backoffice/contactos': typeof AuthenticatedBackofficeContactosRoute
   '/backoffice/conteudos': typeof AuthenticatedBackofficeConteudosRoute
   '/backoffice/definicoes': typeof AuthenticatedBackofficeDefinicoesRoute
+  '/backoffice/emails': typeof AuthenticatedBackofficeEmailsRoute
   '/backoffice/equipa': typeof AuthenticatedBackofficeEquipaRoute
   '/backoffice/imoveis': typeof AuthenticatedBackofficeImoveisRoute
   '/backoffice/perfil': typeof AuthenticatedBackofficePerfilRoute
@@ -268,6 +276,7 @@ export interface FileRoutesByTo {
   '/backoffice/contactos': typeof AuthenticatedBackofficeContactosRoute
   '/backoffice/conteudos': typeof AuthenticatedBackofficeConteudosRoute
   '/backoffice/definicoes': typeof AuthenticatedBackofficeDefinicoesRoute
+  '/backoffice/emails': typeof AuthenticatedBackofficeEmailsRoute
   '/backoffice/equipa': typeof AuthenticatedBackofficeEquipaRoute
   '/backoffice/imoveis': typeof AuthenticatedBackofficeImoveisRoute
   '/backoffice/perfil': typeof AuthenticatedBackofficePerfilRoute
@@ -303,6 +312,7 @@ export interface FileRoutesById {
   '/_authenticated/backoffice/contactos': typeof AuthenticatedBackofficeContactosRoute
   '/_authenticated/backoffice/conteudos': typeof AuthenticatedBackofficeConteudosRoute
   '/_authenticated/backoffice/definicoes': typeof AuthenticatedBackofficeDefinicoesRoute
+  '/_authenticated/backoffice/emails': typeof AuthenticatedBackofficeEmailsRoute
   '/_authenticated/backoffice/equipa': typeof AuthenticatedBackofficeEquipaRoute
   '/_authenticated/backoffice/imoveis': typeof AuthenticatedBackofficeImoveisRoute
   '/_authenticated/backoffice/perfil': typeof AuthenticatedBackofficePerfilRoute
@@ -338,6 +348,7 @@ export interface FileRouteTypes {
     | '/backoffice/contactos'
     | '/backoffice/conteudos'
     | '/backoffice/definicoes'
+    | '/backoffice/emails'
     | '/backoffice/equipa'
     | '/backoffice/imoveis'
     | '/backoffice/perfil'
@@ -370,6 +381,7 @@ export interface FileRouteTypes {
     | '/backoffice/contactos'
     | '/backoffice/conteudos'
     | '/backoffice/definicoes'
+    | '/backoffice/emails'
     | '/backoffice/equipa'
     | '/backoffice/imoveis'
     | '/backoffice/perfil'
@@ -404,6 +416,7 @@ export interface FileRouteTypes {
     | '/_authenticated/backoffice/contactos'
     | '/_authenticated/backoffice/conteudos'
     | '/_authenticated/backoffice/definicoes'
+    | '/_authenticated/backoffice/emails'
     | '/_authenticated/backoffice/equipa'
     | '/_authenticated/backoffice/imoveis'
     | '/_authenticated/backoffice/perfil'
@@ -588,6 +601,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBackofficeDefinicoesRouteImport
       parentRoute: typeof AuthenticatedBackofficeRouteRoute
     }
+    '/_authenticated/backoffice/emails': {
+      id: '/_authenticated/backoffice/emails'
+      path: '/emails'
+      fullPath: '/backoffice/emails'
+      preLoaderRoute: typeof AuthenticatedBackofficeEmailsRouteImport
+      parentRoute: typeof AuthenticatedBackofficeRouteRoute
+    }
     '/_authenticated/backoffice/equipa': {
       id: '/_authenticated/backoffice/equipa'
       path: '/equipa'
@@ -674,6 +694,7 @@ interface AuthenticatedBackofficeRouteRouteChildren {
   AuthenticatedBackofficeContactosRoute: typeof AuthenticatedBackofficeContactosRoute
   AuthenticatedBackofficeConteudosRoute: typeof AuthenticatedBackofficeConteudosRoute
   AuthenticatedBackofficeDefinicoesRoute: typeof AuthenticatedBackofficeDefinicoesRoute
+  AuthenticatedBackofficeEmailsRoute: typeof AuthenticatedBackofficeEmailsRoute
   AuthenticatedBackofficeEquipaRoute: typeof AuthenticatedBackofficeEquipaRoute
   AuthenticatedBackofficeImoveisRoute: typeof AuthenticatedBackofficeImoveisRoute
   AuthenticatedBackofficePerfilRoute: typeof AuthenticatedBackofficePerfilRoute
@@ -695,6 +716,7 @@ const AuthenticatedBackofficeRouteRouteChildren: AuthenticatedBackofficeRouteRou
       AuthenticatedBackofficeConteudosRoute,
     AuthenticatedBackofficeDefinicoesRoute:
       AuthenticatedBackofficeDefinicoesRoute,
+    AuthenticatedBackofficeEmailsRoute: AuthenticatedBackofficeEmailsRoute,
     AuthenticatedBackofficeEquipaRoute: AuthenticatedBackofficeEquipaRoute,
     AuthenticatedBackofficeImoveisRoute: AuthenticatedBackofficeImoveisRoute,
     AuthenticatedBackofficePerfilRoute: AuthenticatedBackofficePerfilRoute,

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { clientConfirmationEmail, staffAlertEmail } from "@/lib/email-templates";
+import {
+  clientConfirmationEmail,
+  lovablePasswordRecoveryTemplate,
+  passwordRecoveryEmail,
+  staffAlertEmail,
+} from "@/lib/email-templates";
 
 describe("email templates", () => {
   it("builds branded staff alerts with structured details", () => {
@@ -37,5 +42,19 @@ describe("email templates", () => {
     expect(visit.subject).toMatch(/visita/i);
     expect(visit.html).toContain("SSI-101");
     expect(visit.html).toContain("15:00");
+  });
+
+  it("builds branded password recovery for app and Lovable Auth", () => {
+    const app = passwordRecoveryEmail({
+      resetUrl: "https://exemplo.pt/reset-password",
+      email: "joao@exemplo.pt",
+    });
+    expect(app.subject.toLowerCase()).toContain("palavra-passe");
+    expect(app.html).toContain("Escolher nova palavra-passe");
+    expect(app.html).toContain("https://exemplo.pt/reset-password");
+
+    const auth = lovablePasswordRecoveryTemplate();
+    expect(auth.html).toContain("{{ .ConfirmationURL }}");
+    expect(auth.html).toContain("Sérgio Silva Imobiliária");
   });
 });
