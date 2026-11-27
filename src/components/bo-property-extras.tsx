@@ -16,6 +16,8 @@ import {
   type PropertyProposal,
   type DocumentKindId,
 } from "@/lib/property-ops";
+import { amenityFilters, featuresHaveAmenity, toggleAmenityFeature, type AmenityId } from "@/lib/property-amenities";
+import { extractMediaMeta, type PropertyMediaMeta } from "@/lib/property-media-meta";
 import { socialPlatforms, type SocialPlatformId } from "@/lib/social-copy";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -30,6 +32,7 @@ type Props = {
 export function BoPropertyExtras({ edit, setEdit, descriptionRef }: Props) {
   const ops = extractOps(edit["features"]);
   const [localOps, setLocalOps] = useState<PropertyOps>(ops);
+  const [localMedia, setLocalMedia] = useState<PropertyMediaMeta>(() => extractMediaMeta(edit["features"]));
   const [docKind, setDocKind] = useState<DocumentKindId>("caderneta_predial");
   const [docFile, setDocFile] = useState<File | null>(null);
   const [socialPlatform, setSocialPlatform] = useState<SocialPlatformId>("facebook");
@@ -41,10 +44,22 @@ export function BoPropertyExtras({ edit, setEdit, descriptionRef }: Props) {
   const propertyId = typeof edit["id"] === "string" ? edit["id"] : null;
   const media = Array.isArray(edit["property_media"]) ? (edit["property_media"] as Media[]) : [];
   const documents = media.filter((m) => m.kind === "documento");
+  const featureList = Array.isArray(edit["features"])
+    ? edit["features"].filter((f): f is string => typeof f === "string")
+    : [];
 
   function patchOps(next: PropertyOps) {
     setLocalOps(next);
     setEdit({ ...edit, ops: next, features: edit["features"] });
+  }
+
+  function patchMedia(next: PropertyMediaMeta) {
+    setLocalMedia(next);
+    setEdit({ ...edit, media: next, features: edit["features"] });
+  }
+
+  function toggleAmenity(id: AmenityId, enabled: boolean) {
+    setEdit({ ...edit, features: toggleAmenityFeature(featureList, id, enabled), ops: localOps, media: localMedia });
   }
 
   function addProposal() {
@@ -191,6 +206,45 @@ export function BoPropertyExtras({ edit, setEdit, descriptionRef }: Props) {
 
   return (
     <div className="sm:col-span-2 space-y-8 border-t border-border pt-6">
+      <section className="space-y-4">
+        <p className="text-xs uppercase text-gold-deep">Características e multimédia</p>
+        <h3 className="text-lg">Filtros do site e visita virtual</h3>
+        <div className="flex flex-wrap gap-2">
+          {amenityFilters.map((amenity) => {
+            const on = featuresHaveAmenity(featureList, amenity.id);
+            return (
+              <button
+                key={amenity.id}
+                type="button"
+                className={`rounded-md border px-3 py-1.5 text-xs ${on ? "border-gold bg-gold-soft" : "border-border"}`}
+                onClick={() => toggleAmenity(amenity.id, !on)}
+              >
+                {amenity.label}
+              </button>
+            );
+          })}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label>Vídeo (YouTube / Vimeo)</Label>
+            <Input
+              value={localMedia.video_url}
+              placeholder="https://www.youtube.com/watch?v=…"
+              onChange={(e) => patchMedia({ ...localMedia, video_url: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Visita virtual (Matterport / URL)</Label>
+            <Input
+              value={localMedia.tour_url}
+              placeholder="https://my.matterport.com/show/?m=…"
+              onChange={(e) => patchMedia({ ...localMedia, tour_url: e.target.value })}
+            />
+          </div>
+        </div>
+        <input type="hidden" name="media_json" value={JSON.stringify(localMedia)} readOnly />
+      </section>
+
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>

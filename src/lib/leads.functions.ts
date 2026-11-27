@@ -184,3 +184,75 @@ export const submitBuyerAlert = createServerFn({ method: "POST" })
     }
     return { ok: true as const };
   });
+
+const visitRequestSchema = z.object({
+  propertyId: z.string().uuid(),
+  propertyTitle: z.string().trim().min(1).max(250),
+  propertyReference: z.string().trim().min(1).max(40),
+  name: z.string().trim().min(2).max(200),
+  email: z.union([z.string().trim().email().max(200), z.literal("")]).default(""),
+  phone: z.string().trim().max(40).default(""),
+  consent: z.literal(true),
+  preferredAt: z.string().datetime(),
+  notes: z.string().trim().max(2000).optional().default(""),
+});
+
+/** Pedido de visita a partir da ficha pública do imóvel. */
+export const submitVisitRequest = createServerFn({ method: "POST" })
+  .inputValidator(visitRequestSchema)
+  .handler(async ({ data }) => {
+    if (!data.email && !data.phone) {
+      throw new Error("Indique um email ou telefone para confirmarmos a visita.");
+    }
+    const preferred = new Date(data.preferredAt);
+    if (Number.isNaN(preferred.getTime()) || preferred.getTime() < Date.now() - 60_000) {
+      throw new Error("Escolha uma data e hora futuras para a visita.");
+    }
+    const client = anonClient();
+    const message = [
+      `Pedido de visita · ${data.propertyReference} · ${data.propertyTitle}`,
+      `Data/hora pretendida: ${preferred.toLocaleString("pt-PT")}`,
+      data.notes ? `Notas: ${data.notes}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    const lead = await client.from("leads").insert({
+      name: data.name,
+      email: data.email || null,
+      phone: data.phone || null,
+      consent: true,
+      source: "formulario",
+      status: "visita_agendada",
+      message,
+      utm: {
+        form: "pedido_visita",
+        property_id: data.propertyId,
+        property_reference: data.propertyReference,
+        preferred_at: data.preferredAt,
+      },
+    });
+    const visit = await client.from("visits").insert({
+      property_id: data.propertyId,
+      scheduled_at: data.preferredAt,
+      status: "pendente",
+      notes: `${message}\nContacto: ${data.name} · ${data.email || "—"} · ${data.phone || "—"}`,
+    });
+    if (lead.error && visit.error) throw new Error("Não foi possível enviar o pedido de visita.");
+
+    try {
+      const { notifyStaff } = await import("@/lib/staff-notify");
+      const settings = await client.from("site_settings").select("email").eq("id", 1).maybeSingle();
+      await notifyStaff(
+        {
+          kind: "visita",
+          subject: `Pedido de visita — ${data.propertyReference}`,
+          body: `${message}\n\n${data.name}\n${data.email || "—"}\n${data.phone || "—"}`,
+        },
+        settings.data?.email,
+      );
+    } catch {
+      /* alerta opcional */
+    }
+    return { ok: true as const };
+  });

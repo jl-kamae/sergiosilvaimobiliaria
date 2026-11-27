@@ -114,6 +114,16 @@ export function BoWorkspace({ resource }: { resource: Resource }) {
       } else if (edit?.["ops"]) {
         values["ops"] = edit["ops"];
       }
+      const mediaJson = fd.get("media_json");
+      if (typeof mediaJson === "string" && mediaJson) {
+        try {
+          values["media"] = JSON.parse(mediaJson);
+        } catch {
+          values["media"] = edit?.["media"] ?? null;
+        }
+      } else if (edit?.["media"]) {
+        values["media"] = edit["media"];
+      }
       const publicFeatures = Array.isArray(edit?.["features"])
         ? edit["features"].filter((f) => typeof f === "string")
         : [];

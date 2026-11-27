@@ -1,7 +1,9 @@
 import { createFileRoute, Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
-import type { PropertyFilters } from "@/lib/property-filters";
+import { emptyFilters, type PropertyFilters } from "@/lib/property-filters";
+import type { AmenityId } from "@/lib/property-amenities";
+import { amenityFilters } from "@/lib/property-amenities";
 import { useQuery, queryOptions } from "@tanstack/react-query";
 import { ArrowDown, ArrowRight, HeartHandshake, KeyRound, Mail, MapPin, Menu, Phone, ShieldCheck, X } from "lucide-react";
 import { useState } from "react";
@@ -10,11 +12,49 @@ import { BrandLockup } from "@/components/brand/brand-mark";
 import { Button } from "@/components/ui/button";
 import { PropertyShowcase } from "@/components/public/property-showcase";
 import { BuyerAlert } from "@/components/public/buyer-alert";
-import { COMPANY_NAME } from "@/lib/brand";
+import { TestimonialsSection } from "@/components/public/testimonials-section";
+import { SiteFooter } from "@/components/public/site-footer";
+import { realEstateAgentJsonLd } from "@/lib/seo-schema";
 import hero from "@/assets/casa-jardim.jpg.asset.json";
 import interior from "@/assets/interior-casa.jpg.asset.json";
 
-const searchSchema = z.object({ operacao: fallback(z.string(), "").default(""), tipo: fallback(z.string(), "").default(""), concelho: fallback(z.string(), "").default(""), tipologia: fallback(z.string(), "").default(""), precoMax: fallback(z.number(), 0).default(0), vista: fallback(z.string(), "lista").default("lista") });
+const amenityIds = amenityFilters.map((a) => a.id) as [AmenityId, ...AmenityId[]];
+const searchSchema = z.object({
+  operacao: fallback(z.string(), "").default(""),
+  tipo: fallback(z.string(), "").default(""),
+  concelho: fallback(z.string(), "").default(""),
+  tipologia: fallback(z.string(), "").default(""),
+  precoMax: fallback(z.number(), 0).default(0),
+  vista: fallback(z.string(), "lista").default("lista"),
+  areaMin: fallback(z.number(), 0).default(0),
+  areaMax: fallback(z.number(), 0).default(0),
+  wcMin: fallback(z.number(), 0).default(0),
+  energia: fallback(z.string(), "").default(""),
+  amenities: fallback(z.string(), "").default(""),
+  soFavoritos: fallback(z.boolean(), false).default(false),
+});
+
+function searchToFilters(search: z.infer<typeof searchSchema>): PropertyFilters {
+  const amenities = search.amenities
+    .split(",")
+    .map((x) => x.trim())
+    .filter((x): x is AmenityId => amenityIds.includes(x as AmenityId));
+  return {
+    ...emptyFilters,
+    operacao: search.operacao,
+    tipo: search.tipo,
+    concelho: search.concelho,
+    tipologia: search.tipologia,
+    precoMax: search.precoMax,
+    vista: search.vista,
+    areaMin: search.areaMin,
+    areaMax: search.areaMax,
+    wcMin: search.wcMin,
+    energia: search.energia,
+    amenities,
+    soFavoritos: search.soFavoritos,
+  };
+}
 
 export const Route = createFileRoute("/")({
   validateSearch: zodValidator(searchSchema),
@@ -35,12 +75,19 @@ const publicSnapshotOptions = queryOptions({
   queryKey: ["public", "home-showcase"],
   queryFn: async () => {
     const [properties, settings] = await Promise.all([
-      supabase.from("properties").select("id, slug, title, reference, price, operation, rooms, bathrooms, area_util, council, description_pt, property_type, approx_latitude, approx_longitude, property_media(url, is_primary)").eq("status", "publicado").order("updated_at", { ascending: false }),
-      supabase.from("site_settings").select("phone, email, address, socials, public_content").eq("id", 1).maybeSingle(),
+      supabase.from("properties").select("id, slug, title, reference, price, operation, rooms, bathrooms, area_util, energy_certificate, features, council, description_pt, property_type, approx_latitude, approx_longitude, property_media(url, is_primary)").eq("status", "publicado").order("updated_at", { ascending: false }),
+      supabase.from("site_settings").select("phone, email, address, company_name, socials, public_content").eq("id", 1).maybeSingle(),
     ]);
     if (properties.error) throw properties.error;
     if (settings.error) throw settings.error;
-    return { properties: properties.data ?? [], settings: settings.data };
+    const { publicFeatures } = await import("@/lib/property-ops");
+    return {
+      properties: (properties.data ?? []).map((row) => ({
+        ...row,
+        features: publicFeatures(row.features),
+      })),
+      settings: settings.data,
+    };
   },
 });
 
@@ -48,9 +95,31 @@ function PublicHomePage() {
   const hydrated = useHydrated();
   const { data, isPending, isError } = useQuery({ ...publicSnapshotOptions, enabled: hydrated });
   const [menuOpen, setMenuOpen] = useState(false);
-  const filters = Route.useSearch();
+  const search = Route.useSearch();
+  const filters = searchToFilters(search);
   const navigate = useNavigate({ from: "/" });
-  const onFilters = (f: Partial<PropertyFilters>) => void navigate({ search: (prev) => ({ ...prev, ...f }), replace: true, resetScroll: false });
+  const onFilters = (f: Partial<PropertyFilters>) =>
+    void navigate({
+      search: (prev) => {
+        const next = { ...searchToFilters(prev), ...f };
+        return {
+          operacao: next.operacao,
+          tipo: next.tipo,
+          concelho: next.concelho,
+          tipologia: next.tipologia,
+          precoMax: next.precoMax,
+          vista: next.vista,
+          areaMin: next.areaMin,
+          areaMax: next.areaMax,
+          wcMin: next.wcMin,
+          energia: next.energia,
+          amenities: next.amenities.join(","),
+          soFavoritos: next.soFavoritos,
+        };
+      },
+      replace: true,
+      resetScroll: false,
+    });
   const settings = data?.settings;
   const email = settings?.email ?? "sergiojcsilva@hotmail.com";
   const phone = settings?.phone ?? "927 996 520";
@@ -59,9 +128,17 @@ function PublicHomePage() {
   const content = Object.fromEntries(Object.entries(raw).filter(([, v]) => typeof v === "string")) as Record<string, string>;
   const hidden = (k: string) => raw[k] === true;
   const socials = (settings?.socials ?? {}) as Record<string, string>;
+  const agentLd = realEstateAgentJsonLd({
+    name: settings?.company_name ?? undefined,
+    phone,
+    email,
+    address,
+    url: typeof window !== "undefined" ? window.location.origin : "https://sergiosilvaimobiliaria.pt",
+  });
 
   return (
     <div className="min-h-screen bg-background">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(agentLd) }} />
       <header className="relative z-20 border-b border-border bg-background">
         <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <a href="#inicio" aria-label="Sérgio Silva Imobiliária — início"><BrandLockup className="flex items-center gap-3" /></a>
@@ -100,8 +177,9 @@ function PublicHomePage() {
             {[{ icon: HeartHandshake, title: content["value1_title"] || "Pessoas antes de imóveis", text: content["value1_text"] || "Ouvimos o que é importante para si." }, { icon: KeyRound, title: content["value2_title"] || "O seu próximo capítulo", text: content["value2_text"] || "Comprar, vender ou arrendar com confiança." }, { icon: ShieldCheck, title: content["value3_title"] || "Sempre ao seu lado", text: content["value3_text"] || "Da primeira conversa à entrega das chaves." }].map(({ icon: Icon, title, text }) => <div key={title} className="flex items-center gap-4"><Icon className="size-7 shrink-0 text-gold-deep" strokeWidth={1.4} /><div><p className="text-sm font-medium">{title}</p><p className="mt-1 text-xs text-muted-foreground">{text}</p></div></div>)}
           </div>
         </section>}
-        <PropertyShowcase properties={data?.properties ?? []} loading={isPending} failed={isError} email={email} content={content} filters={filters as PropertyFilters} onFilters={onFilters} />
+        <PropertyShowcase properties={data?.properties ?? []} loading={isPending} failed={isError} email={email} content={content} filters={filters} onFilters={onFilters} />
         <BuyerAlert />
+        <TestimonialsSection />
         {!hidden("hide_quote") && <section className="border-y border-border bg-secondary px-5 py-16 text-center sm:px-8 sm:py-20">
           <div className="mx-auto max-w-3xl"><span className="font-display text-5xl leading-none text-gold-deep">“</span><p className="mt-3 font-display text-3xl leading-snug sm:text-4xl">{content["quote"] || "Há lugares que visitamos. E há lugares a que chamamos casa."}</p><p className="mt-6 text-xs uppercase text-muted-foreground">{content["quote_caption"] || "Vamos encontrar o seu."}</p></div>
         </section>}
@@ -115,7 +193,7 @@ function PublicHomePage() {
           <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-2"><div><p className="text-xs uppercase text-gold">{content["contact_kicker"] || "Estamos aqui para si"}</p><h2 className="mt-4 text-3xl leading-tight sm:text-4xl">{content["contact_title"] || <>O seu próximo começo<br />está a uma conversa de distância.</>}</h2><p className="mt-5 max-w-md text-sm leading-relaxed text-primary-foreground/75">{content["contact_text"] || "Tem uma casa para vender? Procura o seu novo lar? Conte-nos o que tem em mente."}</p><Button asChild variant="outline" size="lg" className="mt-7 border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground hover:text-primary"><Link to="/vender">Avaliação gratuita<ArrowRight /></Link></Button></div><div className="space-y-6 md:pt-5"><a className="flex items-center gap-4 text-xl" href={`tel:+351${phone.replace(/\D/g, "").replace(/^351/, "")}`}><Phone className="size-5 text-gold" />{phone}</a><a className="flex items-center gap-4 break-all text-sm" href={`mailto:${email}`}><Mail className="size-5 shrink-0 text-gold" />{email}</a><p className="flex items-center gap-4 text-sm leading-relaxed"><MapPin className="size-5 shrink-0 text-gold" />{address}</p><div className="flex flex-wrap gap-5 pt-3 text-sm">{Object.entries(socials).filter(([, url]) => typeof url === "string" && url.length > 0).map(([network, url]) => <a key={network} className="capitalize underline-offset-4 hover:underline" href={url} target="_blank" rel="noreferrer">{network}</a>)}</div></div></div>
         </section>
       </main>
-      <footer className="px-5 py-8 sm:px-8"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6"><BrandLockup className="flex items-center gap-3" /><p className="text-xs text-muted-foreground">© {new Date().getFullYear()} {COMPANY_NAME}</p><Button asChild variant="link" size="sm" className="text-muted-foreground"><Link to="/backoffice">Área da equipa<ArrowRight /></Link></Button></div></footer>
+      <SiteFooter />
     </div>
   );
 }

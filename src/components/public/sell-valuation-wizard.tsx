@@ -295,7 +295,11 @@ export function SellValuationWizard() {
               />
               <span>
                 Autorizo a Sérgio Silva Imobiliária a contactar-me sobre este pedido de avaliação e a tratar os
-                meus dados para esse fim.
+                meus dados para esse fim, nos termos da{" "}
+                <a href="/privacidade" className="underline underline-offset-4 hover:text-foreground">
+                  Política de Privacidade
+                </a>
+                .
               </span>
             </label>
           </div>

@@ -8,6 +8,8 @@ export const getPublicProperty=createServerFn({method:"GET"}).inputValidator(z.o
  const result=await client.from('properties').select('id,title,slug,reference,price,previous_price,operation,property_type,rooms,bathrooms,area_util,area_bruta,year,energy_certificate,zone,council,district,description_pt,features,property_media(id,url,caption,is_primary,sort_order,kind),team_members(name,job_title,phone,email)').eq('slug',data.slug).eq('status','publicado').maybeSingle();
  if(result.error) throw new Error('Não foi possível carregar o imóvel.');
  const {publicFeatures}=await import('@/lib/property-ops');
- const property=result.data?{...result.data,features:publicFeatures(result.data.features),property_media:(result.data.property_media??[]).filter(m=>m.kind!=='documento')}:null;
- const settings=await client.from('site_settings').select('phone,email').eq('id',1).maybeSingle(); return {property,settings:settings.data};
+ const {extractMediaMeta}=await import('@/lib/property-media-meta');
+ const mediaMeta=result.data?extractMediaMeta(result.data.features):{video_url:'',tour_url:''};
+ const property=result.data?{...result.data,features:publicFeatures(result.data.features),property_media:(result.data.property_media??[]).filter(m=>m.kind!=='documento'),mediaMeta}:null;
+ const settings=await client.from('site_settings').select('phone,email,whatsapp,address,company_name').eq('id',1).maybeSingle(); return {property,settings:settings.data};
 });

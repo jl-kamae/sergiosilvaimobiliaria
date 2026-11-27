@@ -7,7 +7,7 @@ import { BrandLockup } from "@/components/brand/brand-mark";
 import { Button } from "@/components/ui/button";
 import { SellValuationWizard } from "@/components/public/sell-valuation-wizard";
 import { WhySellWithUs } from "@/components/public/why-sell-with-us";
-import { COMPANY_NAME } from "@/lib/brand";
+import { SiteFooter } from "@/components/public/site-footer";
 import exterior from "@/assets/casa-exterior.jpg.asset.json";
 
 export const Route = createFileRoute("/vender")({
@@ -225,20 +225,7 @@ function SellPage() {
         </section>
       </main>
 
-      <footer className="px-5 py-8 sm:px-8">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6">
-          <BrandLockup className="flex items-center gap-3" />
-          <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} {COMPANY_NAME}
-          </p>
-          <Button asChild variant="link" size="sm" className="text-muted-foreground">
-            <Link to="/">
-              Voltar ao início
-              <ArrowRight />
-            </Link>
-          </Button>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

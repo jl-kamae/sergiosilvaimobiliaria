@@ -20,11 +20,13 @@ export const saveBoRecord=createServerFn({method:'POST'}).middleware([requireSup
  switch(data.resource){
  case 'imoveis':{
   const {extractOps,mergeFeatures,emptyOps}=await import('./property-ops');
+  const {extractMediaMeta,mergeMediaMeta,emptyMediaMeta}=await import('./property-media-meta');
   const opsRaw=data.values['ops'];
+  const mediaRaw=data.values['media'];
   const value=propertySchema.parse(data.values);
   let features=Array.isArray(data.values['features'])?data.values['features']:undefined;
+  const current=data.id?(await context.supabase.from('properties').select('features').eq('id',data.id).maybeSingle()).data?.features:[];
   if(opsRaw&&typeof opsRaw==='object'){
-   const current=data.id?(await context.supabase.from('properties').select('features').eq('id',data.id).maybeSingle()).data?.features:[];
    const prev=extractOps(current);
    const incoming=opsRaw as Record<string,unknown>;
    features=mergeFeatures(features??(Array.isArray(current)?current.filter(x=>typeof x==='string'):[]),{
@@ -40,6 +42,14 @@ export const saveBoRecord=createServerFn({method:'POST'}).middleware([requireSup
     proposals:Array.isArray(incoming['proposals'])?incoming['proposals'] as typeof prev.proposals:prev.proposals,
    });
   }
+  const mediaIncoming=mediaRaw&&typeof mediaRaw==='object'?mediaRaw as Record<string,unknown>:null;
+  const prevMedia=extractMediaMeta(current);
+  features=mergeMediaMeta(features??(Array.isArray(current)?current.filter(x=>typeof x==='string'):[]),{
+   ...emptyMediaMeta(),
+   ...prevMedia,
+   video_url:typeof mediaIncoming?.['video_url']==='string'?String(mediaIncoming['video_url']):prevMedia.video_url,
+   tour_url:typeof mediaIncoming?.['tour_url']==='string'?String(mediaIncoming['tour_url']):prevMedia.tour_url,
+  });
   const coords=await approxCoords([value.zone,value.council,value.district].filter(Boolean).join(', '));const geo=coords?{approx_latitude:coords.lat,approx_longitude:coords.lng}:{};
   const payload={...value,...geo,...(features?{features}:{})};let r;
   if(data.id)r=await context.supabase.from('properties').update(payload).eq('id',data.id).select('id').single();

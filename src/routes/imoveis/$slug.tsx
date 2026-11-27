@@ -8,18 +8,23 @@ import {
   Maximize,
   Phone,
   Mail,
-  ChevronLeft,
-  ChevronRight,
   FileDown,
+  Box,
+  Play,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { BrandLockup } from "@/components/brand/brand-mark";
 import { getPublicProperty } from "@/lib/public-properties.functions";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { MortgageSimulator } from "@/components/public/mortgage-simulator";
 import { PropertyShare } from "@/components/public/property-share";
+import { VisitRequestForm } from "@/components/public/visit-request-form";
+import { PhotoLightbox } from "@/components/public/photo-lightbox";
+import { FavoriteButton } from "@/components/public/favorite-button";
+import { SiteFooter } from "@/components/public/site-footer";
 import { openPropertyBrochure } from "@/lib/property-brochure";
+import { realEstateListingJsonLd } from "@/lib/seo-schema";
+import { tourEmbedUrl, videoEmbedUrl } from "@/lib/property-media-meta";
 import exterior from "@/assets/casa-exterior.jpg.asset.json";
 import interior from "@/assets/interior-casa.jpg.asset.json";
 import living from "@/assets/sala-luminosa.jpg.asset.json";
@@ -78,6 +83,23 @@ function PropertyPage() {
   const email = settings?.email ?? "sergiojcsilva@hotmail.com";
   const phone = settings?.phone ?? "927 996 520";
   const sharePath = `/imoveis/${p.slug}`;
+  const video = videoEmbedUrl(p.mediaMeta?.video_url ?? "");
+  const tour = tourEmbedUrl(p.mediaMeta?.tour_url ?? "");
+  const listingLd = realEstateListingJsonLd({
+    url: typeof window !== "undefined" ? window.location.href : sharePath,
+    title: p.title,
+    description: p.description_pt,
+    price: p.price,
+    operation: p.operation,
+    rooms: p.rooms,
+    bathrooms: p.bathrooms,
+    areaUtil: p.area_util,
+    propertyType: p.property_type,
+    council: p.council,
+    district: p.district,
+    image: photos[0]?.url,
+    reference: p.reference,
+  });
 
   function downloadPdf() {
     if (!p) return;
@@ -111,17 +133,21 @@ function PropertyPage() {
 
   return (
     <div className="bg-background">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(listingLd) }} />
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
           <Link to="/">
             <BrandLockup className="flex items-center gap-3" />
           </Link>
-          <Button variant="outline" asChild>
-            <Link to="/">
-              <ArrowLeft />
-              Voltar aos imóveis
-            </Link>
-          </Button>
+          <div className="flex items-center gap-2">
+            <FavoriteButton id={p.id} />
+            <Button variant="outline" asChild>
+              <Link to="/">
+                <ArrowLeft />
+                Voltar aos imóveis
+              </Link>
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -134,7 +160,11 @@ function PropertyPage() {
         <div className="mt-7 grid gap-9 lg:grid-cols-[1fr_320px]">
           <div className="min-w-0">
             <div className="relative aspect-[16/10] overflow-hidden rounded-md bg-secondary">
-              {photo && <img src={photo.url} alt={photo.caption ?? p.title} className="h-full w-full object-cover" />}
+              {photo && (
+                <button type="button" className="size-full" onClick={() => setOpen(true)} aria-label="Abrir galeria">
+                  <img src={photo.url} alt={photo.caption ?? p.title} className="h-full w-full object-cover" />
+                </button>
+              )}
               <Button
                 className="absolute bottom-4 right-4"
                 variant="secondary"
@@ -180,6 +210,40 @@ function PropertyPage() {
             <h2 className="text-2xl">Sobre este imóvel</h2>
             <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">{p.description_pt}</p>
 
+            {(video || tour) && (
+              <div className="mt-9 space-y-6">
+                <h2 className="text-2xl">Multimédia</h2>
+                {video && (
+                  <div>
+                    <p className="mb-3 flex items-center gap-2 text-sm text-muted-foreground">
+                      <Play className="size-4 text-gold-deep" />
+                      Vídeo
+                    </p>
+                    <div className="aspect-video overflow-hidden rounded-md border border-border bg-secondary">
+                      <iframe
+                        title={`Vídeo · ${p.title}`}
+                        src={video}
+                        className="size-full"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
+                    </div>
+                  </div>
+                )}
+                {tour && (
+                  <div>
+                    <p className="mb-3 flex items-center gap-2 text-sm text-muted-foreground">
+                      <Box className="size-4 text-gold-deep" />
+                      Visita virtual
+                    </p>
+                    <div className="aspect-video overflow-hidden rounded-md border border-border bg-secondary">
+                      <iframe title={`Visita virtual · ${p.title}`} src={tour} className="size-full" allowFullScreen />
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             <h2 className="mt-9 text-2xl">Características</h2>
             <dl className="mt-4 grid grid-cols-2 gap-5 text-sm">
               {[
@@ -206,6 +270,7 @@ function PropertyPage() {
               </ul>
             )}
 
+            <VisitRequestForm propertyId={p.id} propertyTitle={p.title} propertyReference={p.reference} />
             <MortgageSimulator price={p.price} operation={p.operation} />
           </div>
 
@@ -236,7 +301,7 @@ function PropertyPage() {
               Descarregar ficha em PDF
             </Button>
             <Button variant="link" asChild className="mt-3 w-full">
-              <a href={`mailto:${email}?subject=${encodeURIComponent(`Marcar visita ${p.reference}`)}`}>
+              <a href="#pedido-visita">
                 Marcar uma visita
                 <ArrowRight />
               </a>
@@ -246,32 +311,16 @@ function PropertyPage() {
         </div>
       </main>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="w-[calc(100%-2rem)] max-w-5xl rounded-md">
-          <DialogTitle>
-            {p.title} · {active + 1}/{photos.length}
-          </DialogTitle>
-          {photo && <img src={photo.url} alt={photo.caption ?? p.title} className="max-h-[65svh] w-full object-contain" />}
-          <div className="flex justify-between">
-            <Button
-              variant="outline"
-              onClick={() => setActive((active + photos.length - 1) % photos.length)}
-              disabled={photos.length < 2}
-            >
-              <ChevronLeft />
-              Anterior
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => setActive((active + 1) % photos.length)}
-              disabled={photos.length < 2}
-            >
-              Seguinte
-              <ChevronRight />
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <SiteFooter />
+
+      <PhotoLightbox
+        open={open}
+        onOpenChange={setOpen}
+        photos={photos}
+        active={active}
+        onActive={setActive}
+        title={p.title}
+      />
     </div>
   );
 }

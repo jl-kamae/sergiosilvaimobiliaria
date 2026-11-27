@@ -153,7 +153,11 @@ export function BuyerAlert() {
             />
             <span>
               Autorizo a Sérgio Silva Imobiliária a contactar-me sobre imóveis alinhados com este pedido e a tratar os
-              meus dados para esse fim.
+              meus dados para esse fim, nos termos da{" "}
+              <a href="/privacidade" className="underline underline-offset-4 hover:text-foreground">
+                Política de Privacidade
+              </a>
+              .
             </span>
           </label>
           <div className="sm:col-span-2">

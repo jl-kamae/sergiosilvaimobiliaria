@@ -12,9 +12,16 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CookiesRouteImport } from './routes/cookies'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TermosRouteImport } from './routes/termos'
 import { Route as VenderRouteImport } from './routes/vender'
 import { Route as AuthenticatedBackofficeRouteRouteImport } from './routes/_authenticated/backoffice/route'
+import { Route as BlogIndexRouteImport } from './routes/blog/index'
+import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as ConteudosSlugRouteImport } from './routes/conteudos/$slug'
 import { Route as ImoveisSlugRouteImport } from './routes/imoveis/$slug'
 import { Route as AuthenticatedBackofficeIndexRouteImport } from './routes/_authenticated/backoffice/index'
@@ -43,9 +50,34 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CookiesRoute = CookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VenderRoute = VenderRouteImport.update({
@@ -59,6 +91,16 @@ const AuthenticatedBackofficeRouteRoute =
     path: '/backoffice',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ConteudosSlugRoute = ConteudosSlugRouteImport.update({
   id: '/conteudos/$slug',
   path: '/conteudos/$slug',
@@ -136,11 +178,18 @@ const ApiStaffDocumentsIdRoute = ApiStaffDocumentsIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/cookies': typeof CookiesRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/termos': typeof TermosRoute
   '/vender': typeof VenderRoute
   '/backoffice': typeof AuthenticatedBackofficeRouteRouteWithChildren
+  '/blog/$slug': typeof BlogSlugRoute
   '/conteudos/$slug': typeof ConteudosSlugRoute
   '/imoveis/$slug': typeof ImoveisSlugRoute
+  '/blog/': typeof BlogIndexRoute
   '/backoffice/agenda': typeof AuthenticatedBackofficeAgendaRoute
   '/backoffice/atividade': typeof AuthenticatedBackofficeAtividadeRoute
   '/backoffice/contactos': typeof AuthenticatedBackofficeContactosRoute
@@ -156,10 +205,17 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/cookies': typeof CookiesRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/termos': typeof TermosRoute
   '/vender': typeof VenderRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/conteudos/$slug': typeof ConteudosSlugRoute
   '/imoveis/$slug': typeof ImoveisSlugRoute
+  '/blog': typeof BlogIndexRoute
   '/backoffice/agenda': typeof AuthenticatedBackofficeAgendaRoute
   '/backoffice/atividade': typeof AuthenticatedBackofficeAtividadeRoute
   '/backoffice/contactos': typeof AuthenticatedBackofficeContactosRoute
@@ -177,11 +233,18 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/cookies': typeof CookiesRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/termos': typeof TermosRoute
   '/vender': typeof VenderRoute
   '/_authenticated/backoffice': typeof AuthenticatedBackofficeRouteRouteWithChildren
+  '/blog/$slug': typeof BlogSlugRoute
   '/conteudos/$slug': typeof ConteudosSlugRoute
   '/imoveis/$slug': typeof ImoveisSlugRoute
+  '/blog/': typeof BlogIndexRoute
   '/_authenticated/backoffice/agenda': typeof AuthenticatedBackofficeAgendaRoute
   '/_authenticated/backoffice/atividade': typeof AuthenticatedBackofficeAtividadeRoute
   '/_authenticated/backoffice/contactos': typeof AuthenticatedBackofficeContactosRoute
@@ -199,11 +262,18 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/cookies'
+    | '/privacidade'
     | '/reset-password'
+    | '/robots.txt'
+    | '/sitemap.xml'
+    | '/termos'
     | '/vender'
     | '/backoffice'
+    | '/blog/$slug'
     | '/conteudos/$slug'
     | '/imoveis/$slug'
+    | '/blog/'
     | '/backoffice/agenda'
     | '/backoffice/atividade'
     | '/backoffice/contactos'
@@ -219,10 +289,17 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/cookies'
+    | '/privacidade'
     | '/reset-password'
+    | '/robots.txt'
+    | '/sitemap.xml'
+    | '/termos'
     | '/vender'
+    | '/blog/$slug'
     | '/conteudos/$slug'
     | '/imoveis/$slug'
+    | '/blog'
     | '/backoffice/agenda'
     | '/backoffice/atividade'
     | '/backoffice/contactos'
@@ -239,11 +316,18 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/cookies'
+    | '/privacidade'
     | '/reset-password'
+    | '/robots.txt'
+    | '/sitemap.xml'
+    | '/termos'
     | '/vender'
     | '/_authenticated/backoffice'
+    | '/blog/$slug'
     | '/conteudos/$slug'
     | '/imoveis/$slug'
+    | '/blog/'
     | '/_authenticated/backoffice/agenda'
     | '/_authenticated/backoffice/atividade'
     | '/_authenticated/backoffice/contactos'
@@ -261,10 +345,17 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  CookiesRoute: typeof CookiesRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TermosRoute: typeof TermosRoute
   VenderRoute: typeof VenderRoute
+  BlogSlugRoute: typeof BlogSlugRoute
   ConteudosSlugRoute: typeof ConteudosSlugRoute
   ImoveisSlugRoute: typeof ImoveisSlugRoute
+  BlogIndexRoute: typeof BlogIndexRoute
   ApiPublicPhotosIdRoute: typeof ApiPublicPhotosIdRoute
   ApiPublicSiteImageSlotRoute: typeof ApiPublicSiteImageSlotRoute
   ApiStaffDocumentsIdRoute: typeof ApiStaffDocumentsIdRoute
@@ -293,11 +384,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cookies': {
+      id: '/cookies'
+      path: '/cookies'
+      fullPath: '/cookies'
+      preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/vender': {
@@ -313,6 +439,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/backoffice'
       preLoaderRoute: typeof AuthenticatedBackofficeRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/conteudos/$slug': {
       id: '/conteudos/$slug'
@@ -456,10 +596,17 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  CookiesRoute: CookiesRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TermosRoute: TermosRoute,
   VenderRoute: VenderRoute,
+  BlogSlugRoute: BlogSlugRoute,
   ConteudosSlugRoute: ConteudosSlugRoute,
   ImoveisSlugRoute: ImoveisSlugRoute,
+  BlogIndexRoute: BlogIndexRoute,
   ApiPublicPhotosIdRoute: ApiPublicPhotosIdRoute,
   ApiPublicSiteImageSlotRoute: ApiPublicSiteImageSlotRoute,
   ApiStaffDocumentsIdRoute: ApiStaffDocumentsIdRoute,
