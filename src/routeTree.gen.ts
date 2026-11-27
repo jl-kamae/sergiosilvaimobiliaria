@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as VenderRouteImport } from './routes/vender'
 import { Route as AuthenticatedBackofficeRouteRouteImport } from './routes/_authenticated/backoffice/route'
 import { Route as ConteudosSlugRouteImport } from './routes/conteudos/$slug'
 import { Route as ImoveisSlugRouteImport } from './routes/imoveis/$slug'
@@ -43,6 +44,11 @@ const AuthRoute = AuthRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VenderRoute = VenderRouteImport.update({
+  id: '/vender',
+  path: '/vender',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedBackofficeRouteRoute =
@@ -118,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/vender': typeof VenderRoute
   '/backoffice': typeof AuthenticatedBackofficeRouteRouteWithChildren
   '/conteudos/$slug': typeof ConteudosSlugRoute
   '/imoveis/$slug': typeof ImoveisSlugRoute
@@ -135,6 +142,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/vender': typeof VenderRoute
   '/conteudos/$slug': typeof ConteudosSlugRoute
   '/imoveis/$slug': typeof ImoveisSlugRoute
   '/backoffice/agenda': typeof AuthenticatedBackofficeAgendaRoute
@@ -153,6 +161,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/vender': typeof VenderRoute
   '/_authenticated/backoffice': typeof AuthenticatedBackofficeRouteRouteWithChildren
   '/conteudos/$slug': typeof ConteudosSlugRoute
   '/imoveis/$slug': typeof ImoveisSlugRoute
@@ -172,6 +181,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/vender'
     | '/backoffice'
     | '/conteudos/$slug'
     | '/imoveis/$slug'
@@ -189,6 +199,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/vender'
     | '/conteudos/$slug'
     | '/imoveis/$slug'
     | '/backoffice/agenda'
@@ -206,6 +217,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
+    | '/vender'
     | '/_authenticated/backoffice'
     | '/conteudos/$slug'
     | '/imoveis/$slug'
@@ -225,6 +237,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  VenderRoute: typeof VenderRoute
   ConteudosSlugRoute: typeof ConteudosSlugRoute
   ImoveisSlugRoute: typeof ImoveisSlugRoute
   ApiPublicPhotosIdRoute: typeof ApiPublicPhotosIdRoute
@@ -259,6 +272,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vender': {
+      id: '/vender'
+      path: '/vender'
+      fullPath: '/vender'
+      preLoaderRoute: typeof VenderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/backoffice': {
@@ -394,6 +414,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  VenderRoute: VenderRoute,
   ConteudosSlugRoute: ConteudosSlugRoute,
   ImoveisSlugRoute: ImoveisSlugRoute,
   ApiPublicPhotosIdRoute: ApiPublicPhotosIdRoute,

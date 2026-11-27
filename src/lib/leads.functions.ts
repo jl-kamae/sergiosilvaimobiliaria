@@ -1,0 +1,93 @@
+import { createServerFn } from "@tanstack/react-start";
+import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
+import type { Database } from "@/integrations/supabase/types";
+import {
+  estimatePropertyValue,
+  formatValuationSummary,
+  type ValuationInput,
+} from "@/lib/valuation";
+
+const valuationLeadSchema = z.object({
+  name: z.string().trim().min(2).max(200),
+  email: z.union([z.string().trim().email().max(200), z.literal("")]).default(""),
+  phone: z.string().trim().max(40).default(""),
+  consent: z.literal(true),
+  notes: z.string().trim().max(2000).optional().default(""),
+  propertyType: z.enum(["apartamento", "moradia", "terreno", "loja", "escritorio"]),
+  typology: z.enum(["T0", "T1", "T2", "T3", "T4", "T5+", "N/A"]),
+  areaUtil: z.number().positive().max(5000),
+  council: z.enum([
+    "Guarda",
+    "Seia",
+    "Gouveia",
+    "Celorico da Beira",
+    "Pinhel",
+    "Trancoso",
+    "Sabugal",
+    "Almeida",
+    "Outro",
+  ]),
+  condition: z.enum(["novo", "renovado", "bom", "a_renovar"]),
+});
+
+function anonClient() {
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+  const url = process.env["SUPABASE_URL"] ?? process.env["VITE_SUPABASE_URL"];
+  if (!key || !url) throw new Error("Serviço indisponível");
+  return createClient<Database>(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      fetch: (input, init) => {
+        const headers = new Headers(init?.headers);
+        if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) {
+          headers.delete("Authorization");
+        }
+        headers.set("apikey", key);
+        return fetch(input, { ...init, headers });
+      },
+    },
+  });
+}
+
+/** Recebe o pedido de avaliação do site público e cria um contacto na área da equipa. */
+export const submitValuationLead = createServerFn({ method: "POST" })
+  .inputValidator(valuationLeadSchema)
+  .handler(async ({ data }) => {
+    if (!data.email && !data.phone) {
+      throw new Error("Indique um email ou telefone para podermos contactá-lo.");
+    }
+    const input: ValuationInput = {
+      propertyType: data.propertyType,
+      typology: data.typology,
+      areaUtil: data.areaUtil,
+      council: data.council,
+      condition: data.condition,
+    };
+    const estimate = estimatePropertyValue(input);
+    const summary = formatValuationSummary(input, estimate);
+    const message = data.notes ? `${summary}\n\nNotas do proprietário:\n${data.notes}` : summary;
+    const client = anonClient();
+    const result = await client.from("leads").insert({
+      name: data.name,
+      email: data.email || null,
+      phone: data.phone || null,
+      consent: true,
+      source: "formulario",
+      status: "novo",
+      message,
+      utm: {
+        form: "avaliacao_gratuita",
+        property_type: data.propertyType,
+        typology: data.typology,
+        area_util: data.areaUtil,
+        council: data.council,
+        condition: data.condition,
+        estimate_low: estimate.low,
+        estimate_mid: estimate.mid,
+        estimate_high: estimate.high,
+      },
+    });
+    if (result.error) throw new Error("Não foi possível enviar o pedido. Tente novamente.");
+    return { ok: true as const, estimate };
+  });

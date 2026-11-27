@@ -10,6 +10,9 @@ export const contentTextFields:Field[]=[
  {key:'quote',label:'Frase inspiradora intermédia'},{key:'quote_caption',label:'Frase intermédia · assinatura'},
  {key:'about_title',label:'Sobre nós · título'},{key:'about_text',label:'Sobre nós · texto',type:'textarea'},{key:'about_text_2',label:'Sobre nós · segundo parágrafo',type:'textarea'},
  {key:'contact_kicker',label:'Contactos · linha pequena'},{key:'contact_title',label:'Contactos · título'},{key:'contact_text',label:'Contactos · texto',type:'textarea'},
+ {key:'sell_hero_kicker',label:'Vender · abertura · linha pequena'},{key:'sell_hero_title',label:'Vender · abertura · frase principal'},{key:'sell_hero_text',label:'Vender · abertura · texto',type:'textarea'},{key:'sell_hero_button',label:'Vender · abertura · texto do botão'},
+ {key:'sell_why_kicker',label:'Vender · porquê · linha pequena'},{key:'sell_why_title',label:'Vender · porquê · título'},{key:'sell_why_text',label:'Vender · porquê · texto',type:'textarea'},
+ {key:'sell_form_kicker',label:'Vender · simulador · linha pequena'},{key:'sell_form_title',label:'Vender · simulador · título'},{key:'sell_form_text',label:'Vender · simulador · texto',type:'textarea'},
 ];
 export const contentFlagFields:Field[]=[{key:'hide_values',label:'Esconder a faixa de valores',type:'checkbox'},{key:'hide_quote',label:'Esconder a frase intermédia',type:'checkbox'},{key:'hide_about',label:'Esconder «Sobre nós»',type:'checkbox'}];
 export const socialKeys=['facebook','instagram','linkedin','tiktok','youtube'] as const;
